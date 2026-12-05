@@ -193,6 +193,7 @@ jobs:
           $version = & run/OmniKit/bin/ffmpeg.exe -hide_banner -version
           if ($LASTEXITCODE -ne 0) { throw "ffmpeg.exe failed" }
           $version | Select-Object -First 1
+          if ($version[0] -notmatch '^ffmpeg version \d+\.\d+') { throw "ffmpeg.exe reports no release version" }
           $encoders = & run/OmniKit/bin/ffmpeg.exe -hide_banner -encoders
           foreach ($e in 'libmp3lame', 'libopus', 'libvpx-vp9', 'h264_mf') {
             if (-not ($encoders -match " $e ")) { throw "ffmpeg.exe lacks encoder $e" }
