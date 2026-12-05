@@ -161,7 +161,8 @@ jobs:
           node-version: 22
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nsis zip
+      # nsis and zip package the app; the wails3 CLI links GTK 4 and WebKitGTK on Linux.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nsis zip libgtk-4-dev libwebkitgtk-6.0-dev libsoup-3.0-dev
       - run: go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
       - uses: actions/download-artifact@v4
         with:
