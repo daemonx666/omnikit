@@ -1,0 +1,240 @@
+name: Release
+
+# Push a tag such as v0.1.0 to build every package and open a draft GitHub
+# release. Run it by hand (Actions → Release → Run workflow) to build the
+# packages as workflow artifacts without releasing.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WAILS_VERSION: v3.1.0
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version matches the tag
+        run: scripts/release/check-version.sh ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+      - name: Release notes exist
+        if: startsWith(github.ref, 'refs/tags/')
+        run: scripts/release/release-notes.sh "${GITHUB_REF_NAME#v}" > /dev/null
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: go test ./internal/...
+      - run: pnpm -C frontend install --frozen-lockfile
+      - run: pnpm -C frontend typecheck
+      - run: pnpm -C frontend test
+
+  # FFmpeg and whisper-cli take a while to build, so they are cached until
+  # scripts/release changes.
+  tools-macos:
+    strategy:
+      matrix:
+        target: [darwin-arm64, darwin-amd64]
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: dist/tools/${{ matrix.target }}
+          key: tools-${{ matrix.target }}-${{ hashFiles('scripts/release/versions.env', 'scripts/release/lib.sh', 'scripts/release/build-ffmpeg.sh', 'scripts/release/build-whisper.sh') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: brew install nasm cmake pkg-config
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          scripts/release/build-ffmpeg.sh ${{ matrix.target }} dist/tools/${{ matrix.target }}
+          scripts/release/build-whisper.sh ${{ matrix.target }} dist/tools/${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tools-${{ matrix.target }}
+          path: dist/tools/${{ matrix.target }}
+          retention-days: 7
+
+  tools-windows:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: dist/tools/windows-amd64
+          key: tools-windows-amd64-${{ hashFiles('scripts/release/versions.env', 'scripts/release/lib.sh', 'scripts/release/build-ffmpeg.sh', 'scripts/release/build-whisper.sh') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mingw-w64 nasm pkg-config make unzip
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          scripts/release/build-ffmpeg.sh windows-amd64 dist/tools/windows-amd64
+          scripts/release/build-whisper.sh windows-amd64 dist/tools/windows-amd64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tools-windows-amd64
+          path: dist/tools/windows-amd64
+          retention-days: 7
+
+  macos:
+    needs: [check, tools-macos]
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tools-darwin-*
+          path: dist/tools
+      - run: for d in dist/tools/tools-*; do mv "$d" "dist/tools/${d#dist/tools/tools-}"; done
+      # Optional: a Developer ID certificate makes the app open without a warning.
+      # Without these secrets the app is ad-hoc signed.
+      - name: Import the Developer ID certificate
+        env:
+          MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        if: env.MACOS_CERT_P12_BASE64 != ''
+        run: |
+          kc="$RUNNER_TEMP/signing.keychain-db"
+          security create-keychain -p "" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "" "$kc"
+          echo "$MACOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$kc" -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "" "$kc"
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/cert.p12"
+      - name: Build the .dmg
+        env:
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: scripts/release/package-macos.sh dist/tools dist/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: dist/release
+          retention-days: 14
+
+  windows:
+    needs: [check, tools-windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nsis zip
+      - run: go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: tools-windows-amd64
+          path: dist/tools/windows-amd64
+      - run: scripts/release/package-windows.sh dist/tools dist/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: dist/release
+          retention-days: 14
+
+  # The Windows packages are built on Linux; make sure they run on Windows.
+  windows-smoke:
+    needs: windows
+    runs-on: windows-2025
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-windows
+          path: dist
+      - name: Bundled programs and app start
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem dist/*-windows-x64.zip | Select-Object -First 1
+          Expand-Archive $zip.FullName -DestinationPath run
+          & run/OmniKit/bin/ffmpeg.exe -hide_banner -version | Select-Object -First 1
+          if ($LASTEXITCODE -ne 0) { throw "ffmpeg.exe failed" }
+          & run/OmniKit/bin/ffmpeg.exe -hide_banner -encoders | Select-String 'libmp3lame|libopus|libvpx-vp9|h264_mf'
+          & run/OmniKit/bin/whisper-cli.exe --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "whisper-cli.exe failed" }
+          $p = Start-Process run/OmniKit/omnikit.exe -PassThru
+          Start-Sleep -Seconds 15
+          if ($p.HasExited) { throw "omnikit.exe exited with code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force
+      - name: Installer runs silently
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist/*-setup.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $dir = "$env:LOCALAPPDATA\Programs\OmniKit"
+          foreach ($f in 'omnikit.exe', 'bin\ffmpeg.exe', 'bin\whisper-cli.exe', 'uninstall.exe') {
+            if (-not (Test-Path "$dir\$f")) { throw "missing $f after install" }
+          }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [macos, windows, windows-smoke]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist/release
+          merge-multiple: true
+      - name: Source code of bundled programs
+        run: scripts/release/collect-sources.sh dist/release
+      - name: Checksums
+        run: cd dist/release && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/release/OmniKit-*
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          scripts/release/release-notes.sh "$version" > notes.md
+          prerelease=""
+          case "$version" in 0.*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" --draft $prerelease \
+            --title "OmniKit $version" --notes-file notes.md dist/release/*

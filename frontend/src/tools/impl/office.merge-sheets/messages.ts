@@ -1,0 +1,36 @@
+import { defineMessages } from "../../toolkit/i18n";
+
+export default defineMessages({
+  "zh-CN": {
+    mode: "合并方式",
+    single: "合并到一个工作表",
+    sheets: "每个文件一个工作表",
+    which: "读取哪些工作表",
+    first: "只取第一个",
+    all: "全部工作表",
+    header: "第一行是表头（后面文件里重复的表头会跳过）",
+    sourceCol: "添加“来源文件”列",
+    sourceLabel: "来源文件",
+    numbers: "把数字文本写成数字（前导 0 和超长编号保持文本）",
+    start: "合并",
+    xlsWarn: "不支持 .xls 旧格式，请先在 Excel 中另存为 .xlsx：{names}",
+    hint: "支持 .xlsx / .xlsm / .csv / .tsv。CSV 自动识别 UTF-8 / GBK 编码。合并结果为新的 .xlsx，原文件不会改动。",
+    dropHint: "把 Excel / CSV 文件拖到这里，或点击选择",
+  },
+  en: {
+    mode: "Merge mode",
+    single: "All rows into one sheet",
+    sheets: "One sheet per file",
+    which: "Sheets to read",
+    first: "First sheet only",
+    all: "All sheets",
+    header: "First row is a header (repeated headers in later files are skipped)",
+    sourceCol: "Add a “Source file” column",
+    sourceLabel: "Source file",
+    numbers: "Write numeric text as numbers (leading zeros and long IDs stay text)",
+    start: "Merge",
+    xlsWarn: ".xls (old format) is not supported; save as .xlsx in Excel first: {names}",
+    hint: "Supports .xlsx / .xlsm / .csv / .tsv. CSV encoding (UTF-8 / GBK) is detected. The result is a new .xlsx; the originals are not changed.",
+    dropHint: "Drop Excel / CSV files here or click to choose",
+  },
+});

@@ -1,0 +1,35 @@
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>CFBundlePackageType</key>
+            <string>APPL</string>
+        <key>CFBundleName</key>
+            <string>OmniKit</string>
+        <key>CFBundleExecutable</key>
+            <string>omnikit</string>
+        <key>CFBundleIdentifier</key>
+            <string>io.github.daemonx666.omnikit</string>
+        <key>CFBundleVersion</key>
+            <string>0.1.0</string>
+        <key>CFBundleGetInfoString</key>
+            <string>OmniKit, a local-first all-in-one toolbox</string>
+        <key>CFBundleShortVersionString</key>
+            <string>0.1.0</string>
+        <key>CFBundleIconFile</key>
+            <string>icons</string>
+        <key>CFBundleIconName</key>
+            <string>appicon</string>
+        <key>LSMinimumSystemVersion</key>
+            <string>12.0.0</string>
+        <key>LSApplicationCategoryType</key>
+            <string>public.app-category.utilities</string>
+        <key>NSHighResolutionCapable</key>
+            <string>true</string>
+        <key>NSHumanReadableCopyright</key>
+            <string>Copyright (c) 2026 OmniKit contributors</string>
+            <key>NSMicrophoneUsageDescription</key>
+        <string>OmniKit records audio only when you use the Voice Recorder or Screen Recorder. 录音机和屏幕录制使用麦克风，录音只保存在你的电脑上。</string>
+        <key>NSCameraUsageDescription</key>
+        <string>OmniKit uses the camera only in the Camera Test tool. 摄像头只在设备测试工具中使用。</string>
+    </dict>
+</plist>

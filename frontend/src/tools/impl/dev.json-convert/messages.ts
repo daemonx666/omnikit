@@ -1,0 +1,36 @@
+import { defineMessages } from "../../toolkit/i18n";
+
+export default defineMessages({
+  "zh-CN": {
+    from: "从",
+    to: "转为",
+    swapFormats: "对调格式并把输出移到输入",
+    indent: "缩进",
+    inferTypes: "识别数字和布尔值",
+    expandKeys: "展开点号列名",
+    ok: "✓ {from} → {to}，{n} 个字符",
+    parseFailed: "✕ 输入不是有效的 {format}：{message}",
+    parseFailedAt: "✕ 输入不是有效的 {format}（第 {line} 行第 {column} 列）：{message}",
+    parseFailedLine: "✕ 输入不是有效的 {format}（第 {line} 行）：{message}",
+    writeFailed: "✕ 无法生成 {format}：{message}",
+    empty: "在这里粘贴 {format}",
+    csvNote: "CSV 导出时，嵌套对象展开为 a.b 形式的列，数组展开为 a.0、a.1。",
+    xmlNote: "XML：属性以 @_ 开头，文本以 #text 表示；多个根节点会包进 <root>。",
+  },
+  en: {
+    from: "From",
+    to: "To",
+    swapFormats: "Swap formats and move output to input",
+    indent: "Indent",
+    inferTypes: "Detect numbers and booleans",
+    expandKeys: "Expand dotted columns",
+    ok: "✓ {from} → {to}, {n} characters",
+    parseFailed: "✕ Input is not valid {format}: {message}",
+    parseFailedAt: "✕ Input is not valid {format} (line {line}, column {column}): {message}",
+    parseFailedLine: "✕ Input is not valid {format} (line {line}): {message}",
+    writeFailed: "✕ Cannot write {format}: {message}",
+    empty: "Paste {format} here",
+    csvNote: "CSV export flattens nested objects into a.b columns and arrays into a.0, a.1.",
+    xmlNote: "XML: attributes start with @_ and text is #text; several root elements are wrapped in <root>.",
+  },
+});

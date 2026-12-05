@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=OmniKit
+Comment=Local-first all-in-one toolbox
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/omnikit %u
+Terminal=false
+Type=Application
+Icon=omnikit
+Categories=Utility;
+StartupWMClass=omnikit
+
+ 

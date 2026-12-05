@@ -1,0 +1,41 @@
+name: Bug report · 问题反馈
+description: Something does not work as expected. 功能不符合预期。
+labels: [bug]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool · 工具
+      description: Which tool? 哪个工具？
+      placeholder: e.g. Image Compressor / 图片压缩
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened · 发生了什么
+      description: Steps to reproduce, what you expected, what you got. 复现步骤、预期结果和实际结果。
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OmniKit version · 版本
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS · 操作系统
+      options:
+        - macOS (Apple silicon)
+        - macOS (Intel)
+        - Windows x64
+        - Windows ARM64
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or sample file · 截图或示例文件
+      description: Remove anything private before attaching. 附件前请去掉隐私信息。

@@ -1,0 +1,36 @@
+import { defineMessages } from "../../toolkit/i18n";
+
+export default defineMessages({
+  "zh-CN": {
+    intro: "复制内容后切回 OmniKit，首页会推荐合适的工具。识别只在本机进行，剪贴板内容不会离开电脑。",
+    enabled: "启用剪贴板识别",
+    tryLabel: "试一试：粘贴任意内容",
+    placeholder: "粘贴 JSON、JWT、时间戳、链接、颜色值或 Base64…",
+    detected: "识别为 {kind}，推荐使用 {tool}",
+    none: "没有识别出已知类型",
+    open: "打开 {tool}",
+    supported: "支持识别的类型",
+    kind_json: "JSON",
+    kind_jwt: "JWT 令牌",
+    kind_timestamp: "Unix 时间戳（秒或毫秒）",
+    kind_url: "网址",
+    kind_color: "颜色值",
+    kind_base64: "Base64 文本",
+  },
+  en: {
+    intro: "Copy something, switch back to OmniKit, and the home page suggests the right tool. Detection runs locally; clipboard contents never leave your computer.",
+    enabled: "Enable clipboard detection",
+    tryLabel: "Try it: paste anything",
+    placeholder: "Paste JSON, a JWT, a timestamp, a URL, a color or Base64…",
+    detected: "Detected {kind}; suggested tool: {tool}",
+    none: "No known type detected",
+    open: "Open {tool}",
+    supported: "Detected types",
+    kind_json: "JSON",
+    kind_jwt: "JWT",
+    kind_timestamp: "Unix timestamp (seconds or milliseconds)",
+    kind_url: "URL",
+    kind_color: "Color value",
+    kind_base64: "Base64 text",
+  },
+});

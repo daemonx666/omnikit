@@ -1,0 +1,302 @@
+:root {
+  --bg: #f6f6f4;
+  --panel: #ffffff;
+  --side: #efefec;
+  --line: #e3e3df;
+  --text: #1d1d1b;
+  --muted: #6f6f69;
+  --soft: #f1f1ee;
+  --accent: #2f6bff;
+  --accent-text: #ffffff;
+  --accent-soft: #e8efff;
+  --ok: #1a8f5a;
+  --danger: #c9302c;
+  --radius: 10px;
+  --titlebar: 44px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #161616;
+  --panel: #1f1f1f;
+  --side: #1a1a1a;
+  --line: #2e2e2e;
+  --text: #ececea;
+  --muted: #9a9a94;
+  --soft: #262626;
+  --accent: #6b93ff;
+  --accent-text: #0b1020;
+  --accent-soft: #22305a;
+  --ok: #4cc58c;
+  --danger: #ff6b66;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+}
+body {
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+textarea,
+input,
+pre,
+.selectable {
+  user-select: text;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.drag {
+  --wails-draggable: drag;
+}
+.no-drag {
+  --wails-draggable: no-drag;
+}
+
+/* Shared controls */
+.btn {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 6px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.btn:hover {
+  border-color: var(--muted);
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.icon-btn {
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 6px;
+  padding: 2px 8px;
+  color: var(--muted);
+}
+.icon-btn:hover {
+  background: var(--soft);
+  color: var(--text);
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.seg button {
+  border: 0;
+  background: none;
+  padding: 3px 10px;
+}
+.seg button + button {
+  border-left: 1px solid var(--line);
+}
+.seg button.on {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+select,
+input[type="text"] {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.muted {
+  color: var(--muted);
+}
+.ok {
+  color: var(--ok);
+}
+.danger {
+  color: var(--danger);
+}
+.pane {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.pane-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 34px;
+}
+.spacer {
+  flex: 1;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+.section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 18px 0 8px;
+}
+.section-title:first-child {
+  margin-top: 0;
+}
+
+/* ---- Shared tool layouts (use these instead of inventing new ones) ---- */
+/* A tool page fills the area below the header; scroll inside panes, not the page, where possible. */
+.tool-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tool-page.scroll {
+  overflow: auto;
+}
+/* Options row above panes */
+.opts-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-height: 28px;
+}
+/* Calculator (archetype D): form on the left, results on the right */
+.calc {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 12px;
+}
+.calc > .pane {
+  padding: 12px;
+  overflow: auto;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.field > label,
+.field > .label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.field input[type="text"],
+.field input[type="number"],
+.field input[type="datetime-local"],
+.field input[type="date"],
+.field input[type="password"],
+.field select,
+.field textarea {
+  width: 100%;
+}
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="password"],
+textarea.input {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+/* Big result numbers */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.stat {
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.stat small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.stat b {
+  display: block;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+/* Data tables */
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+table.data th,
+table.data td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+table.data th {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+table.data td.num,
+table.data th.num {
+  text-align: right;
+}
+.mono {
+  font-family: var(--mono);
+}
+.hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0;
+}

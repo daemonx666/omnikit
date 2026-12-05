@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MsixPackagingToolTemplate
+    xmlns="http://schemas.microsoft.com/msix/packaging/msixpackagingtool/template/2022">
+    <Settings
+        AllowTelemetry="false"
+        ApplyACLsToPackageFiles="true"
+        GenerateCommandLineFile="true"
+        AllowPromptForPassword="false">
+    </Settings>
+    <Installer
+        Path="omnikit"
+        Arguments=""
+        InstallLocation="C:\Program Files\OmniKit contributors\OmniKit">
+    </Installer>
+    <PackageInformation
+        PackageName="OmniKit"
+        PackageDisplayName="OmniKit"
+        PublisherName="CN=OmniKit contributors"
+        PublisherDisplayName="OmniKit contributors"
+        Version="0.1.0.0"
+        PackageDescription="Local-first all-in-one toolbox">
+        <Capabilities>
+            <Capability Name="runFullTrust" />
+            
+        </Capabilities>
+        <Applications>
+            <Application
+                Id="io.github.daemonx666.omnikit"
+                Description="Local-first all-in-one toolbox"
+                DisplayName="OmniKit"
+                ExecutableName="omnikit"
+                EntryPoint="Windows.FullTrustApplication">
+                
+            </Application>
+        </Applications>
+        <Resources>
+            <Resource Language="en-us" />
+        </Resources>
+        <Dependencies>
+            <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0" />
+        </Dependencies>
+        <Properties>
+            <Framework>false</Framework>
+            <DisplayName>OmniKit</DisplayName>
+            <PublisherDisplayName>OmniKit contributors</PublisherDisplayName>
+            <Description>Local-first all-in-one toolbox</Description>
+            <Logo>Assets\AppIcon.png</Logo>
+        </Properties>
+    </PackageInformation>
+    <SaveLocation PackagePath="omnikit.msix" />
+    <PackageIntegrity>
+        <CertificatePath></CertificatePath>
+    </PackageIntegrity>
+</MsixPackagingToolTemplate>

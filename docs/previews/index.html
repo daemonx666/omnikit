@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OmniKit 界面效果图</title>
+<style>
+:root{
+  --bg:#f6f6f4;--panel:#ffffff;--side:#efefec;--line:#e3e3df;--text:#1d1d1b;--muted:#6f6f69;--soft:#f1f1ee;
+  --accent:#2f6bff;--accent-soft:#e8efff;--ok:#1a8f5a;--warn:#b26a00;--radius:10px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+[data-theme=dark]{
+  --bg:#161616;--panel:#1f1f1f;--side:#1a1a1a;--line:#2e2e2e;--text:#ececea;--muted:#9a9a94;--soft:#262626;
+  --accent:#6b93ff;--accent-soft:#22305a;--ok:#4cc58c;--warn:#e0a33a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:220px 1fr;height:100vh}
+/* sidebar */
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;align-items:center;gap:8px;padding:14px 14px 8px;font-weight:650;font-size:14px}
+.logo{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--accent),#8a5cff);display:grid;place-items:center;color:#fff;font-size:12px}
+.search{margin:4px 10px 8px;display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--muted);cursor:text}
+.search kbd{margin-left:auto;font:11px var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.nav{overflow:auto;padding:0 6px 10px;flex:1}
+.nav h6{margin:12px 8px 4px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.nav button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:5px 8px;border-radius:6px;text-align:left}
+.nav button:hover{background:var(--soft)}
+.nav button.on{background:var(--panel);box-shadow:0 0 0 1px var(--line);font-weight:600}
+.nav .ic{width:18px;text-align:center}
+.nav .n{margin-left:auto;color:var(--muted);font-size:11px}
+.side-foot{border-top:1px solid var(--line);padding:8px 10px;display:flex;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 8px;font-size:12px}
+/* main */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{height:44px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.top .t{font-weight:600;font-size:14px}
+.top .sub{color:var(--muted)}
+.top .sp{flex:1}
+.iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 8px}
+.content{flex:1;overflow:auto;padding:16px}
+.suggest{display:flex;align-items:center;gap:10px;background:var(--accent-soft);border-radius:var(--radius);padding:8px 12px;margin-bottom:14px}
+.suggest code{font:12px var(--mono);background:var(--panel);padding:1px 6px;border-radius:4px;max-width:340px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.suggest .go{margin-left:auto;border:0;background:var(--accent);color:#fff;border-radius:6px;padding:4px 10px}
+.sec-title{font-size:12px;font-weight:600;color:var(--muted);margin:4px 0 8px;display:flex;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px;margin-bottom:18px}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:58px;position:relative}
+.card:hover{border-color:var(--accent)}
+.card b{font-weight:600}
+.card span{color:var(--muted);font-size:12px}
+.card.later{opacity:.55}
+.card .tag{position:absolute;top:8px;right:8px;font-size:10px;padding:0 5px;border-radius:4px;background:var(--soft);color:var(--muted)}
+.card .star{color:var(--accent)}
+.filter{display:flex;gap:6px;margin-bottom:12px}
+.filter button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:2px 10px;font-size:12px}
+.filter button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+/* tool pages */
+.tool{display:grid;gap:12px;height:100%}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;min-height:0}
+.pane-h{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.pane-h .sp{flex:1}
+textarea{white-space:pre-wrap!important}
+textarea.prose{font:13.5px/1.7 inherit;font-family:inherit}
+textarea,.out{flex:1;border:0;background:transparent;resize:none;padding:10px;font:12.5px/1.55 var(--mono);color:var(--text);outline:none;margin:0;overflow:auto;white-space:pre}
+.opts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select,input[type=text],input[type=number]{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:4px 10px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.err{color:#d33}
+.drop{border:1.5px dashed var(--line);border-radius:var(--radius);display:grid;place-items:center;padding:16px;color:var(--muted);background:var(--panel)}
+.files{width:100%;border-collapse:collapse}
+.files td{padding:7px 10px;border-bottom:1px solid var(--line)}
+.thumb{width:34px;height:26px;border-radius:4px;background:linear-gradient(135deg,#9ab,#cdb)}
+.bar{height:5px;background:var(--soft);border-radius:3px;overflow:hidden;width:110px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.good{color:var(--ok);font-weight:600}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-size:12px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:4px 10px}
+.seg button.on{background:var(--accent);color:#fff}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kv div{background:var(--soft);border-radius:8px;padding:10px}
+.kv small{color:var(--muted);display:block}
+.kv b{font-size:18px}
+table.plain{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.plain th,table.plain td{padding:5px 10px;text-align:right;border-bottom:1px solid var(--line)}
+table.plain th:first-child,table.plain td:first-child{text-align:left}
+.stream{flex:1;padding:12px;overflow:auto;line-height:1.7}
+.cursor{display:inline-block;width:7px;height:14px;background:var(--accent);vertical-align:-2px;animation:b 1s steps(2) infinite}
+@keyframes b{50%{opacity:0}}
+/* palette */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.25);display:none;align-items:flex-start;justify-content:center;padding-top:90px;z-index:10}
+.overlay.show{display:flex}
+.palette{width:560px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
+.palette input{width:100%;border:0;border-bottom:1px solid var(--line);padding:14px 16px;font-size:15px;background:transparent;color:var(--text);outline:none}
+.palette ul{list-style:none;margin:0;padding:6px;max-height:320px;overflow:auto}
+.palette li{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:6px;cursor:pointer}
+.palette li.on,.palette li:hover{background:var(--accent-soft)}
+.palette li small{color:var(--muted);margin-left:auto}
+.palette .hint{border-top:1px solid var(--line);padding:6px 12px;font-size:11px;color:var(--muted);display:flex;gap:14px}
+.note{font-size:11px;color:var(--muted);margin-top:8px}
+.empty-ai{max-width:520px;margin:40px auto;text-align:center}
+.empty-ai .big{font-size:36px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">O</div>OmniKit</div>
+    <div class="search" id="openPalette"><span>⌕</span><span data-i="search">搜索工具…</span><kbd>⌥ Space</kbd></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <button class="chip" id="langBtn">EN</button>
+      <button class="chip" id="themeBtn">◐</button>
+      <button class="chip" id="settingsBtn" data-i="settings">设置</button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="top" id="top"></header>
+    <section class="content" id="content"></section>
+  </main>
+</div>
+<div class="overlay" id="overlay">
+  <div class="palette">
+    <input id="pq" autocomplete="off">
+    <ul id="plist"></ul>
+    <div class="hint"><span>↑↓ <span data-i="hMove">选择</span></span><span>↵ <span data-i="hOpen">打开</span></span><span>esc <span data-i="hClose">关闭</span></span></div>
+  </div>
+</div>
+<script>
+const TOOLS = [{"c":"image","zh":"图片压缩","en":"Image Compressor","s":true},{"c":"image","zh":"压缩到指定大小","en":"Compress to Target Size","s":true},{"c":"image","zh":"格式转换","en":"Image Converter","s":true},{"c":"image","zh":"HEIC 转 JPG","en":"HEIC to JPG","s":false},{"c":"image","zh":"WebP / AVIF 转换","en":"WebP & AVIF Converter","s":false},{"c":"image","zh":"调整尺寸","en":"Resize Image","s":true},{"c":"image","zh":"批量调整尺寸","en":"Batch Resize","s":false},{"c":"image","zh":"裁剪","en":"Crop Image","s":true},{"c":"image","zh":"社交平台尺寸裁剪","en":"Social Media Crop","s":false},{"c":"image","zh":"补白成正方形","en":"Pad to Square","s":false},{"c":"image","zh":"裁掉透明边","en":"Trim Transparent Edges","s":false},{"c":"image","zh":"旋转与翻转","en":"Rotate & Flip","s":false},{"c":"image","zh":"自动纠正方向","en":"Auto Orient","s":false},{"c":"image","zh":"修改 DPI","en":"Change DPI","s":false},{"c":"image","zh":"色彩空间转换","en":"Color Space Converter","s":false},{"c":"image","zh":"文字水印","en":"Text Watermark","s":true},{"c":"image","zh":"图片水印","en":"Logo Watermark","s":false},{"c":"image","zh":"平铺水印","en":"Tiled Watermark","s":false},{"c":"image","zh":"图片拼接","en":"Image Stitcher","s":false},{"c":"image","zh":"拼图模板","en":"Collage Maker","s":false},{"c":"image","zh":"长图切割","en":"Long Image Splitter","s":false},{"c":"image","zh":"九宫格切图","en":"Grid Splitter","s":false},{"c":"image","zh":"按参考线切图","en":"Image Slicer","s":false},{"c":"image","zh":"截图标注","en":"Screenshot Annotator","s":true},{"c":"image","zh":"马赛克与模糊","en":"Pixelate & Blur","s":false},{"c":"image","zh":"自动人脸打码","en":"Auto Face Blur","s":false},{"c":"image","zh":"截图美化","en":"Screenshot Beautifier","s":false},{"c":"image","zh":"边框与留白","en":"Border & Padding","s":false},{"c":"image","zh":"亮度对比度饱和度","en":"Brightness / Contrast / Saturation","s":false},{"c":"image","zh":"色阶与曲线","en":"Levels & Curves","s":false},{"c":"image","zh":"直方图","en":"Histogram","s":false},{"c":"image","zh":"滤镜","en":"Photo Filters","s":false},{"c":"image","zh":"锐化","en":"Sharpen","s":false},{"c":"image","zh":"降噪","en":"Denoise","s":false},{"c":"image","zh":"黑白与二值化","en":"Grayscale & Threshold","s":false},{"c":"image","zh":"反色","en":"Invert Colors","s":false},{"c":"image","zh":"颜色替换","en":"Color Replace","s":false},{"c":"image","zh":"图片对比","en":"Image Diff","s":false},{"c":"image","zh":"相似图片查找","en":"Similar Image Finder","s":false},{"c":"image","zh":"去除 EXIF 与定位","en":"Strip EXIF & GPS","s":true},{"c":"image","zh":"EXIF 查看与编辑","en":"EXIF Viewer & Editor","s":false},{"c":"image","zh":"修改拍摄时间","en":"Edit Photo Date","s":false},{"c":"image","zh":"批量图片信息","en":"Batch Image Info","s":false},{"c":"image","zh":"图片转 Base64","en":"Image to Base64","s":false},{"c":"image","zh":"Base64 转图片","en":"Base64 to Image","s":false},{"c":"image","zh":"应用图标生成","en":"App Icon Generator","s":true},{"c":"image","zh":"Favicon 生成","en":"Favicon Generator","s":false},{"c":"image","zh":"ICO / ICNS 转换","en":"ICO & ICNS Converter","s":false},{"c":"image","zh":"点九图生成","en":"9-Patch Generator","s":false},{"c":"image","zh":"雪碧图生成","en":"Sprite Sheet Generator","s":false},{"c":"image","zh":"SVG 压缩","en":"SVG Optimizer","s":false},{"c":"image","zh":"SVG 转 PNG","en":"SVG to PNG","s":false},{"c":"image","zh":"位图转 SVG","en":"Image Tracer","s":false},{"c":"image","zh":"GIF 制作","en":"GIF Maker","s":false},{"c":"image","zh":"GIF 拆帧","en":"GIF Frame Extractor","s":false},{"c":"image","zh":"GIF 压缩","en":"GIF Compressor","s":false},{"c":"image","zh":"GIF 调速与倒放","en":"GIF Speed & Reverse","s":false},{"c":"image","zh":"动图格式转换","en":"Animated Image Converter","s":false},{"c":"image","zh":"实况照片提取视频","en":"Live Photo to Video","s":false},{"c":"image","zh":"证件照","en":"ID Photo Maker","s":false},{"c":"image","zh":"字符画","en":"Image to ASCII Art","s":false},{"c":"image","zh":"像素画","en":"Pixel Art Converter","s":false},{"c":"image","zh":"文字识别 OCR","en":"Image OCR","s":true},{"c":"image","zh":"抠图去背景","en":"Background Remover","s":true},{"c":"image","zh":"图片放大","en":"Image Upscaler","s":false},{"c":"image","zh":"局部消除","en":"Object Eraser","s":false},{"c":"image","zh":"老照片修复","en":"Photo Restoration","s":false},{"c":"pdf","zh":"PDF 合并","en":"Merge PDF","s":true},{"c":"pdf","zh":"PDF 拆分","en":"Split PDF","s":true},{"c":"pdf","zh":"PDF 压缩","en":"Compress PDF","s":true},{"c":"pdf","zh":"提取页面","en":"Extract Pages","s":false},{"c":"pdf","zh":"删除页面","en":"Delete Pages","s":false},{"c":"pdf","zh":"页面排序","en":"Reorder Pages","s":false},{"c":"pdf","zh":"旋转页面","en":"Rotate Pages","s":false},{"c":"pdf","zh":"插入空白页","en":"Insert Blank Pages","s":false},{"c":"pdf","zh":"插入其他 PDF","en":"Insert PDF Pages","s":false},{"c":"pdf","zh":"PDF 转图片","en":"PDF to Images","s":true},{"c":"pdf","zh":"图片转 PDF","en":"Images to PDF","s":true},{"c":"pdf","zh":"PDF 转 Word","en":"PDF to Word","s":false},{"c":"pdf","zh":"PDF 转 Excel","en":"PDF to Excel","s":false},{"c":"pdf","zh":"PDF 转 PPT","en":"PDF to PowerPoint","s":false},{"c":"pdf","zh":"Office 转 PDF","en":"Office to PDF","s":false},{"c":"pdf","zh":"PDF 转纯文本","en":"PDF to Text","s":false},{"c":"pdf","zh":"PDF 转 Markdown","en":"PDF to Markdown","s":false},{"c":"pdf","zh":"Markdown 转 PDF","en":"Markdown to PDF","s":false},{"c":"pdf","zh":"网页转 PDF","en":"HTML to PDF","s":false},{"c":"pdf","zh":"文本转 PDF","en":"TXT to PDF","s":false},{"c":"pdf","zh":"ePub 与 PDF 互转","en":"ePub ↔ PDF","s":false},{"c":"pdf","zh":"PDF 加密","en":"Protect PDF","s":false},{"c":"pdf","zh":"PDF 解密","en":"Unlock PDF","s":false},{"c":"pdf","zh":"移除权限限制","en":"Remove PDF Restrictions","s":false},{"c":"pdf","zh":"PDF 加水印","en":"Watermark PDF","s":false},{"c":"pdf","zh":"添加页码","en":"Add Page Numbers","s":false},{"c":"pdf","zh":"页眉页脚","en":"Header & Footer","s":false},{"c":"pdf","zh":"PDF 签名","en":"Sign PDF","s":true},{"c":"pdf","zh":"骑缝章","en":"Cross-page Seal","s":false},{"c":"pdf","zh":"涂黑遮盖","en":"Redact PDF","s":true},{"c":"pdf","zh":"PDF 表单填写","en":"Fill PDF Form","s":false},{"c":"pdf","zh":"表单扁平化","en":"Flatten PDF","s":false},{"c":"pdf","zh":"元数据编辑","en":"PDF Metadata Editor","s":false},{"c":"pdf","zh":"提取图片","en":"Extract Images from PDF","s":false},{"c":"pdf","zh":"提取批注与高亮","en":"Extract Annotations","s":false},{"c":"pdf","zh":"删除批注","en":"Remove Annotations","s":false},{"c":"pdf","zh":"字体信息","en":"PDF Font Info","s":false},{"c":"pdf","zh":"扫描件转可搜索 PDF","en":"OCR PDF","s":false},{"c":"pdf","zh":"PDF 对比","en":"Compare PDF","s":false},{"c":"pdf","zh":"裁边","en":"Crop PDF Margins","s":false},{"c":"pdf","zh":"调整页面尺寸","en":"Resize PDF Pages","s":false},{"c":"pdf","zh":"双页拆单页","en":"Split Double Pages","s":false},{"c":"pdf","zh":"多页合一","en":"N-up PDF","s":false},{"c":"pdf","zh":"小册子拼版","en":"Booklet Imposition","s":false},{"c":"pdf","zh":"书签与目录生成","en":"Bookmarks & TOC","s":false},{"c":"pdf","zh":"灰度化","en":"Grayscale PDF","s":false},{"c":"pdf","zh":"反色夜间版","en":"Dark Mode PDF","s":false},{"c":"pdf","zh":"修复损坏 PDF","en":"Repair PDF","s":false},{"c":"pdf","zh":"转 PDF/A 归档格式","en":"Convert to PDF/A","s":false},{"c":"pdf","zh":"PDF 阅读器","en":"PDF Viewer","s":false},{"c":"file","zh":"批量重命名","en":"Batch Rename","s":true},{"c":"file","zh":"批量改扩展名","en":"Change Extensions","s":false},{"c":"file","zh":"重复文件查找","en":"Duplicate Finder","s":true},{"c":"file","zh":"磁盘占用可视化","en":"Disk Usage Map","s":false},{"c":"file","zh":"大文件查找","en":"Large File Finder","s":false},{"c":"file","zh":"压缩","en":"Create Archive","s":true},{"c":"file","zh":"解压","en":"Extract Archive","s":true},{"c":"file","zh":"加密压缩","en":"Encrypted Archive","s":false},{"c":"file","zh":"分卷压缩","en":"Split Archive","s":false},{"c":"file","zh":"文件切割与合并","en":"File Splitter & Joiner","s":false},{"c":"file","zh":"文件哈希校验","en":"File Checksum","s":true},{"c":"file","zh":"文件对比","en":"File Compare","s":false},{"c":"file","zh":"目录对比","en":"Folder Compare","s":false},{"c":"file","zh":"文件夹同步","en":"Folder Sync","s":false},{"c":"file","zh":"目录树导出","en":"Directory Tree Export","s":false},{"c":"file","zh":"文件清单导出 Excel","en":"File List to Excel","s":false},{"c":"file","zh":"按列表批量建文件夹","en":"Create Folders from List","s":false},{"c":"file","zh":"空文件夹清理","en":"Empty Folder Cleaner","s":false},{"c":"file","zh":"按类型整理","en":"Organize by Type","s":false},{"c":"file","zh":"照片按日期归档","en":"Organize Photos by Date","s":false},{"c":"file","zh":"下载文件夹自动清理","en":"Downloads Cleaner","s":false},{"c":"file","zh":"文件夹监控自动处理","en":"Folder Watcher","s":false},{"c":"file","zh":"规则批量复制移动","en":"Rule-based Copy & Move","s":false},{"c":"file","zh":"文件时间戳修改","en":"Edit Timestamps","s":false},{"c":"file","zh":"文件属性批量修改","en":"Edit File Attributes","s":false},{"c":"file","zh":"文件类型识别","en":"File Type Detector","s":false},{"c":"file","zh":"文件统计","en":"File Statistics","s":false},{"c":"file","zh":"文件编码转换","en":"Encoding Converter","s":true},{"c":"file","zh":"换行符转换","en":"Line Ending Converter","s":false},{"c":"file","zh":"跨平台文件名修复","en":"Filename Fixer","s":false},{"c":"file","zh":"符号链接创建","en":"Symlink Creator","s":false},{"c":"file","zh":"大文本文件查看器","en":"Large File Viewer","s":false},{"c":"file","zh":"十六进制查看器","en":"Hex Viewer","s":false},{"c":"file","zh":"文件头尾查看","en":"Head & Tail Viewer","s":false},{"c":"file","zh":"文件快速预览","en":"Quick Look","s":false},{"c":"file","zh":"Office 文档元数据清理","en":"Office Metadata Cleaner","s":false},{"c":"file","zh":"局域网互传","en":"LAN Transfer","s":true},{"c":"file","zh":"局域网扫码下载","en":"LAN Share via QR","s":false},{"c":"file","zh":"批量格式转换中心","en":"Batch Converter","s":false},{"c":"audio","zh":"音频格式转换","en":"Audio Converter","s":true},{"c":"audio","zh":"音频剪辑","en":"Audio Trimmer","s":false},{"c":"audio","zh":"音频合并","en":"Audio Joiner","s":false},{"c":"audio","zh":"按静音自动切分","en":"Split by Silence","s":false},{"c":"audio","zh":"去除静音","en":"Remove Silence","s":false},{"c":"audio","zh":"淡入淡出","en":"Fade In & Out","s":false},{"c":"audio","zh":"音量标准化","en":"Normalize Volume","s":false},{"c":"audio","zh":"音量增益","en":"Volume Booster","s":false},{"c":"audio","zh":"降噪","en":"Noise Reduction","s":false},{"c":"audio","zh":"变速","en":"Change Speed","s":false},{"c":"audio","zh":"变调","en":"Change Pitch","s":false},{"c":"audio","zh":"倒放","en":"Reverse Audio","s":false},{"c":"audio","zh":"混音","en":"Audio Mixer","s":false},{"c":"audio","zh":"声道转换","en":"Channel Converter","s":false},{"c":"audio","zh":"采样率转换","en":"Sample Rate Converter","s":false},{"c":"audio","zh":"码率压缩","en":"Bitrate Compressor","s":false},{"c":"audio","zh":"铃声制作","en":"Ringtone Maker","s":false},{"c":"audio","zh":"CUE 分轨","en":"CUE Splitter","s":false},{"c":"audio","zh":"录音机","en":"Voice Recorder","s":true},{"c":"audio","zh":"系统声音录制","en":"System Audio Recorder","s":false},{"c":"audio","zh":"波形与频谱","en":"Waveform & Spectrogram","s":false},{"c":"audio","zh":"音频信息","en":"Audio Info","s":false},{"c":"audio","zh":"ID3 标签编辑","en":"Tag Editor","s":false},{"c":"audio","zh":"封面编辑","en":"Cover Art Editor","s":false},{"c":"audio","zh":"歌词时间轴编辑","en":"LRC Lyrics Editor","s":false},{"c":"audio","zh":"BPM 检测","en":"BPM Detector","s":false},{"c":"audio","zh":"调性检测","en":"Key Detector","s":false},{"c":"audio","zh":"节拍器","en":"Metronome","s":false},{"c":"audio","zh":"调音器","en":"Tuner","s":false},{"c":"audio","zh":"音调发生器","en":"Tone Generator","s":false},{"c":"audio","zh":"音频对比","en":"Audio Compare","s":false},{"c":"audio","zh":"语音转文字","en":"Speech to Text","s":true},{"c":"audio","zh":"文字转语音","en":"Text to Speech","s":false},{"c":"audio","zh":"人声伴奏分离","en":"Vocal Remover","s":false},{"c":"video","zh":"视频格式转换","en":"Video Converter","s":true},{"c":"video","zh":"视频压缩","en":"Video Compressor","s":true},{"c":"video","zh":"提取音频","en":"Extract Audio","s":true},{"c":"video","zh":"时间裁剪","en":"Trim Video","s":false},{"c":"video","zh":"画面裁切","en":"Crop Video","s":false},{"c":"video","zh":"视频拼接","en":"Merge Videos","s":false},{"c":"video","zh":"旋转与镜像","en":"Rotate & Flip Video","s":false},{"c":"video","zh":"调整分辨率","en":"Resize Video","s":false},{"c":"video","zh":"调整帧率","en":"Change Frame Rate","s":false},{"c":"video","zh":"变速","en":"Video Speed","s":false},{"c":"video","zh":"倒放","en":"Reverse Video","s":false},{"c":"video","zh":"横竖屏转换","en":"Aspect Ratio Converter","s":false},{"c":"video","zh":"去黑边","en":"Remove Black Bars","s":false},{"c":"video","zh":"视频加水印","en":"Watermark Video","s":false},{"c":"video","zh":"区域去水印","en":"Delogo","s":false},{"c":"video","zh":"静音与替换音轨","en":"Mute & Replace Audio","s":false},{"c":"video","zh":"视频转 GIF","en":"Video to GIF","s":false},{"c":"video","zh":"截帧","en":"Video Snapshot","s":false},{"c":"video","zh":"导出图片序列","en":"Video to Frames","s":false},{"c":"video","zh":"图片序列转视频","en":"Frames to Video","s":false},{"c":"video","zh":"缩略图网格","en":"Contact Sheet","s":false},{"c":"video","zh":"设置封面","en":"Set Video Cover","s":false},{"c":"video","zh":"画中画","en":"Picture in Picture","s":false},{"c":"video","zh":"多宫格拼屏","en":"Video Grid","s":false},{"c":"video","zh":"防抖","en":"Stabilize Video","s":false},{"c":"video","zh":"视频降噪","en":"Video Denoise","s":false},{"c":"video","zh":"视频调色","en":"Color Grading","s":false},{"c":"video","zh":"视频信息","en":"Video Info","s":false},{"c":"video","zh":"M3U8 / TS 合并","en":"M3U8 & TS Merger","s":false},{"c":"video","zh":"屏幕录制","en":"Screen Recorder","s":true},{"c":"video","zh":"摄像头录制","en":"Webcam Recorder","s":false},{"c":"video","zh":"生成字幕","en":"Auto Subtitles","s":true},{"c":"video","zh":"烧录字幕","en":"Burn Subtitles","s":false},{"c":"video","zh":"提取内嵌字幕","en":"Extract Subtitles","s":false},{"c":"video","zh":"字幕格式转换","en":"Subtitle Converter","s":false},{"c":"video","zh":"字幕时间轴平移","en":"Subtitle Shifter","s":false},{"c":"video","zh":"双语字幕合并","en":"Merge Bilingual Subtitles","s":false},{"c":"text","zh":"字数统计","en":"Word Counter","s":true},{"c":"text","zh":"文本对比","en":"Text Diff","s":true},{"c":"text","zh":"查找替换","en":"Find & Replace","s":true},{"c":"text","zh":"多文件批量替换","en":"Batch Find & Replace","s":false},{"c":"text","zh":"大小写转换","en":"Case Converter","s":false},{"c":"text","zh":"简繁转换","en":"Simplified ↔ Traditional","s":true},{"c":"text","zh":"全角半角转换","en":"Full-width ↔ Half-width","s":false},{"c":"text","zh":"汉字转拼音","en":"Chinese to Pinyin","s":false},{"c":"text","zh":"拼音首字母","en":"Pinyin Initials","s":false},{"c":"text","zh":"中英文加空格","en":"CJK Spacing","s":true},{"c":"text","zh":"标点中英转换","en":"Punctuation Converter","s":false},{"c":"text","zh":"引号统一","en":"Quote Normalizer","s":false},{"c":"text","zh":"去重行","en":"Remove Duplicate Lines","s":false},{"c":"text","zh":"行排序","en":"Sort Lines","s":false},{"c":"text","zh":"打乱行","en":"Shuffle Lines","s":false},{"c":"text","zh":"去空行","en":"Remove Empty Lines","s":false},{"c":"text","zh":"去首尾空格","en":"Trim Whitespace","s":false},{"c":"text","zh":"去除不可见字符","en":"Remove Invisible Characters","s":false},{"c":"text","zh":"合并多行","en":"Join Lines","s":false},{"c":"text","zh":"按分隔符拆分","en":"Split Text","s":false},{"c":"text","zh":"行列转换","en":"Transpose Text","s":false},{"c":"text","zh":"行前后缀","en":"Add Prefix & Suffix","s":false},{"c":"text","zh":"行号添加与去除","en":"Line Numbers","s":false},{"c":"text","zh":"缩进转换","en":"Tabs ↔ Spaces","s":false},{"c":"text","zh":"固定宽度换行","en":"Word Wrap","s":false},{"c":"text","zh":"文本对齐成表","en":"Align Columns","s":false},{"c":"text","zh":"提取信息","en":"Text Extractor","s":false},{"c":"text","zh":"文本模板填充","en":"Template Filler","s":false},{"c":"text","zh":"长文分章","en":"Chapter Splitter","s":false},{"c":"text","zh":"按大小拆分文本","en":"Split by Size","s":false},{"c":"text","zh":"多文本合并","en":"Merge Text Files","s":false},{"c":"text","zh":"反转文本","en":"Reverse Text","s":false},{"c":"text","zh":"Markdown 编辑器","en":"Markdown Editor","s":true},{"c":"text","zh":"Markdown 与 HTML 互转","en":"Markdown ↔ HTML","s":false},{"c":"text","zh":"Markdown 转公众号格式","en":"Markdown to WeChat Article","s":true},{"c":"text","zh":"Markdown 表格生成","en":"Markdown Table Generator","s":false},{"c":"text","zh":"HTML 去标签","en":"Strip HTML Tags","s":false},{"c":"text","zh":"纯文本粘贴","en":"Paste as Plain Text","s":false},{"c":"text","zh":"文本转长图","en":"Text to Image","s":true},{"c":"text","zh":"词频统计","en":"Word Frequency","s":false},{"c":"text","zh":"词云","en":"Word Cloud","s":false},{"c":"text","zh":"中文分词","en":"Chinese Word Segmentation","s":false},{"c":"text","zh":"关键词密度","en":"Keyword Density","s":false},{"c":"text","zh":"阅读难度","en":"Readability Score","s":false},{"c":"text","zh":"段落相似度","en":"Similarity Checker","s":false},{"c":"text","zh":"敏感词检测","en":"Sensitive Word Checker","s":false},{"c":"text","zh":"英汉词典","en":"English-Chinese Dictionary","s":true},{"c":"text","zh":"汉字字典","en":"Chinese Character Dictionary","s":false},{"c":"text","zh":"成语词典","en":"Idiom Dictionary","s":false},{"c":"text","zh":"Unicode 字符查看","en":"Unicode Inspector","s":false},{"c":"text","zh":"特殊符号","en":"Symbol Picker","s":false},{"c":"text","zh":"Emoji 选择器","en":"Emoji Picker","s":false},{"c":"text","zh":"摩斯电码","en":"Morse Code","s":false},{"c":"text","zh":"凯撒与趣味编码","en":"Fun Ciphers","s":false},{"c":"text","zh":"随机文本","en":"Lorem Ipsum Generator","s":false},{"c":"dev","zh":"JSON 格式化","en":"JSON Formatter","s":true},{"c":"dev","zh":"JSON 编辑器","en":"JSON Editor","s":false},{"c":"dev","zh":"JSON 互转","en":"JSON ↔ YAML / TOML / XML / CSV","s":true},{"c":"dev","zh":"JSON 转 Excel","en":"JSON to Excel","s":false},{"c":"dev","zh":"JSON5 / JSONC 转标准 JSON","en":"JSON5 to JSON","s":false},{"c":"dev","zh":"JSON 转类型定义","en":"JSON to Types","s":false},{"c":"dev","zh":"JSON Schema 生成与校验","en":"JSON Schema","s":false},{"c":"dev","zh":"JSONPath / jq 查询","en":"JSON Query","s":false},{"c":"dev","zh":"JSON 对比","en":"JSON Diff","s":false},{"c":"dev","zh":"YAML 校验","en":"YAML Validator","s":false},{"c":"dev","zh":"YAML 与 Properties 互转","en":"YAML ↔ Properties","s":false},{"c":"dev","zh":".env 与 INI 转 JSON","en":"ENV & INI to JSON","s":false},{"c":"dev","zh":"XML 格式化","en":"XML Formatter","s":true},{"c":"dev","zh":"XPath 测试","en":"XPath Tester","s":false},{"c":"dev","zh":"SQL 格式化","en":"SQL Formatter","s":true},{"c":"dev","zh":"CSV 转 SQL INSERT","en":"CSV to SQL","s":false},{"c":"dev","zh":"GraphQL 格式化","en":"GraphQL Formatter","s":false},{"c":"dev","zh":"Protobuf 解码","en":"Protobuf Decoder","s":false},{"c":"dev","zh":"MessagePack 解码","en":"MessagePack Decoder","s":false},{"c":"dev","zh":"代码格式化","en":"Code Formatter","s":true},{"c":"dev","zh":"代码压缩","en":"Minifier","s":false},{"c":"dev","zh":"HTML 转 JSX","en":"HTML to JSX","s":false},{"c":"dev","zh":"SVG 转组件","en":"SVG to React / Vue Component","s":false},{"c":"dev","zh":"Markdown 表格与 CSV 互转","en":"Markdown Table ↔ CSV","s":false},{"c":"dev","zh":"Base64 编解码","en":"Base64","s":true},{"c":"dev","zh":"Base32 / Base58 / Base62","en":"BaseN Encoder","s":false},{"c":"dev","zh":"URL 编解码","en":"URL Encoder","s":true},{"c":"dev","zh":"URL 解析","en":"URL Parser","s":false},{"c":"dev","zh":"查询字符串与 JSON 互转","en":"Query String ↔ JSON","s":false},{"c":"dev","zh":"HTML 实体转义","en":"HTML Entities","s":false},{"c":"dev","zh":"字符串转义","en":"String Escaper","s":false},{"c":"dev","zh":"Unicode / Hex 编解码","en":"Unicode & Hex","s":false},{"c":"dev","zh":"字节长度计算","en":"Byte Counter","s":false},{"c":"dev","zh":"Gzip / Brotli / Zstd","en":"Compression Codec","s":false},{"c":"dev","zh":"十六进制转储","en":"Hex Dump","s":false},{"c":"dev","zh":"JWT 解析","en":"JWT Decoder","s":true},{"c":"dev","zh":"时间戳转换","en":"Timestamp Converter","s":true},{"c":"dev","zh":"ISO 8601 与时长解析","en":"Date & Duration Parser","s":false},{"c":"dev","zh":"Cron 表达式","en":"Cron Builder","s":false},{"c":"dev","zh":"正则测试","en":"Regex Tester","s":true},{"c":"dev","zh":"正则可视化","en":"Regex Visualizer","s":false},{"c":"dev","zh":"UUID / ULID / NanoID 生成","en":"ID Generator","s":true},{"c":"dev","zh":"雪花 ID 解析","en":"Snowflake ID Parser","s":false},{"c":"dev","zh":"哈希计算","en":"Hash Generator","s":true},{"c":"dev","zh":"进制转换","en":"Number Base Converter","s":false},{"c":"dev","zh":"位运算计算器","en":"Bitwise Calculator","s":false},{"c":"dev","zh":"语义化版本比较","en":"SemVer Compare","s":false},{"c":"dev","zh":"Chmod 计算","en":"Chmod Calculator","s":false},{"c":"dev","zh":"Mock 数据生成","en":"Mock Data Generator","s":false},{"c":"dev","zh":"二维码生成","en":"QR Code Generator","s":false},{"c":"dev","zh":"二维码识别","en":"QR Code Reader","s":false},{"c":"dev","zh":"条形码生成","en":"Barcode Generator","s":false},{"c":"dev","zh":"HTTP 请求调试","en":"HTTP Client","s":true},{"c":"dev","zh":"cURL 转代码","en":"cURL to Code","s":false},{"c":"dev","zh":"WebSocket 测试","en":"WebSocket Client","s":false},{"c":"dev","zh":"本地 Mock 接口","en":"Mock API Server","s":false},{"c":"dev","zh":"本地静态服务器","en":"Static File Server","s":false},{"c":"dev","zh":"OpenAPI 文档预览","en":"OpenAPI Viewer","s":false},{"c":"dev","zh":"HTTP 头解析","en":"HTTP Header Parser","s":false},{"c":"dev","zh":"Cookie 解析","en":"Cookie Parser","s":false},{"c":"dev","zh":"User-Agent 解析","en":"User-Agent Parser","s":false},{"c":"dev","zh":"IP 子网计算","en":"Subnet Calculator","s":false},{"c":"dev","zh":"IPv4 / IPv6 转换","en":"IP Converter","s":false},{"c":"dev","zh":"MAC 厂商查询","en":"MAC Vendor Lookup","s":false},{"c":"dev","zh":"DNS 查询","en":"DNS Lookup","s":false},{"c":"dev","zh":"Whois 查询","en":"Whois Lookup","s":false},{"c":"dev","zh":"Ping 与路由跟踪","en":"Ping & Traceroute","s":false},{"c":"dev","zh":"本机端口扫描","en":"Local Port Scanner","s":false},{"c":"dev","zh":"端口占用查看","en":"Port Monitor","s":false},{"c":"dev","zh":"端口转发","en":"Port Forwarder","s":false},{"c":"dev","zh":"hosts 编辑","en":"Hosts Editor","s":false},{"c":"dev","zh":"环境变量编辑","en":"Environment Variables","s":false},{"c":"dev","zh":"Git 命令速查","en":"Git Cheat Sheet","s":false},{"c":"dev","zh":".gitignore 生成","en":"Gitignore Generator","s":false},{"c":"dev","zh":"开源许可证生成","en":"License Generator","s":false},{"c":"dev","zh":"README 模板","en":"README Template","s":false},{"c":"dev","zh":"提交信息规范检查","en":"Commit Message Linter","s":false},{"c":"dev","zh":"docker run 转 Compose","en":"Docker Run to Compose","s":false},{"c":"dev","zh":"Nginx 配置生成","en":"Nginx Config Generator","s":false},{"c":"dev","zh":"Kubernetes YAML 模板","en":"Kubernetes YAML Templates","s":false},{"c":"dev","zh":"证书解析","en":"Certificate Decoder","s":false},{"c":"dev","zh":"SSH 密钥生成","en":"SSH Key Generator","s":false},{"c":"dev","zh":"Mermaid 预览","en":"Mermaid Viewer","s":false},{"c":"dev","zh":"PlantUML 预览","en":"PlantUML Viewer","s":false},{"c":"dev","zh":"HTML 预览","en":"HTML Preview","s":false},{"c":"dev","zh":"CSS 选择器测试","en":"CSS Selector Tester","s":false},{"c":"dev","zh":"代码截图","en":"Code Screenshot","s":false},{"c":"dev","zh":"Diff 生成补丁","en":"Diff to Patch","s":false},{"c":"dev","zh":"HTTP 状态码速查","en":"HTTP Status Codes","s":false},{"c":"dev","zh":"MIME 类型速查","en":"MIME Types","s":false},{"c":"dev","zh":"ASCII 表与键码","en":"ASCII & Keycodes","s":false},{"c":"office","zh":"Excel / CSV 合并","en":"Merge Spreadsheets","s":true},{"c":"office","zh":"Excel 拆分","en":"Split Spreadsheet","s":false},{"c":"office","zh":"工资条生成","en":"Payslip Generator","s":false},{"c":"office","zh":"批量生成证书奖状","en":"Certificate Generator","s":false},{"c":"office","zh":"邮件合并","en":"Mail Merge","s":false},{"c":"office","zh":"模板文档批量生成","en":"Document from Template","s":false},{"c":"office","zh":"Word 批量替换","en":"Word Find & Replace","s":false},{"c":"office","zh":"Word 合并","en":"Merge Word Documents","s":false},{"c":"office","zh":"Markdown 转 Word","en":"Markdown to Word","s":true},{"c":"office","zh":"Word 转 Markdown","en":"Word to Markdown","s":false},{"c":"office","zh":"PPT 转图片 / 长图","en":"PowerPoint to Images","s":false},{"c":"office","zh":"PPT 合并","en":"Merge PowerPoint","s":false},{"c":"office","zh":"提取 Office 内图片","en":"Extract Office Images","s":false},{"c":"office","zh":"文档字数页数统计","en":"Document Statistics","s":false},{"c":"office","zh":"发票合并打印","en":"Invoice Print Layout","s":true},{"c":"office","zh":"电子发票信息提取","en":"E-Invoice Reader","s":true},{"c":"office","zh":"发票台账导出","en":"Invoice Ledger Export","s":false},{"c":"office","zh":"OFD 查看与转 PDF","en":"OFD Viewer & Converter","s":true},{"c":"office","zh":"工作日计算","en":"Workday Calculator","s":true},{"c":"office","zh":"节假日日历","en":"Holiday Calendar","s":false},{"c":"office","zh":"倒计时","en":"Countdown","s":false},{"c":"office","zh":"番茄钟","en":"Pomodoro Timer","s":false},{"c":"office","zh":"待办清单","en":"To-do List","s":false},{"c":"office","zh":"桌面便签","en":"Sticky Notes","s":false},{"c":"office","zh":"提词器","en":"Teleprompter","s":false},{"c":"office","zh":"演讲计时","en":"Presentation Timer","s":false},{"c":"office","zh":"多时区会议安排","en":"Meeting Planner","s":false},{"c":"office","zh":"思维导图","en":"Mind Map","s":false},{"c":"office","zh":"流程图","en":"Flowchart Editor","s":false},{"c":"office","zh":"白板","en":"Whiteboard","s":false},{"c":"office","zh":"甘特图生成","en":"Gantt Chart from Table","s":false},{"c":"office","zh":"考勤表生成","en":"Attendance Sheet","s":false},{"c":"office","zh":"座位表生成","en":"Seating Chart","s":false},{"c":"office","zh":"随机分组","en":"Team Randomizer","s":false},{"c":"office","zh":"抽签点名","en":"Random Picker","s":false},{"c":"office","zh":"抽奖","en":"Lucky Draw","s":false},{"c":"office","zh":"名片生成","en":"Business Card Maker","s":false},{"c":"office","zh":"vCard 名片二维码","en":"vCard QR Code","s":false},{"c":"office","zh":"日程文件生成","en":"ICS Event Generator","s":false},{"c":"office","zh":"文件夹批量打印","en":"Batch Print","s":false},{"c":"conv","zh":"长度","en":"Length","s":true},{"c":"conv","zh":"面积","en":"Area","s":false},{"c":"conv","zh":"体积","en":"Volume","s":false},{"c":"conv","zh":"重量","en":"Weight","s":false},{"c":"conv","zh":"温度","en":"Temperature","s":true},{"c":"conv","zh":"速度","en":"Speed","s":false},{"c":"conv","zh":"压强","en":"Pressure","s":false},{"c":"conv","zh":"能量","en":"Energy","s":false},{"c":"conv","zh":"功率","en":"Power","s":false},{"c":"conv","zh":"力","en":"Force","s":false},{"c":"conv","zh":"角度","en":"Angle","s":false},{"c":"conv","zh":"频率","en":"Frequency","s":false},{"c":"conv","zh":"时间单位","en":"Time Units","s":false},{"c":"conv","zh":"数据存储","en":"Data Size","s":false},{"c":"conv","zh":"燃料效率","en":"Fuel Economy","s":false},{"c":"conv","zh":"经纬度度分秒","en":"DMS ↔ Decimal Degrees","s":false},{"c":"conv","zh":"纸张尺寸速查","en":"Paper Sizes","s":false},{"c":"conv","zh":"字号换算","en":"Font Size","s":false},{"c":"conv","zh":"像素与 rem / pt / dp","en":"px ↔ rem / pt / dp","s":false},{"c":"conv","zh":"屏幕 PPI 计算","en":"PPI Calculator","s":false},{"c":"conv","zh":"分辨率与宽高比","en":"Aspect Ratio Calculator","s":false},{"c":"conv","zh":"带宽与下载时间","en":"Bandwidth Calculator","s":false},{"c":"conv","zh":"鞋码服装尺码","en":"Size Charts","s":false},{"c":"conv","zh":"烹饪单位","en":"Cooking Units","s":false},{"c":"conv","zh":"汇率换算","en":"Currency Converter","s":true},{"c":"conv","zh":"时区换算","en":"Time Zone Converter","s":true},{"c":"conv","zh":"世界时钟","en":"World Clock","s":false},{"c":"conv","zh":"农历公历转换","en":"Lunar ↔ Solar Calendar","s":true},{"c":"conv","zh":"日期计算","en":"Date Calculator","s":false},{"c":"conv","zh":"年龄生肖星座","en":"Age & Zodiac","s":false},{"c":"conv","zh":"罗马数字","en":"Roman Numerals","s":false},{"c":"conv","zh":"大写金额","en":"Chinese Currency Numerals","s":true},{"c":"conv","zh":"中文数字","en":"Chinese Numerals","s":false},{"c":"conv","zh":"科学计算器","en":"Scientific Calculator","s":true},{"c":"conv","zh":"程序员计算器","en":"Programmer Calculator","s":false},{"c":"conv","zh":"百分比与折扣","en":"Percentage & Discount","s":false},{"c":"conv","zh":"房贷计算","en":"Mortgage Calculator","s":true},{"c":"conv","zh":"车贷与分期","en":"Loan & Installment Calculator","s":false},{"c":"conv","zh":"信用卡分期真实利率","en":"Installment APR","s":false},{"c":"conv","zh":"个税计算","en":"Income Tax Calculator","s":true},{"c":"conv","zh":"年终奖计税","en":"Bonus Tax Calculator","s":false},{"c":"conv","zh":"社保公积金","en":"Social Insurance Calculator","s":false},{"c":"conv","zh":"复利计算","en":"Compound Interest","s":false},{"c":"conv","zh":"定投计算","en":"Investment Plan Calculator","s":false},{"c":"conv","zh":"通胀计算","en":"Inflation Calculator","s":false},{"c":"conv","zh":"BMI 计算","en":"BMI Calculator","s":false},{"c":"conv","zh":"基础代谢与热量","en":"BMR & Calorie Calculator","s":false},{"c":"conv","zh":"油耗计算","en":"Fuel Cost Calculator","s":false},{"c":"conv","zh":"电费计算","en":"Electricity Cost Calculator","s":false},{"c":"conv","zh":"装修用量计算","en":"Renovation Calculator","s":false},{"c":"design","zh":"颜色转换","en":"Color Converter","s":true},{"c":"design","zh":"屏幕取色器","en":"Color Picker","s":true},{"c":"design","zh":"颜色名称查询","en":"Color Names","s":false},{"c":"design","zh":"色阶生成","en":"Color Scale Generator","s":false},{"c":"design","zh":"配色方案生成","en":"Palette Generator","s":false},{"c":"design","zh":"配色库","en":"Palette Library","s":false},{"c":"design","zh":"图片提取配色","en":"Palette from Image","s":false},{"c":"design","zh":"对比度检查","en":"Contrast Checker","s":true},{"c":"design","zh":"色盲模拟","en":"Color Blindness Simulator","s":false},{"c":"design","zh":"渐变生成","en":"Gradient Generator","s":false},{"c":"design","zh":"阴影生成","en":"Box Shadow Generator","s":false},{"c":"design","zh":"圆角生成","en":"Border Radius Generator","s":false},{"c":"design","zh":"玻璃拟态生成","en":"Glassmorphism Generator","s":false},{"c":"design","zh":"缓动曲线","en":"Cubic Bezier Editor","s":false},{"c":"design","zh":"关键帧动画生成","en":"CSS Animation Generator","s":false},{"c":"design","zh":"SVG 图案背景","en":"SVG Pattern Generator","s":false},{"c":"design","zh":"波浪与 Blob 形状","en":"Wave & Blob Generator","s":false},{"c":"design","zh":"噪点纹理","en":"Noise Texture","s":false},{"c":"design","zh":"网格背景","en":"Grid Background","s":false},{"c":"design","zh":"占位图生成","en":"Placeholder Image","s":false},{"c":"design","zh":"头像生成","en":"Avatar Generator","s":false},{"c":"design","zh":"文字效果图","en":"Text Effect Image","s":false},{"c":"design","zh":"文字 Logo 模板","en":"Text Logo Maker","s":false},{"c":"design","zh":"Emoji 转图标","en":"Emoji to Icon","s":false},{"c":"design","zh":"图标库","en":"Icon Library","s":true},{"c":"design","zh":"SVG 编辑预览","en":"SVG Editor","s":false},{"c":"design","zh":"字体预览","en":"Font Preview","s":false},{"c":"design","zh":"字体信息","en":"Font Info","s":false},{"c":"design","zh":"字体格式转换","en":"Font Converter","s":false},{"c":"design","zh":"字体子集化","en":"Font Subsetter","s":false},{"c":"design","zh":"栅格系统生成","en":"Grid System Generator","s":false},{"c":"design","zh":"间距规范生成","en":"Spacing Scale","s":false},{"c":"design","zh":"设计 Token 导出","en":"Design Tokens Export","s":false},{"c":"design","zh":"二维码美化","en":"QR Code Designer","s":false},{"c":"design","zh":"设备样机","en":"Device Mockup","s":false},{"c":"design","zh":"封面尺寸模板","en":"Social Cover Templates","s":false},{"c":"design","zh":"海报快速制作","en":"Poster Maker","s":false},{"c":"design","zh":"屏幕标尺","en":"Screen Ruler","s":false},{"c":"design","zh":"设计稿叠加对比","en":"Overlay Compare","s":false},{"c":"data","zh":"CSV 查看编辑","en":"CSV Editor","s":true},{"c":"data","zh":"表格格式互转","en":"CSV / Excel / JSON Converter","s":true},{"c":"data","zh":"本地 SQL 查询","en":"Query Files with SQL","s":true},{"c":"data","zh":"SQLite 浏览器","en":"SQLite Browser","s":false},{"c":"data","zh":"数据库客户端","en":"Database Client","s":false},{"c":"data","zh":"Parquet 查看","en":"Parquet Viewer","s":false},{"c":"data","zh":"JSON Lines 处理","en":"JSONL Tools","s":false},{"c":"data","zh":"数据清洗","en":"Data Cleaner","s":false},{"c":"data","zh":"筛选排序","en":"Filter & Sort","s":false},{"c":"data","zh":"拆分列与合并列","en":"Split & Merge Columns","s":false},{"c":"data","zh":"行列转置","en":"Transpose","s":false},{"c":"data","zh":"分组汇总","en":"Group & Summarize","s":false},{"c":"data","zh":"透视表","en":"Pivot Table","s":false},{"c":"data","zh":"两表合并","en":"Join Tables","s":false},{"c":"data","zh":"两表比对","en":"Compare Tables","s":false},{"c":"data","zh":"大 CSV 切分","en":"Split Large CSV","s":false},{"c":"data","zh":"快速图表","en":"Quick Chart","s":true},{"c":"data","zh":"统计概览","en":"Data Profile","s":false},{"c":"data","zh":"相关性分析","en":"Correlation Matrix","s":false},{"c":"data","zh":"随机抽样","en":"Random Sampling","s":false},{"c":"data","zh":"数据脱敏","en":"Data Masking","s":false},{"c":"data","zh":"格式校验","en":"Data Validator","s":false},{"c":"data","zh":"身份证解析","en":"ID Card Parser","s":false},{"c":"data","zh":"手机号归属地","en":"Phone Number Location","s":false},{"c":"data","zh":"行政区划查询","en":"Administrative Divisions","s":false},{"c":"data","zh":"坐标系转换","en":"Coordinate Converter","s":false},{"c":"data","zh":"GeoJSON 查看","en":"GeoJSON Viewer","s":false},{"c":"data","zh":"轨迹文件转换与查看","en":"GPX / KML Tools","s":false},{"c":"data","zh":"日志分析","en":"Log Analyzer","s":false},{"c":"data","zh":"正则提取成表","en":"Regex to Table","s":false},{"c":"util","zh":"命令面板","en":"Command Palette","s":true},{"c":"util","zh":"剪贴板历史","en":"Clipboard History","s":true},{"c":"util","zh":"剪贴板识别","en":"Smart Clipboard","s":true},{"c":"util","zh":"截图","en":"Screenshot","s":true},{"c":"util","zh":"滚动长截图","en":"Scrolling Screenshot","s":false},{"c":"util","zh":"贴图","en":"Pin Screenshot","s":false},{"c":"util","zh":"屏幕取字","en":"Screen OCR","s":false},{"c":"util","zh":"放大镜","en":"Magnifier","s":false},{"c":"util","zh":"文本扩展","en":"Text Expander","s":false},{"c":"util","zh":"快速笔记","en":"Quick Note","s":false},{"c":"util","zh":"应用快速启动","en":"App Launcher","s":false},{"c":"util","zh":"批量打开网址","en":"Open URLs","s":false},{"c":"util","zh":"窗口置顶","en":"Always on Top","s":false},{"c":"util","zh":"窗口分屏","en":"Window Snapping","s":false},{"c":"util","zh":"防休眠","en":"Keep Awake","s":false},{"c":"util","zh":"定时关机","en":"Shutdown Timer","s":false},{"c":"util","zh":"计时器秒表","en":"Timer & Stopwatch","s":false},{"c":"util","zh":"闹钟","en":"Alarm","s":false},{"c":"util","zh":"休息提醒","en":"Break Reminder","s":false},{"c":"util","zh":"白噪音","en":"White Noise","s":false},{"c":"util","zh":"随机决定","en":"Decision Maker","s":false},{"c":"util","zh":"按键显示","en":"Keystroke Visualizer","s":false},{"c":"util","zh":"快捷键速查","en":"Shortcut Cheat Sheet","s":false},{"c":"util","zh":"系统信息","en":"System Info","s":false},{"c":"util","zh":"电池健康","en":"Battery Health","s":false},{"c":"util","zh":"进程管理","en":"Process Manager","s":false},{"c":"util","zh":"启动项管理","en":"Startup Manager","s":false},{"c":"util","zh":"缓存清理","en":"Cache Cleaner","s":false},{"c":"util","zh":"网速测试","en":"Speed Test","s":false},{"c":"util","zh":"当前 IP 与网络","en":"Network Info","s":false},{"c":"util","zh":"局域网设备扫描","en":"LAN Scanner","s":false},{"c":"util","zh":"Wi-Fi 二维码","en":"Wi-Fi QR Code","s":false},{"c":"util","zh":"查看已保存 Wi-Fi 密码","en":"Saved Wi-Fi Passwords","s":true},{"c":"util","zh":"显示器测试","en":"Display Test","s":false},{"c":"util","zh":"键盘测试","en":"Keyboard Test","s":false},{"c":"util","zh":"鼠标测试","en":"Mouse Test","s":false},{"c":"util","zh":"摄像头麦克风测试","en":"Camera & Mic Test","s":true},{"c":"util","zh":"扬声器测试","en":"Speaker Test","s":false},{"c":"sec","zh":"密码生成","en":"Password Generator","s":true},{"c":"sec","zh":"密码强度检测","en":"Password Strength","s":true},{"c":"sec","zh":"密码泄露检查","en":"Breach Check","s":false},{"c":"sec","zh":"随机令牌生成","en":"Token Generator","s":false},{"c":"sec","zh":"文本加解密","en":"Text Encryption","s":true},{"c":"sec","zh":"文件加解密","en":"File Encryption","s":true},{"c":"sec","zh":"加密文件夹","en":"Encrypted Vault","s":false},{"c":"sec","zh":"加密笔记","en":"Secure Notes","s":false},{"c":"sec","zh":"RSA / ECC 密钥对","en":"Key Pair Generator","s":false},{"c":"sec","zh":"签名与验签","en":"Sign & Verify","s":false},{"c":"sec","zh":"PGP 加解密","en":"PGP Tools","s":false},{"c":"sec","zh":"bcrypt / Argon2","en":"Password Hashing","s":false},{"c":"sec","zh":"秘密分享","en":"Secret Sharing","s":false},{"c":"sec","zh":"两步验证码","en":"TOTP Authenticator","s":true},{"c":"sec","zh":"文件完整性校验","en":"Integrity Checker","s":false},{"c":"sec","zh":"安全删除","en":"Secure Delete","s":false},{"c":"sec","zh":"敏感信息扫描","en":"Secret Scanner","s":false},{"c":"sec","zh":"文档脱敏","en":"Document Redaction","s":false},{"c":"sec","zh":"图片隐写","en":"Steganography","s":false},{"c":"sec","zh":"零宽字符与同形字检测","en":"Hidden Character Detector","s":false},{"c":"sec","zh":"二维码安全预览","en":"Safe QR Preview","s":false},{"c":"sec","zh":"短链展开","en":"URL Unshortener","s":false},{"c":"sec","zh":"链接检查","en":"Link Inspector","s":false},{"c":"sec","zh":"邮件头分析","en":"Email Header Analyzer","s":false},{"c":"sec","zh":"SSL 证书检查","en":"SSL Checker","s":false},{"c":"sec","zh":"应用签名查看","en":"Code Signature Inspector","s":false},{"c":"sec","zh":"联网程序监控","en":"Network Connection Monitor","s":false},{"c":"sec","zh":"本机开放端口自检","en":"Open Port Audit","s":false},{"c":"sec","zh":"防火墙状态","en":"Firewall Status","s":false},{"c":"sec","zh":"应用权限查看","en":"Privacy Permissions","s":false},{"c":"sec","zh":"剪贴板自动清除","en":"Clipboard Auto-clear","s":false},{"c":"ai","zh":"AI 对话","en":"AI Chat","s":true},{"c":"ai","zh":"多模型对比","en":"Model Compare","s":false},{"c":"ai","zh":"翻译","en":"Translate","s":true},{"c":"ai","zh":"划词翻译","en":"Selection Translate","s":true},{"c":"ai","zh":"润色","en":"Polish","s":true},{"c":"ai","zh":"改写","en":"Rewrite","s":false},{"c":"ai","zh":"语法与错别字","en":"Grammar Check","s":false},{"c":"ai","zh":"语气调整","en":"Change Tone","s":false},{"c":"ai","zh":"扩写与缩写","en":"Expand & Shorten","s":false},{"c":"ai","zh":"总结","en":"Summarize","s":true},{"c":"ai","zh":"标题生成","en":"Headline Generator","s":false},{"c":"ai","zh":"公众号与小红书文案","en":"Social Copywriter","s":false},{"c":"ai","zh":"邮件撰写回复","en":"Email Writer","s":false},{"c":"ai","zh":"周报日报","en":"Report Writer","s":false},{"c":"ai","zh":"会议纪要","en":"Meeting Minutes","s":false},{"c":"ai","zh":"简历优化","en":"Resume Optimizer","s":false},{"c":"ai","zh":"合同要点","en":"Contract Review","s":false},{"c":"ai","zh":"提示词优化","en":"Prompt Optimizer","s":false},{"c":"ai","zh":"文本转思维导图","en":"Text to Mind Map","s":false},{"c":"ai","zh":"分类与情感分析","en":"Classify & Sentiment","s":false},{"c":"ai","zh":"结构化提取","en":"Extract to JSON","s":true},{"c":"ai","zh":"文档问答","en":"Chat with Files","s":true},{"c":"ai","zh":"PDF 问答","en":"Chat with PDF","s":false},{"c":"ai","zh":"PDF 翻译","en":"PDF Translate","s":false},{"c":"ai","zh":"文档翻译","en":"Document Translate","s":false},{"c":"ai","zh":"字幕翻译","en":"Subtitle Translate","s":false},{"c":"ai","zh":"视频摘要","en":"Video Summary","s":false},{"c":"ai","zh":"播客与长音频摘要","en":"Audio Summary","s":false},{"c":"ai","zh":"网页摘要","en":"Web Page Summary","s":false},{"c":"ai","zh":"截图问答","en":"Ask about Screen","s":true},{"c":"ai","zh":"图片描述与 Alt 文本","en":"Image Caption","s":false},{"c":"ai","zh":"图片翻译","en":"Image Translate","s":false},{"c":"ai","zh":"复杂表格识别","en":"Table Image to Excel","s":false},{"c":"ai","zh":"票据名片识别","en":"Receipt & Card Reader","s":false},{"c":"ai","zh":"文生图","en":"Text to Image","s":false},{"c":"ai","zh":"指令改图","en":"Image Edit","s":false},{"c":"ai","zh":"去水印","en":"Watermark Remover","s":false},{"c":"ai","zh":"代码解释","en":"Explain Code","s":false},{"c":"ai","zh":"代码审查","en":"Code Review","s":false},{"c":"ai","zh":"单元测试生成","en":"Test Generator","s":false},{"c":"ai","zh":"提交信息生成","en":"Commit Message Generator","s":false},{"c":"ai","zh":"命令生成","en":"Shell Command Generator","s":false},{"c":"ai","zh":"正则生成","en":"Regex Generator","s":false},{"c":"ai","zh":"SQL 生成","en":"SQL Generator","s":false},{"c":"ai","zh":"表格公式生成","en":"Spreadsheet Formula Generator","s":false},{"c":"ai","zh":"自然语言查数据","en":"Ask Your Data","s":false},{"c":"ai","zh":"数据洞察","en":"Data Insights","s":false},{"c":"ai","zh":"智能文件命名","en":"Smart Rename","s":false},{"c":"ai","zh":"配色建议","en":"Palette Suggestions","s":false},{"c":"ai","zh":"UI 文案建议","en":"UI Copy Suggestions","s":false},{"c":"ai","zh":"钓鱼信息识别","en":"Phishing Detector","s":false},{"c":"ai","zh":"语音输入润色","en":"Voice Dictation","s":false},{"c":"ai","zh":"云端语音合成","en":"Cloud Text to Speech","s":false},{"c":"ai","zh":"自定义 AI 工具","en":"Custom AI Tools","s":true},{"c":"ai","zh":"AI 工作流","en":"AI Workflows","s":false},{"c":"ai","zh":"MCP 服务","en":"MCP Server","s":false}];
+const CATS = [
+  ["image","🖼️","图片","Image"],["pdf","📄","PDF","PDF"],["file","📁","文件","File"],["audio","🎵","音频","Audio"],
+  ["video","🎬","视频","Video"],["text","📝","文本","Text"],["dev","💻","开发","Developer"],["office","💼","办公","Office"],
+  ["conv","🔢","换算","Converters"],["design","🎨","设计","Design"],["data","📊","数据","Data"],["util","🧰","实用工具","Utilities"],
+  ["sec","🔐","安全","Security"],["ai","🤖","AI","AI"]];
+const I18N = {
+  "zh-CN":{search:"搜索工具…",settings:"设置",home:"首页",fav:"收藏",recent:"最近使用",cats:"分类",all:"全部",mvp:"首批 ★",
+    clip:"剪贴板里像是 JSON",open:"用 JSON 格式化打开",tools:"个工具",later:"后续",hMove:"选择",hOpen:"打开",hClose:"关闭",
+    input:"输入",output:"输出",indent:"缩进",sortKeys:"按键排序",copy:"复制",swap:"交换",valid:"格式正确",
+    drop:"把图片拖到这里，或点击选择 · 支持 JPG / PNG / WebP / AVIF / HEIC",quality:"质量",format:"输出格式",keep:"保持原格式",
+    outdir:"输出位置",beside:"原文件旁",start:"开始压缩",saved:"共节省",
+    loan:"贷款金额（万元）",rate:"年利率（%）",years:"年限",method:"还款方式",epi:"等额本息",ep:"等额本金",monthly:"首月月供",total:"还款总额",interest:"支付利息",months:"期数",
+    month:"期次",pay:"月供",principal:"本金",int:"利息",left:"剩余本金",
+    from:"源语言",to:"目标语言",auto:"自动检测",model:"模型",translate:"翻译",stop:"停止",
+    aiEmpty:"AI 工具需要先接入你自己的网关",aiEmptySub:"支持 OpenAI 兼容、Anthropic（Claude）、Google Gemini。密钥只存在本机钥匙串。",addGw:"添加 AI 网关",
+    general:"通用",privacy:"隐私",gateway:"AI 网关",models:"本地模型",about:"关于",lang:"语言",theme:"主题",follow:"跟随系统",
+    provider:"服务商",protocol:"协议",key:"API Key",test:"测试连接",defModel:"默认模型",
+    shortcut:"全局快捷键",outputLoc:"默认输出位置",clipDetect:"剪贴板识别",clipHist:"剪贴板历史",net:"允许联网的工具",
+    preview:"效果图说明：只做了首页、分类页、命令面板、设置和 4 个代表页面（JSON 格式化、图片压缩、房贷计算、翻译），其余工具点开显示占位。"},
+  "en":{search:"Search tools…",settings:"Settings",home:"Home",fav:"Favorites",recent:"Recent",cats:"Categories",all:"All",mvp:"First release ★",
+    clip:"Your clipboard looks like JSON",open:"Open in JSON Formatter",tools:"tools",later:"Later",hMove:"Move",hOpen:"Open",hClose:"Close",
+    input:"Input",output:"Output",indent:"Indent",sortKeys:"Sort keys",copy:"Copy",swap:"Swap",valid:"Valid JSON",
+    drop:"Drop images here or click to choose · JPG / PNG / WebP / AVIF / HEIC",quality:"Quality",format:"Output format",keep:"Keep original",
+    outdir:"Save to",beside:"Next to original",start:"Compress",saved:"Saved",
+    loan:"Loan amount (×10k CNY)",rate:"Annual rate (%)",years:"Years",method:"Repayment",epi:"Equal installments",ep:"Equal principal",monthly:"First payment",total:"Total repaid",interest:"Total interest",months:"Months",
+    month:"Month",pay:"Payment",principal:"Principal",int:"Interest",left:"Balance",
+    from:"From",to:"To",auto:"Auto detect",model:"Model",translate:"Translate",stop:"Stop",
+    aiEmpty:"Connect your own AI gateway to use AI tools",aiEmptySub:"OpenAI-compatible, Anthropic (Claude) and Google Gemini APIs. Keys stay in your system keychain.",addGw:"Add AI gateway",
+    general:"General",privacy:"Privacy",gateway:"AI gateway",models:"Local models",about:"About",lang:"Language",theme:"Theme",follow:"System",
+    provider:"Provider",protocol:"Protocol",key:"API key",test:"Test connection",defModel:"Default model",
+    shortcut:"Global shortcut",outputLoc:"Default save location",clipDetect:"Clipboard detection",clipHist:"Clipboard history",net:"Tools allowed to go online",
+    preview:"Mockup note: home, category pages, command palette, settings and 4 sample tools (JSON Formatter, Image Compressor, Mortgage Calculator, Translate) are built; other tools show a placeholder."}
+};
+let lang="zh-CN", view={type:"home"}, filterMvp=true, aiReady=false;
+const t=k=>I18N[lang][k]||k;
+const nm=x=>lang==="en"?x.en:x.zh;
+const alt=x=>lang==="en"?x.zh:x.en;
+const catName=c=>{const r=CATS.find(x=>x[0]===c);return lang==="en"?r[3]:r[2]};
+const FAV=["JSON 格式化","图片压缩","PDF 合并","时间戳转换","房贷计算","翻译"];
+const RECENT=["Base64 编解码","视频压缩","文字识别 OCR","密码生成"];
+const byZh=z=>TOOLS.find(x=>x.zh===z);
+const $=s=>document.querySelector(s);
+
+function renderNav(){
+  const item=(key,ic,label,n,on)=>`<button data-go="${key}" class="${on?"on":""}"><span class="ic">${ic}</span>${label}${n!=null?`<span class="n">${n}</span>`:""}</button>`;
+  let h=item("home","⌂",t("home"),null,view.type==="home");
+  h+=`<h6>${t("cats")}</h6>`;
+  for(const [c,ic] of CATS){
+    const n=TOOLS.filter(x=>x.c===c&&(!filterMvp||x.s)).length;
+    h+=item("cat:"+c,ic,catName(c),n,view.type==="cat"&&view.c===c);
+  }
+  $("#nav").innerHTML=h;
+}
+function card(x){
+  return `<button class="card ${x.s?"":"later"}" data-tool="${x.zh}">${x.s?"":`<span class="tag">${t("later")}</span>`}<b>${nm(x)}</b><span>${alt(x)}</span></button>`;
+}
+function renderTop(title,sub,extra=""){
+  $("#top").innerHTML=`${view.type==="tool"?`<button class="iconbtn" data-go="back">←</button>`:""}<span class="t">${title}</span><span class="sub">${sub||""}</span><span class="sp"></span>${extra}`;
+}
+function home(){
+  renderTop(t("home"),"");
+  $("#content").innerHTML=`
+    <div class="suggest"><span>📋 ${t("clip")}</span><code>{"name":"omnikit","tools":657,"local":true}</code><button class="go" data-tool="JSON 格式化">${t("open")} ↵</button></div>
+    <div class="sec-title">★ ${t("fav")}</div><div class="grid">${FAV.map(z=>card(byZh(z))).join("")}</div>
+    <div class="sec-title">🕘 ${t("recent")}</div><div class="grid">${RECENT.map(z=>card(byZh(z))).join("")}</div>
+    <div class="sec-title">${t("cats")}</div>
+    <div class="grid">${CATS.map(([c,ic])=>`<button class="card" data-go="cat:${c}"><b>${ic} ${catName(c)}</b><span>${TOOLS.filter(x=>x.c===c&&x.s).length} ★ · ${TOOLS.filter(x=>x.c===c).length} ${t("tools")}</span></button>`).join("")}</div>
+    <p class="note">${t("preview")}</p>`;
+}
+function cat(c){
+  const list=TOOLS.filter(x=>x.c===c&&(!filterMvp||x.s));
+  renderTop(catName(c),`${list.length} ${t("tools")}`);
+  if(c==="ai"&&!aiReady){
+    $("#content").innerHTML=aiEmpty()+`<div class="grid">${list.map(card).join("")}</div>`;return;
+  }
+  $("#content").innerHTML=`<div class="filter"><button data-f="mvp" class="${filterMvp?"on":""}">${t("mvp")}</button><button data-f="all" class="${filterMvp?"":"on"}">${t("all")}</button></div><div class="grid">${list.map(card).join("")}</div>`;
+}
+function aiEmpty(){
+  return `<div class="empty-ai"><div class="big">🔌</div><h3>${t("aiEmpty")}</h3><p style="color:var(--muted)">${t("aiEmptySub")}</p><button class="btn pri" data-go="settings:gateway">${t("addGw")}</button></div>`;
+}
+/* ---- tool pages ---- */
+const SAMPLE=`{"name":"omnikit","version":"0.1.0","local":true,"categories":["image","pdf","dev"],"tools":{"total":657,"mvp":98},"ai":{"protocols":["openai","anthropic","gemini"]}}`;
+function jsonTool(){
+  $("#content").innerHTML=`<div class="tool" style="grid-template-rows:auto 1fr">
+    <div class="opts"><label>${t("indent")}</label><div class="seg" id="ind"><button data-v="2" class="on">2</button><button data-v="4">4</button><button data-v="0">min</button></div>
+      <label><input type="checkbox" id="sortk"> ${t("sortKeys")}</label><span class="sp" style="flex:1"></span><span id="jstat" class="good"></span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0">
+      <div class="pane"><div class="pane-h">${t("input")}<span class="sp"></span><button class="btn" id="swap">${t("swap")}</button></div><textarea id="jin" spellcheck="false">${SAMPLE}</textarea></div>
+      <div class="pane"><div class="pane-h">${t("output")}<span class="sp"></span><button class="btn">${t("copy")}</button></div><pre class="out" id="jout"></pre></div>
+    </div></div>`;
+  let ind=2;
+  const sortObj=o=>Array.isArray(o)?o.map(sortObj):o&&typeof o==="object"?Object.fromEntries(Object.keys(o).sort().map(k=>[k,sortObj(o[k])])):o;
+  const run=()=>{try{let o=JSON.parse($("#jin").value);if($("#sortk").checked)o=sortObj(o);$("#jout").textContent=JSON.stringify(o,null,ind||undefined);$("#jstat").className="good";$("#jstat").textContent="✓ "+t("valid")}catch(e){$("#jstat").className="err";$("#jstat").textContent="✕ "+e.message}};
+  $("#jin").oninput=run;$("#sortk").onchange=run;
+  $("#ind").onclick=e=>{const b=e.target.closest("button");if(!b)return;ind=+b.dataset.v;[...$("#ind").children].forEach(x=>x.classList.toggle("on",x===b));run()};
+  $("#swap").onclick=()=>{$("#jin").value=$("#jout").textContent;run()};
+  run();
+}
+function compressTool(){
+  const files=[["IMG_2041.HEIC","4.8 MB","612 KB",100],["banner.png","2.1 MB","388 KB",100],["product-03.jpg","3.4 MB","—",62],["team-photo.webp","1.2 MB","—",0]];
+  $("#content").innerHTML=`<div class="tool" style="grid-template-columns:1fr 260px">
+    <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
+      <div class="drop">⇪ ${t("drop")}</div>
+      <div class="pane" style="flex:1"><table class="files">${files.map(([n,a,b,p])=>`<tr><td style="width:44px"><div class="thumb"></div></td><td>${n}</td><td style="color:var(--muted)">${a}</td><td>${p===100?`→ <span class="good">${b}</span>`:""}</td><td><div class="bar"><i style="width:${p}%"></i></div></td></tr>`).join("")}</table>
+      <div class="pane-h" style="border-top:1px solid var(--line);border-bottom:0">${t("saved")} <span class="good">5.9 MB (86%)</span><span class="sp"></span>2 / 4</div></div>
+    </div>
+    <div class="pane" style="padding:12px">
+      <div class="field"><label>${t("quality")}: 80</label><input type="range" value="80"></div>
+      <div class="field"><label>${t("format")}</label><select><option>${t("keep")}</option><option>JPG</option><option>WebP</option><option>AVIF</option></select></div>
+      <div class="field"><label><input type="checkbox" checked> ${lang==="en"?"Strip EXIF & GPS":"去除 EXIF 与定位"}</label></div>
+      <div class="field"><label>${t("outdir")}</label><select><option>${t("beside")}</option><option>~/Downloads/OmniKit</option></select></div>
+      <button class="btn pri" style="width:100%;margin-top:auto">${t("start")}</button>
+    </div></div>`;
+}
+function mortgageTool(){
+  $("#content").innerHTML=`<div class="tool" style="grid-template-columns:260px 1fr">
+    <div class="pane" style="padding:12px">
+      <div class="field"><label>${t("loan")}</label><input type="number" id="ma" value="200"></div>
+      <div class="field"><label>${t("rate")}</label><input type="number" id="mr" value="3.1" step="0.05"></div>
+      <div class="field"><label>${t("years")}</label><input type="number" id="my" value="30"></div>
+      <div class="field"><label>${t("method")}</label><div class="seg" id="mm"><button class="on" data-v="epi">${t("epi")}</button><button data-v="ep">${t("ep")}</button></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
+      <div class="kv" id="mk"></div>
+      <div class="pane" style="flex:1;overflow:auto"><table class="plain" id="mt"></table></div>
+    </div></div>`;
+  let m="epi";
+  const f=n=>n.toLocaleString(lang,{maximumFractionDigits:2,minimumFractionDigits:2});
+  const run=()=>{
+    const P=+$("#ma").value*1e4,r=+$("#mr").value/1200,n=+$("#my").value*12;let rows=[],bal=P,tot=0;
+    for(let i=1;i<=n;i++){let pay,int=bal*r,pr;
+      if(m==="epi"){pay=r?P*r*(1+r)**n/((1+r)**n-1):P/n;pr=pay-int}else{pr=P/n;pay=pr+int}
+      bal-=pr;tot+=pay;if(i<=24||i>n-3)rows.push([i,pay,pr,int,Math.max(bal,0)])}
+    $("#mk").innerHTML=[[t("monthly"),f(rows[0][1])],[t("total"),f(tot)],[t("interest"),f(tot-P)],[t("months"),n]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join("");
+    $("#mt").innerHTML=`<tr><th>${t("month")}</th><th>${t("pay")}</th><th>${t("principal")}</th><th>${t("int")}</th><th>${t("left")}</th></tr>`+rows.map((r,i)=>(i===24?`<tr><td colspan=5 style="text-align:center;color:var(--muted)">…</td></tr>`:"")+`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td>${f(v)}</td>`).join("")}</tr>`).join("");
+  };
+  ["#ma","#mr","#my"].forEach(s=>$(s).oninput=run);
+  $("#mm").onclick=e=>{const b=e.target.closest("button");if(!b)return;m=b.dataset.v;[...$("#mm").children].forEach(x=>x.classList.toggle("on",x===b));run()};
+  run();
+}
+function translateTool(){
+  if(!aiReady){$("#content").innerHTML=aiEmpty();return}
+  $("#content").innerHTML=`<div class="tool" style="grid-template-rows:auto 1fr">
+    <div class="opts"><label>${t("from")}</label><select><option>${t("auto")}</option></select><label>${t("to")}</label><select><option>${lang==="en"?"English":"简体中文"}</option><option>${lang==="en"?"简体中文":"English"}</option></select>
+      <span style="flex:1"></span><label>${t("model")}</label><select><option>claude-sonnet-5-5 · Anthropic</option><option>gpt-5 · OpenAI</option><option>gemini-3-pro · Google</option></select><button class="btn pri">${t("translate")}</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0">
+      <div class="pane"><div class="pane-h">${t("input")}</div><textarea class="prose">Local-first means your files never leave your computer. OmniKit bundles hundreds of offline tools in one desktop app.</textarea></div>
+      <div class="pane"><div class="pane-h">${t("output")}<span class="sp"></span><button class="btn">${t("stop")}</button><button class="btn">${t("copy")}</button></div><div class="stream">本地优先意味着你的文件永远不会离开你的电脑。OmniKit 把数百个离线工具集成在一个桌面应用里<span class="cursor"></span></div></div>
+    </div></div>`;
+}
+function placeholder(x){
+  $("#content").innerHTML=`<div class="empty-ai"><div class="big">🧩</div><h3>${nm(x)}</h3><p style="color:var(--muted)">${alt(x)}</p><p class="note">${t("preview")}</p></div>`;
+}
+const PAGES={"JSON 格式化":jsonTool,"图片压缩":compressTool,"房贷计算":mortgageTool,"翻译":translateTool};
+function tool(z){
+  const x=byZh(z);renderTop(nm(x),`${catName(x.c)} · ${alt(x)}`,`<button class="iconbtn">☆</button><button class="iconbtn">ⓘ</button>`);
+  (PAGES[z]||(()=>placeholder(x)))();
+}
+function settings(tab="general"){
+  view={type:"settings",tab};renderTop(t("settings"),"");
+  const tabs=["general","privacy","gateway","models","about"];
+  let body="";
+  if(tab==="general")body=`<div class="field"><label>${t("lang")}</label><select><option>${t("follow")}</option><option>简体中文</option><option>English</option></select></div>
+    <div class="field"><label>${t("theme")}</label><div class="seg"><button class="on">${t("follow")}</button><button>☀</button><button>☾</button></div></div>
+    <div class="field"><label>${t("shortcut")}</label><input type="text" value="⌥ Space"></div>
+    <div class="field"><label>${t("outputLoc")}</label><select><option>${t("beside")}</option><option>~/Downloads/OmniKit</option></select></div>`;
+  else if(tab==="privacy")body=`<div class="field"><label><input type="checkbox" checked> ${t("clipDetect")}</label></div><div class="field"><label><input type="checkbox"> ${t("clipHist")}</label></div>
+    <div class="field"><label>${t("net")}</label><label><input type="checkbox" checked> ${lang==="en"?"Currency Converter":"汇率换算"}</label></div>`;
+  else if(tab==="gateway")body=`<div class="pane" style="padding:12px;max-width:520px">
+    <div class="field"><label>${t("provider")}</label><input type="text" value="My Claude"></div>
+    <div class="field"><label>${t("protocol")}</label><div class="seg"><button>OpenAI</button><button class="on">Anthropic</button><button>Gemini</button></div></div>
+    <div class="field"><label>Base URL</label><input type="text" value="https://api.anthropic.com"></div>
+    <div class="field"><label>${t("key")}</label><input type="text" value="••••••••••••••••••••"></div>
+    <div class="field"><label>${t("defModel")}</label><select><option>claude-sonnet-5-5</option></select></div>
+    <div class="opts"><button class="btn" id="testGw">${t("test")}</button><span id="gwOk"></span></div></div>`;
+  else body=`<p style="color:var(--muted)">—</p>`;
+  $("#content").innerHTML=`<div style="display:grid;grid-template-columns:160px 1fr;gap:16px"><div class="nav" style="padding:0">${tabs.map(k=>`<button data-go="settings:${k}" class="${k===tab?"on":""}">${t(k)}</button>`).join("")}</div><div>${body}</div></div>`;
+  const tb=$("#testGw");if(tb)tb.onclick=()=>{aiReady=true;$("#gwOk").innerHTML=`<span class="good">✓ ${lang==="en"?"Connected · 3 models":"连接成功 · 3 个模型"}</span>`};
+}
+function render(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  $("#langBtn").textContent=lang==="en"?"中文":"EN";
+  renderNav();
+  if(view.type==="home")home();else if(view.type==="cat")cat(view.c);else if(view.type==="tool")tool(view.z);else settings(view.tab);
+}
+let hist=[];
+function go(v){hist.push(view);view=v;render()}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"),tl=e.target.closest("[data-tool]"),f=e.target.closest("[data-f]");
+  if(f){filterMvp=f.dataset.f==="mvp";render();return}
+  if(tl){closePalette();go({type:"tool",z:tl.dataset.tool});return}
+  if(!g)return;const k=g.dataset.go;
+  if(k==="back"){view=hist.pop()||{type:"home"};render()}
+  else if(k==="home")go({type:"home"});
+  else if(k.startsWith("cat:"))go({type:"cat",c:k.slice(4)});
+  else if(k.startsWith("settings:"))go({type:"settings",tab:k.slice(9)});
+});
+$("#langBtn").onclick=()=>{lang=lang==="en"?"zh-CN":"en";render()};
+$("#themeBtn").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark"};
+$("#settingsBtn").onclick=()=>go({type:"settings",tab:"general"});
+/* palette */
+const INITIALS={"格式化":"gsh","压缩":"ys","时间戳":"sjc","房贷":"fd","翻译":"fy","合并":"hb","密码":"mm"};
+function score(x,q){
+  q=q.toLowerCase();const hay=[x.zh,x.en.toLowerCase()];
+  for(const [w,py] of Object.entries(INITIALS))if(x.zh.includes(w))hay.push(py);
+  if(hay.some(h=>h===q))return 3;if(hay.some(h=>h.startsWith(q)))return 2;if(hay.some(h=>h.includes(q)))return 1;return 0;
+}
+let psel=0,pres=[];
+function renderPalette(){
+  const q=$("#pq").value.trim();
+  pres=q?TOOLS.map(x=>[score(x,q)+(x.s?.5:0),x]).filter(a=>a[0]>=1).sort((a,b)=>b[0]-a[0]).slice(0,30).map(a=>a[1]):RECENT.concat(FAV).map(byZh);
+  psel=Math.min(psel,pres.length-1);
+  $("#plist").innerHTML=pres.map((x,i)=>`<li class="${i===psel?"on":""}" data-tool="${x.zh}">${CATS.find(c=>c[0]===x.c)[1]} ${nm(x)} <span style="color:var(--muted)">${alt(x)}</span><small>${x.s?"★":t("later")}</small></li>`).join("");
+}
+function openPalette(){$("#overlay").classList.add("show");$("#pq").value="";$("#pq").placeholder=lang==="en"?"Try json, compress, 格式化 or gsh":"试试 json、压缩、格式化、gsh";psel=0;renderPalette();$("#pq").focus()}
+function closePalette(){$("#overlay").classList.remove("show")}
+$("#openPalette").onclick=openPalette;
+$("#overlay").onclick=e=>{if(e.target.id==="overlay")closePalette()};
+$("#pq").oninput=()=>{psel=0;renderPalette()};
+document.addEventListener("keydown",e=>{
+  if((e.altKey&&e.code==="Space")||((e.metaKey||e.ctrlKey)&&e.key==="k")){e.preventDefault();openPalette();return}
+  if(!$("#overlay").classList.contains("show"))return;
+  if(e.key==="Escape")closePalette();
+  else if(e.key==="ArrowDown"){psel=Math.min(psel+1,pres.length-1);renderPalette()}
+  else if(e.key==="ArrowUp"){psel=Math.max(psel-1,0);renderPalette()}
+  else if(e.key==="Enter"&&pres[psel]){closePalette();go({type:"tool",z:pres[psel].zh})}
+});
+render();
+</script>
+</body>
+</html>

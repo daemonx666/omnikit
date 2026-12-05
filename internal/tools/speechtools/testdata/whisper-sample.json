@@ -1,0 +1,20 @@
+{
+	"systeminfo": "WHISPER : COREML = 0 | OPENVINO = 0 | ",
+	"model": {
+		"type": "tiny",
+		"multilingual": true,
+		"vocab": 51865,
+		"audio": {"ctx": 1500, "state": 384, "head": 6, "layer": 4},
+		"text": {"ctx": 448, "state": 384, "head": 6, "layer": 4},
+		"mels": 80,
+		"ftype": 8
+	},
+	"params": {"model": "ggml-tiny-q5_1.bin", "language": "auto", "translate": false},
+	"result": {"language": "zh"},
+	"transcription": [
+		{"timestamps": {"from": "00:00:00,000", "to": "00:00:03,200"}, "offsets": {"from": 0, "to": 3200}, "text": " 大家好，欢迎收听本期节目。"},
+		{"timestamps": {"from": "00:00:03,200", "to": "00:00:04,000"}, "offsets": {"from": 3200, "to": 4000}, "text": " [BLANK_AUDIO]"},
+		{"timestamps": {"from": "00:00:04,000", "to": "00:01:05,250"}, "offsets": {"from": 4000, "to": 65250}, "text": " 今天我们聊一聊 OmniKit 的本地语音识别功能，它完全在你的电脑上运行，不会上传任何内容。"},
+		{"timestamps": {"from": "01:00:00,000", "to": "01:00:01,500"}, "offsets": {"from": 3600000, "to": 3601500}, "text": "   "}
+	]
+}

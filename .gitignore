@@ -1,0 +1,39 @@
+# Build output
+build/bin/
+bin/
+dist/
+*.exe
+*.app
+*.dmg
+
+# Go
+*.test
+*.out
+coverage.*
+
+# Front end
+node_modules/
+frontend/dist/
+.pnpm-store/
+
+# Downloaded models and binaries
+models/
+third_party/bin/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local config and secrets
+.env
+.env.*
+!.env.example
+
+# Task runner cache
+.task/
+
+# Release build downloads and work trees (scripts/release)
+.release-work/

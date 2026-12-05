@@ -1,0 +1,36 @@
+import { defineMessages } from "../../toolkit/i18n";
+
+export default defineMessages({
+  "zh-CN": {
+    format: "格式",
+    zip: "ZIP",
+    targz: "TAR.GZ",
+    level: "压缩级别",
+    levelStore: "仅存储（最快）",
+    levelFast: "快速",
+    levelNormal: "标准",
+    levelMax: "最大压缩",
+    name: "压缩包名称（可选）",
+    namePh: "默认用文件夹名，多个文件为 Archive",
+    exclude: "排除（每行一个，支持 * ?）",
+    start: "开始压缩",
+    drop: "把文件或文件夹拖到这里，或点击选择",
+    hint: "保留文件夹结构，文件名按 UTF-8 保存。暂不支持写入 7z 和加密 ZIP（没有可靠的纯 Go 实现）；需要加密请先压缩，再用“文件加解密”处理。",
+  },
+  en: {
+    format: "Format",
+    zip: "ZIP",
+    targz: "TAR.GZ",
+    level: "Compression",
+    levelStore: "Store only (fastest)",
+    levelFast: "Fast",
+    levelNormal: "Normal",
+    levelMax: "Maximum",
+    name: "Archive name (optional)",
+    namePh: "Defaults to the folder name, or Archive for several items",
+    exclude: "Exclude (one per line, * ? allowed)",
+    start: "Create archive",
+    drop: "Drop files or folders here, or click to choose",
+    hint: "Keeps the folder structure and stores names as UTF-8. Writing 7z and password-protected ZIP is not offered (no reliable pure-Go writer); to encrypt, archive first, then use File Encryption.",
+  },
+});

@@ -1,0 +1,33 @@
+name: Tool request · 新工具建议
+description: Suggest a new tool or an improvement. 建议新工具或改进。
+labels: [tool-request]
+body:
+  - type: markdown
+    attributes:
+      value: Please check docs/tool-catalog.md first. 请先查看 docs/tool-catalog.md 是否已有。
+  - type: input
+    id: name
+    attributes:
+      label: Tool name · 工具名称
+      placeholder: 中文名 · English Name
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category · 分类
+      options: [Image 图片, PDF, File 文件, Audio 音频, Video 视频, Text 文本, Developer 开发, Office 办公, Converters 换算, Design 设计, Data 数据, Utilities 实用工具, Security 安全, AI]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would you use it for · 使用场景
+    validations:
+      required: true
+  - type: checkboxes
+    id: local
+    attributes:
+      label: Local-first · 本地优先
+      options:
+        - label: It can work without uploading files to a server. 不需要把文件上传到服务器。

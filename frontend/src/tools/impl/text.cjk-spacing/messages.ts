@@ -1,0 +1,36 @@
+import { defineMessages } from "../../toolkit/i18n";
+
+export default defineMessages({
+  "zh-CN": {
+    keepCode: "保留代码不动",
+    keepLinks: "保留链接地址不动",
+    normalizePunct: "规范全半角标点",
+    removeCjkSpaces: "删除汉字间空格",
+    keepCodeTip: "`行内代码` 和 ``` 代码块 内的内容不会被修改",
+    keepLinksTip: "Markdown 链接和图片的地址、引用定义、HTML 标签不会被修改",
+    normalizePunctTip: "全角字母数字转半角；中文后的 , ! ? : ; . 转全角；中文括号内容用全角括号；去掉全角标点两侧空格",
+    removeCjkSpacesTip: "只删除两个汉字（或中文标点）之间的空格和 Tab，不影响换行",
+    placeholder: "在这里粘贴文本，中英文之间会自动加空格",
+    sample: "用OmniKit处理100个文件，大小约10GB，占用5%的内存。\n详见[官方文档](https://omnikit.app/docs)或运行`omnikit --help`查看帮助(English)。\n联系我们：hi@omnikit.app,欢迎提建议!",
+    changed: "✓ 已处理，新增 {n} 个空格",
+    unchanged: "文本无需修改",
+    changedOther: "✓ 已处理",
+    note: "规则参考 pangu：汉字与英文字母、数字之间加空格；网址、邮箱不会被拆开；成对的英文双引号和包含英文的半角括号外侧加空格。",
+  },
+  en: {
+    keepCode: "Keep code untouched",
+    keepLinks: "Keep link URLs untouched",
+    normalizePunct: "Normalize punctuation width",
+    removeCjkSpaces: "Remove spaces between CJK",
+    keepCodeTip: "Content inside `inline code` and ``` code blocks is never modified",
+    keepLinksTip: "Markdown link and image URLs, reference definitions and HTML tags are never modified",
+    normalizePunctTip: "Full-width letters and digits to half-width; , ! ? : ; . after Chinese to full-width; full-width parentheses around Chinese content; no spaces around full-width punctuation",
+    removeCjkSpacesTip: "Only removes spaces and tabs between two CJK characters (or CJK punctuation); newlines are kept",
+    placeholder: "Paste text here; spaces are added between Chinese and Latin text",
+    sample: "用OmniKit处理100个文件，大小约10GB，占用5%的内存。\n详见[官方文档](https://omnikit.app/docs)或运行`omnikit --help`查看帮助(English)。\n联系我们：hi@omnikit.app,欢迎提建议!",
+    changed: "✓ Done, {n} spaces added",
+    unchanged: "Nothing to change",
+    changedOther: "✓ Done",
+    note: "Follows the pangu rules: a space between CJK and Latin letters or digits. URLs and e-mail addresses are never split; paired straight double quotes and half-width brackets that hold Latin text get spaces outside.",
+  },
+});

@@ -1,0 +1,38 @@
+import { defineMessages } from "../../toolkit/i18n";
+
+export default defineMessages({
+  "zh-CN": {
+    start: "开始调整",
+    mode: "方式",
+    width: "宽度（像素）",
+    height: "高度（像素）",
+    percent: "缩放比例（%）",
+    byWidth: "按宽度（等比）",
+    byHeight: "按高度（等比）",
+    fit: "限制在框内（等比）",
+    fill: "填满并居中裁剪",
+    stretch: "拉伸到指定宽高",
+    byPercent: "按百分比",
+    noUpscale: "不放大（原图较小时保持原尺寸）",
+    quality: "JPEG / WebP / AVIF 质量: {n}",
+    invalid: "请填写大于 0 的数值",
+    hint: "保持原格式。EXIF 和定位不会写入新文件。",
+  },
+  en: {
+    start: "Resize",
+    mode: "Mode",
+    width: "Width (px)",
+    height: "Height (px)",
+    percent: "Scale (%)",
+    byWidth: "By width (keep ratio)",
+    byHeight: "By height (keep ratio)",
+    fit: "Fit inside box (keep ratio)",
+    fill: "Fill and crop from center",
+    stretch: "Stretch to exact size",
+    byPercent: "By percent",
+    noUpscale: "Never upscale (small images stay as they are)",
+    quality: "JPEG / WebP / AVIF quality: {n}",
+    invalid: "Enter values greater than 0",
+    hint: "Keeps the original format. EXIF and location are not written to the new file.",
+  },
+});
