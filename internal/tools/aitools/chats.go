@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode/utf8"
 )
@@ -91,7 +92,19 @@ func newID() string {
 	return hex.EncodeToString(b)
 }
 
-func nowMs() int64 { return time.Now().UnixMilli() }
+var lastMs atomic.Int64
+
+// nowMs returns the time in milliseconds, strictly increasing within the process
+// so that chats saved in the same millisecond still list newest first.
+func nowMs() int64 {
+	for {
+		prev := lastMs.Load()
+		t := max(time.Now().UnixMilli(), prev+1)
+		if lastMs.CompareAndSwap(prev, t) {
+			return t
+		}
+	}
+}
 
 func (c *chatStore) read(id string) (AiChat, error) {
 	p, err := c.path(id)
