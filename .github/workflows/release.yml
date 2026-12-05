@@ -39,6 +39,8 @@ jobs:
           node-version: 22
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
+      # Wails compiles against GTK 4 and WebKitGTK on Linux.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev libsoup-3.0-dev
       - run: go test ./internal/...
       - run: pnpm -C frontend install --frozen-lockfile
       - run: pnpm -C frontend typecheck

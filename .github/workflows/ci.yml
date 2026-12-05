@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: GTK 4 and WebKitGTK (Wails compiles against them on Linux)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev libsoup-3.0-dev
       - name: Go tests
         run: go test ./internal/...
       - name: Install front-end dependencies

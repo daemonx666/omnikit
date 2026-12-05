@@ -17,7 +17,7 @@ frontend/dist/
 .pnpm-store/
 
 # Downloaded models and binaries
-models/
+/models/
 third_party/bin/
 
 # OS and editors
