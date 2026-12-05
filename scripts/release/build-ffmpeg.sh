@@ -103,6 +103,9 @@ fi
 log "FFmpeg $FFMPEG_VERSION ($target)"
 src=$(fetch "ffmpeg-$FFMPEG_VERSION.tar.gz" "$FFMPEG_URL" "$FFMPEG_SHA256")
 unpack "$src" "$work/ffmpeg"
+# The GitHub archive has no VERSION file; without one FFmpeg names itself after
+# the git commit of whatever repository it sits in (OmniKit's).
+echo "$FFMPEG_VERSION" >"$work/ffmpeg/VERSION"
 # The cross-compile flags keep configure from probing the build machine.
 unset CC CXX AR RANLIB CFLAGS CXXFLAGS LDFLAGS
 configure_args=(

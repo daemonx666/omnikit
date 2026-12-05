@@ -189,9 +189,14 @@ jobs:
         run: |
           $zip = Get-ChildItem dist/*-windows-x64.zip | Select-Object -First 1
           Expand-Archive $zip.FullName -DestinationPath run
-          & run/OmniKit/bin/ffmpeg.exe -hide_banner -version | Select-Object -First 1
+          # Capture output before filtering it: cutting a pipe short makes ffmpeg exit non-zero.
+          $version = & run/OmniKit/bin/ffmpeg.exe -hide_banner -version
           if ($LASTEXITCODE -ne 0) { throw "ffmpeg.exe failed" }
-          & run/OmniKit/bin/ffmpeg.exe -hide_banner -encoders | Select-String 'libmp3lame|libopus|libvpx-vp9|h264_mf'
+          $version | Select-Object -First 1
+          $encoders = & run/OmniKit/bin/ffmpeg.exe -hide_banner -encoders
+          foreach ($e in 'libmp3lame', 'libopus', 'libvpx-vp9', 'h264_mf') {
+            if (-not ($encoders -match " $e ")) { throw "ffmpeg.exe lacks encoder $e" }
+          }
           & run/OmniKit/bin/whisper-cli.exe --help | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "whisper-cli.exe failed" }
           $p = Start-Process run/OmniKit/omnikit.exe -PassThru
