@@ -2,7 +2,7 @@
 
 All notable changes to OmniKit. Versions follow [Semantic Versioning](https://semver.org/); until 1.0, minor versions may change behavior.
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-05
 
 The first public preview: 98 tools that run on your computer, in Chinese and English, for macOS 12+ (Apple silicon and Intel) and Windows 10/11 (x64).
 
