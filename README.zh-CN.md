@@ -12,7 +12,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-0078D4?logo=windows&logoColor=white)
-![Status](https://img.shields.io/badge/状态-早期开发-orange)
+[![Release](https://img.shields.io/github/v/release/daemonx666/omnikit?include_prereleases&label=版本)](https://github.com/daemonx666/omnikit/releases)
 
 [English](README.md) · **简体中文**
 
@@ -76,12 +76,18 @@
 
 ## 安装
 
-从 [Releases](https://github.com/daemonx666/omnikit/releases) 下载最新版本：
+**最新版本：[OmniKit 0.1.0](https://github.com/daemonx666/omnikit/releases/tag/v0.1.0)**（预览版，2026-12-05）· [全部版本](https://github.com/daemonx666/omnikit/releases)
 
-- **macOS 12+**（Apple 芯片和 Intel）：`OmniKit-<版本>-macos-universal.dmg`，把 OmniKit 拖进“应用程序”。应用暂未经过苹果公证，第一次打开时请到 **系统设置 → 隐私与安全性**，点 **仍要打开**。
-- **Windows 10/11**（x64）：`OmniKit-<版本>-windows-x64-setup.exe`（不需要管理员权限），或者解压即用的 `.zip`。文件暂未签名，如果 SmartScreen 提示“Windows 已保护你的电脑”，点 **更多信息 → 仍要运行**。
+| 系统 | 下载 |
+|---|---|
+| macOS 12+（Apple 芯片和 Intel） | [OmniKit-0.1.0-macos-universal.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.1.0/OmniKit-0.1.0-macos-universal.dmg) |
+| Windows 10/11 x64，安装版 | [OmniKit-0.1.0-windows-x64-setup.exe](https://github.com/daemonx666/omnikit/releases/download/v0.1.0/OmniKit-0.1.0-windows-x64-setup.exe) |
+| Windows 10/11 x64，免安装 | [OmniKit-0.1.0-windows-x64.zip](https://github.com/daemonx666/omnikit/releases/download/v0.1.0/OmniKit-0.1.0-windows-x64.zip) |
 
-FFmpeg 和 whisper.cpp 已随应用附带。Homebrew 和 winget 安装方式在计划中。
+- **macOS：** 打开 .dmg，把 OmniKit 拖进“应用程序”。应用暂未经过苹果公证，第一次打开时请到 **系统设置 → 隐私与安全性**，点 **仍要打开**（也可以在终端运行 `xattr -dr com.apple.quarantine /Applications/OmniKit.app`）。
+- **Windows：** 安装版不需要管理员权限，装在 `%LOCALAPPDATA%\Programs\OmniKit`；.zip 解压即用。文件暂未签名，如果 SmartScreen 提示“Windows 已保护你的电脑”，点 **更多信息 → 仍要运行**。
+
+FFmpeg 和 whisper.cpp 已随应用附带。每个版本都附有 SHA-256 校验文件 `SHA256SUMS.txt` 和内置程序的源代码。Homebrew 和 winget 安装方式在计划中。
 
 ## 从源码构建
 
@@ -117,7 +123,7 @@ wails3 build    # 构建发布版本
 - [x] 工具清单（14 个分类，657 个工具）
 - [x] 应用框架：窗口、工具注册、命令面板、设置、中英文
 - [x] AI 网关设置和第一批 AI 工具
-- [ ] 第一个版本：98 个 ★ 工具（[MVP 规格](docs/specs/mvp.md)、[更新日志](CHANGELOG.md)）
+- [x] 第一个版本：98 个 ★ 工具（[MVP 规格](docs/specs/mvp.md)、[更新日志](CHANGELOG.md)）
 - [ ] 访达和资源管理器右键集成
 - [ ] 社区工具插件接口
 - [ ] 社区贡献更多语言（繁体中文、日文等）

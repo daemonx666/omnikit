@@ -13,14 +13,15 @@ Releases are built by [`.github/workflows/release.yml`](../../.github/workflows/
    ```
 
 2. Add a `## [0.2.0] - YYYY-MM-DD` section to [CHANGELOG.md](../../CHANGELOG.md). The release notes are that section plus download and first-run instructions (`scripts/release/release-notes.sh 0.2.0` prints them).
-3. Commit, then tag and push:
+3. Update the version and date in the Install sections of [README.md](../../README.md) and [README.zh-CN.md](../../README.zh-CN.md) (the download links name the version).
+4. Commit, then tag and push:
 
    ```sh
    git tag v0.2.0
    git push origin main v0.2.0
    ```
 
-4. Wait for the **Release** workflow. Download the packages from the draft release, try them on a Mac and a Windows PC, then publish the draft. Versions `0.x` are marked as pre-releases.
+5. Wait for the **Release** workflow. Download the packages from the draft release, try them on a Mac and a Windows PC, then publish the draft. Versions `0.x` are marked as pre-releases.
 
 To build the packages without releasing, run the workflow by hand (Actions → Release → Run workflow); the packages are kept as workflow artifacts for 14 days.
 

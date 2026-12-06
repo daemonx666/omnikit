@@ -12,7 +12,7 @@ No server, no account, no upload. Bring your own AI gateway (OpenAI, Claude, Gem
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-0078D4?logo=windows&logoColor=white)
-![Status](https://img.shields.io/badge/status-early%20development-orange)
+[![Release](https://img.shields.io/github/v/release/daemonx666/omnikit?include_prereleases&label=release)](https://github.com/daemonx666/omnikit/releases)
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -76,12 +76,18 @@ Beyond the built-in AI tools, you can:
 
 ## Install
 
-Download the latest version from [Releases](https://github.com/daemonx666/omnikit/releases):
+**Latest: [OmniKit 0.1.0](https://github.com/daemonx666/omnikit/releases/tag/v0.1.0)** (pre-release, 2026-12-05) · [all releases](https://github.com/daemonx666/omnikit/releases)
 
-- **macOS 12+** (Apple silicon and Intel): `OmniKit-<version>-macos-universal.dmg`. Drag OmniKit to Applications. The app is not notarized yet, so the first time you open it, go to **System Settings → Privacy & Security** and click **Open Anyway**.
-- **Windows 10/11** (x64): `OmniKit-<version>-windows-x64-setup.exe` (no administrator rights needed) or the `.zip` that runs without installing. The files are not code-signed yet; if SmartScreen says "Windows protected your PC", click **More info → Run anyway**.
+| System | Download |
+|---|---|
+| macOS 12+ (Apple silicon and Intel) | [OmniKit-0.1.0-macos-universal.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.1.0/OmniKit-0.1.0-macos-universal.dmg) |
+| Windows 10/11 x64, installer | [OmniKit-0.1.0-windows-x64-setup.exe](https://github.com/daemonx666/omnikit/releases/download/v0.1.0/OmniKit-0.1.0-windows-x64-setup.exe) |
+| Windows 10/11 x64, no install | [OmniKit-0.1.0-windows-x64.zip](https://github.com/daemonx666/omnikit/releases/download/v0.1.0/OmniKit-0.1.0-windows-x64.zip) |
 
-FFmpeg and whisper.cpp come with the app. Homebrew and winget packages are planned.
+- **macOS:** open the .dmg and drag OmniKit to Applications. The app is not notarized yet, so the first time you open it, go to **System Settings → Privacy & Security** and click **Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/OmniKit.app`).
+- **Windows:** the installer needs no administrator rights and installs to `%LOCALAPPDATA%\Programs\OmniKit`; the .zip runs without installing. The files are not code-signed yet; if SmartScreen says "Windows protected your PC", click **More info → Run anyway**.
+
+FFmpeg and whisper.cpp come with the app. Each release lists SHA-256 checksums in `SHA256SUMS.txt` and attaches the source code of the bundled programs. Homebrew and winget packages are planned.
 
 ## Build from source
 
@@ -117,7 +123,7 @@ Licensing of each dependency is tracked in [docs/licensing.md](docs/licensing.md
 - [x] Tool catalog (657 tools in 14 categories)
 - [x] App shell: window, tool registry, command palette, settings, i18n
 - [x] AI gateway settings and the first AI tools
-- [ ] First release: 98 ★ tools ([MVP spec](docs/specs/mvp.md), [changelog](CHANGELOG.md))
+- [x] First release: 98 ★ tools ([MVP spec](docs/specs/mvp.md), [changelog](CHANGELOG.md))
 - [ ] Finder and Explorer right-click integration
 - [ ] Plugin API for community tools
 - [ ] More languages (Traditional Chinese, Japanese) from the community
