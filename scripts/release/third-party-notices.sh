@@ -35,21 +35,6 @@ license_file() { # <dir>: prints the first license-like file in dir
 
   echo
   echo "==================== JavaScript packages ===================="
-  (cd frontend && pnpm licenses list --prod --json) | node -e '
-    const fs = require("fs"), path = require("path");
-    const data = JSON.parse(fs.readFileSync(0, "utf8"));
-    for (const [license, pkgs] of Object.entries(data)) {
-      for (const p of pkgs) {
-        for (const dir of p.paths ?? [p.path]) {
-          if (!dir) continue;
-          const f = fs.readdirSync(dir).find((n) => /^(licen[cs]e|copying|notice)/i.test(n));
-          console.log("\n---------------------------------------------------");
-          console.log(`${p.name} ${(p.versions ?? [p.version]).join(", ")} (${license})`);
-          console.log("---------------------------------------------------");
-          console.log(f ? fs.readFileSync(path.join(dir, f), "utf8") : `(license text not included; ${license})`);
-          break;
-        }
-      }
-    }'
+  (cd frontend && pnpm licenses list --prod --json) | node "$RELEASE_DIR/npm-notices.cjs"
 } >"$out"
 echo "wrote $out ($(wc -l <"$out" | tr -d ' ') lines)"
