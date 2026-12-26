@@ -61,6 +61,16 @@ func (s *Service) MediaProgram(name string) ProgramStatus {
 
 // MediaSetProgramPath sets (or with "" clears) the path for an external program.
 func (s *Service) MediaSetProgramPath(name, path string) (ProgramStatus, error) {
+	return s.setProgramPath(name, path, nativeMediaRequired())
+}
+
+func (s *Service) setProgramPath(name, path string, requireNative bool) (ProgramStatus, error) {
+	// Check before persisting or MediaProgram's normal version invocation. Existing
+	// settings are left intact; Locator.Find simply continues past old Intel paths.
+	if path != "" && requireNative && mediaArchitecture(path) == mediaIntelOnly {
+		return ProgramStatus{}, ErrIntelOnly
+	}
+
 	if s.SaveOverride != nil {
 		if err := s.SaveOverride(name, path); err != nil {
 			return ProgramStatus{}, err

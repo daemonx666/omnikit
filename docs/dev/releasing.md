@@ -31,11 +31,14 @@ To build the packages without releasing, run the workflow by hand (Actions → R
 
 | File | Built on | Notes |
 |---|---|---|
+| `OmniKit-X.Y.Z-macos-arm64.dmg` | macOS | Native Apple silicon app, FFmpeg and whisper-cli. No Intel slices. |
 | `OmniKit-X.Y.Z-macos-universal.dmg` | macOS | Universal app (Apple silicon + Intel), FFmpeg and whisper-cli in `Contents/Resources/bin` |
 | `OmniKit-X.Y.Z-windows-x64-setup.exe` | Linux (NSIS) | Per-user installer, no administrator rights; installs WebView2 if missing |
 | `OmniKit-X.Y.Z-windows-x64.zip` | Linux | Runs without installing |
 | `source-*.tar.gz` | | Source code of FFmpeg, the libraries built into it, and whisper.cpp (LGPL requires offering it next to the binaries) |
 | `SHA256SUMS.txt` | | Checksums of everything above |
+
+On Apple silicon, inspect Intel support with `lipo` and run only native binaries. Forcing Intel execution, even with `--help`, can trigger a Rosetta warning.
 
 The Windows packages are built on Linux (the app needs no cgo on Windows) and then checked on a Windows runner: FFmpeg and whisper-cli start, the app stays running, and the silent install puts every file in place.
 

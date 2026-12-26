@@ -20,7 +20,8 @@ cat <<EOF
 
 | System / 系统 | File / 文件 |
 |---|---|
-| macOS 12+ (Apple silicon and Intel) | \`OmniKit-$v-macos-universal.dmg\` |
+| macOS 12+ (Apple silicon / Apple 芯片原生版) | \`OmniKit-$v-macos-arm64.dmg\` |
+| macOS 12+ (Universal, including Intel / 通用版，兼容 Intel) | \`OmniKit-$v-macos-universal.dmg\` |
 | Windows 10/11 x64, installer / 安装版 | \`OmniKit-$v-windows-x64-setup.exe\` |
 | Windows 10/11 x64, no install / 免安装 | \`OmniKit-$v-windows-x64.zip\` |
 

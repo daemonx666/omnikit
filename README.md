@@ -88,7 +88,8 @@ Beyond the built-in AI tools, you can:
 
 | System | Download |
 |---|---|
-| macOS 12+ (Apple silicon and Intel) | [OmniKit-0.2.0-macos-universal.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-macos-universal.dmg) |
+| macOS 12+ (Apple silicon, native ARM64) | [OmniKit-0.2.0-macos-arm64.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-macos-arm64.dmg) |
+| macOS 12+ (Universal, Intel and Apple silicon) | [OmniKit-0.2.0-macos-universal.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-macos-universal.dmg) |
 | Windows 10/11 x64, installer | [OmniKit-0.2.0-windows-x64-setup.exe](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-windows-x64-setup.exe) |
 | Windows 10/11 x64, no install | [OmniKit-0.2.0-windows-x64.zip](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-windows-x64.zip) |
 

@@ -6,6 +6,7 @@ All notable changes to OmniKit. Versions follow [Semantic Versioning](https://se
 
 ### 工作台与本地工具
 
+- 新增 Apple 芯片专用安装包。主程序、FFmpeg 和离线语音识别都以 ARM64 原生运行。Apple 芯片设备会跳过仅支持 Intel 的外部媒体程序。Intel Mac 请下载通用版。
 - 个人工作台整合任务、日历、笔记和工具搜索。使用 ⌘K 或 Ctrl+K 搜索，直接粘贴内容，或拖入两个文件夹开始核对。
 - 工具中心新增 13 项，共 111 个内置入口。支持文件夹、环境变量、表格、名单和图片对比。可逐字段采纳 JSON 变化并撤销，原文件不会自动改写。
 - 新增表格清洗、批量文本整理、JSON 查询、日志分析、Cron 预览、IPv4 子网计算、字符转义和二维码。环境变量默认遮蔽，复制或导出的报告不包含变量值。
@@ -14,6 +15,7 @@ All notable changes to OmniKit. Versions follow [Semantic Versioning](https://se
 
 ### Added
 
+- **Native Apple silicon build.** The arm64 image contains native builds of OmniKit, FFmpeg and whisper-cli. Apple silicon Macs skip Intel-only media executables. The universal image remains available for Intel Macs.
 - **Personal workspace.** Search tools, notes and tasks with ⌘K or Ctrl+K. Customize quick launch and appearance, manage tasks and calendar events, and keep up to five supported editors open in memory.
 - **Local comparisons.** Compare folders, environment variables, tables, lists and images. Review and apply JSON changes one field at a time, undo edits and save results separately. Environment comparison reports exclude variable values.
 - **Data and developer tools.** Clean spreadsheets, mask columns, process text batches, query JSON, filter logs, preview cron schedules, calculate IPv4 subnets, escape text and handle QR codes. The tool library now has 111 entries.

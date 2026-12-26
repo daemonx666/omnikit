@@ -88,7 +88,8 @@
 
 | 系统 | 下载 |
 |---|---|
-| macOS 12+（Apple 芯片和 Intel） | [OmniKit-0.2.0-macos-universal.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-macos-universal.dmg) |
+| macOS 12+（Apple 芯片原生版，M 系列） | [OmniKit-0.2.0-macos-arm64.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-macos-arm64.dmg) |
+| macOS 12+（通用版，兼容 Intel 和 Apple 芯片） | [OmniKit-0.2.0-macos-universal.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-macos-universal.dmg) |
 | Windows 10/11 x64，安装版 | [OmniKit-0.2.0-windows-x64-setup.exe](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-windows-x64-setup.exe) |
 | Windows 10/11 x64，免安装 | [OmniKit-0.2.0-windows-x64.zip](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-windows-x64.zip) |
 
