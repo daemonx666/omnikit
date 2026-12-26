@@ -11,6 +11,10 @@ describe("tool implementations", () => {
   it("live in folders named after a manifest id", () => {
     for (const p of Object.keys(pages)) expect(ids.has(folder(p)), p).toBe(true);
   });
+  it("exposes a page for every registered tool", () => {
+    const implemented = new Set(Object.keys(pages).map(folder));
+    for (const id of ids) expect(implemented.has(id), id).toBe(true);
+  });
   it("each have a messages.ts", () => {
     const withMessages = new Set(Object.keys(messages).map(folder));
     for (const p of Object.keys(pages)) expect(withMessages.has(folder(p)), folder(p)).toBe(true);

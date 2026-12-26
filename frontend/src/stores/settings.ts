@@ -27,6 +27,10 @@ export function defaultSettings(): Settings {
     aiDefault: { provider: "", model: "" },
     aiToolModels: {},
     aiCustomTools: [],
+    updateCheck: true,
+    updateSkip: "",
+    updateLastCheck: 0,
+    launchAtLogin: false,
   };
 }
 

@@ -46,6 +46,7 @@ makensis -V2 \
   -DINFO_PRODUCTVERSION="$version" \
   -DARG_WAILS_AMD64_BINARY="$stage/omnikit.exe" \
   -DARG_EXTRA_BIN_DIR="$stage/bin" \
+  -DARG_NOTICES_DIR="$stage" \
   -DARG_OUTFILE="$out/OmniKit-$version-windows-x64-setup.exe" \
   "$nsis/project.nsi"
 

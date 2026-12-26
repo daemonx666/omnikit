@@ -1,35 +1,84 @@
+/* The shell, floating windows, and teleported dialogs share the same theme. */
 :root {
-  --bg: #f6f6f4;
-  --panel: #ffffff;
-  --side: #efefec;
-  --line: #e3e3df;
-  --text: #1d1d1b;
-  --muted: #6f6f69;
-  --soft: #f1f1ee;
-  --accent: #2f6bff;
-  --accent-text: #ffffff;
-  --accent-soft: #e8efff;
-  --ok: #1a8f5a;
-  --danger: #c9302c;
-  --radius: 10px;
-  --titlebar: 44px;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --bg: #f8f8f6;
+  --panel: #fff;
+  --side: #f1f1ee;
+  --line: #e5e5e0;
+  --text: #252522;
+  --muted: #696a65;
+  --soft: #f1f1ed;
+  --accent: #b74b19;
+  --accent-text: #fff;
+  --accent-soft: #fbece3;
+  --brand: #e56b36;
+  --action: #262623;
+  --action-ink: #fff;
+  --ok: #16734f;
+  --danger: #bc3437;
+  --radius: 12px;
+  --titlebar: 54px;
+  --surface-soft: var(--soft);
+  --surface: var(--panel);
+  --border: var(--line);
+  --text-muted: var(--muted);
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Code", Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0.75, 0.22, 1);
+  --lift: 0 1px 2px #211a1108, 0 5px 14px #211a1105;
+  --shadow-float: 0 16px 44px #2c211416, 0 4px 12px #2116080a, 0 1px 2px #22180910;
   color-scheme: light;
 }
-[data-theme="dark"] {
-  --bg: #161616;
-  --panel: #1f1f1f;
-  --side: #1a1a1a;
-  --line: #2e2e2e;
-  --text: #ececea;
-  --muted: #9a9a94;
-  --soft: #262626;
-  --accent: #6b93ff;
-  --accent-text: #0b1020;
-  --accent-soft: #22305a;
-  --ok: #4cc58c;
-  --danger: #ff6b66;
+:root[data-theme="dark"] {
+  --bg: #191a1b;
+  --panel: #222325;
+  --side: #17181a;
+  --line: #37383a;
+  --text: #f3f2ed;
+  --muted: #adada8;
+  --soft: #2c2d2e;
+  --accent: #ff9b6b;
+  --accent-text: #291b10;
+  --accent-soft: #483025;
+  --brand: #fc9061;
+  --action: #efeee9;
+  --action-ink: #20201e;
+  --ok: #65cca0;
+  --danger: #ff8584;
+  --lift: 0 1px 3px #0002;
+  --shadow-float: 0 18px 46px #0005, 0 2px 12px #0002;
   color-scheme: dark;
+}
+:root[data-pigment="jade"] {
+  --accent: #157264;
+  --brand: #268878;
+  --accent-soft: #e2f2ec;
+}
+:root[data-pigment="ink"] {
+  --accent: #4c5663;
+  --brand: #606e7c;
+  --accent-soft: #e9edf0;
+}
+:root[data-pigment="blue"] {
+  --accent: #315ebc;
+  --brand: #4f77d3;
+  --accent-soft: #e9effd;
+}
+:root[data-theme="dark"][data-pigment="jade"] {
+  --accent: #78d8bf;
+  --brand: #63c9b2;
+  --accent-soft: #213e36;
+}
+:root[data-theme="dark"][data-pigment="ink"] {
+  --accent: #d3dbe5;
+  --brand: #b0bfcd;
+  --accent-soft: #333b46;
+}
+:root[data-theme="dark"][data-pigment="blue"] {
+  --accent: #9fbdff;
+  --brand: #84aafa;
+  --accent-soft: #253657;
+}
+:root[data-theme="dark"]:is([data-pigment="jade"], [data-pigment="blue"], [data-pigment="ink"]) {
+  --accent-text: #161b22;
 }
 * {
   box-sizing: border-box;
@@ -41,7 +90,13 @@ body,
   height: 100%;
 }
 body {
-  font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font:
+    13px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
   background: var(--bg);
   color: var(--text);
   overflow: hidden;
@@ -79,7 +134,7 @@ pre,
 .btn {
   border: 1px solid var(--line);
   background: var(--panel);
-  border-radius: 6px;
+  border-radius: 7px;
   padding: 3px 10px;
   white-space: nowrap;
 }
@@ -98,7 +153,7 @@ pre,
 .icon-btn {
   border: 1px solid transparent;
   background: none;
-  border-radius: 6px;
+  border-radius: 7px;
   padding: 2px 8px;
   color: var(--muted);
 }
@@ -109,7 +164,7 @@ pre,
 .seg {
   display: inline-flex;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 7px;
   overflow: hidden;
   background: var(--panel);
 }
@@ -129,7 +184,7 @@ select,
 input[type="text"] {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 7px;
   padding: 4px 8px;
 }
 .muted {
@@ -237,7 +292,7 @@ input[type="password"],
 textarea.input {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 7px;
   padding: 4px 8px;
 }
 .check {

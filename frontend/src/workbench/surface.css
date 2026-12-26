@@ -1,0 +1,183 @@
+/* A single desktop frame. The content pane is the scroll boundary. */
+.app {
+  color: var(--text);
+  background: var(--side);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+}
+.app :where(button, a, input, textarea, select) {
+  -webkit-tap-highlight-color: transparent;
+}
+.app :where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.app :where(button:disabled) {
+  cursor: default;
+}
+.app :where(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+  accent-color: var(--accent);
+}
+.app :where(button, a, select, .pane) {
+  transition:
+    background-color 0.15s var(--ease),
+    color 0.15s var(--ease),
+    border-color 0.15s var(--ease),
+    box-shadow 0.18s var(--ease);
+}
+.app :is(.btn, .icon-btn, .wb-iconbtn):active:not(:disabled) {
+  transform: scale(0.97);
+}
+.app :is(.btn, .icon-btn) {
+  border-radius: 8px;
+  min-height: 29px;
+}
+.app .btn.primary {
+  box-shadow:
+    0 1px 2px #3827101a,
+    inset 0 1px #ffffff24;
+}
+.app .btn.primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.app .tool-body .pane {
+  box-shadow: var(--wb-shadow);
+}
+.app .tool-body .pane:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 66%, var(--line));
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.app .tool-body .pane-head {
+  min-height: 40px;
+  padding: 5px 9px 5px 14px;
+  font-weight: 550;
+}
+.app .tool-body .seg {
+  border-radius: 8px;
+  background: var(--soft);
+  border-color: transparent;
+  gap: 2px;
+  padding: 2px;
+}
+.app .tool-body .seg button {
+  border: 0;
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+.app .tool-body .seg button:hover {
+  color: var(--text);
+}
+.app .tool-body .seg button.on {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #1e160d1c;
+  font-weight: 560;
+}
+.app .tool-body .seg button:focus-visible {
+  outline-offset: -2px;
+}
+.app main,
+.app nav {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 34%, transparent) transparent;
+}
+.app ::selection {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.app .wb-body > :first-child,
+.app .tool-body > :first-child {
+  animation: surface-in 0.235s var(--ease);
+}
+@keyframes surface-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app *:not(.spin),
+  .app *::before,
+  .app *::after,
+  .palette * {
+    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .app :is(.btn, .icon-btn, .wb-iconbtn):active:not(:disabled) {
+    transform: none;
+  }
+}
+
+.app :is(.tool-body, .wb-body) {
+  overscroll-behavior: contain;
+}
+.app .tool-body .pane-head {
+  color: var(--wb-ink);
+  font-size: 12.5px;
+}
+.app .tool-body .btn:not(.primary):not(:disabled) {
+  box-shadow: 0 1px 2px #18130808;
+}
+.app .tool-body .pane-head .icon-btn:not(:disabled):hover {
+  color: var(--text);
+  background: var(--soft);
+}
+.app .tool-body .icon-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.app .tool-body .seg button.on {
+  color: var(--text);
+}
+.app :is(button, a)[aria-current="page"]:focus-visible {
+  outline-offset: -2px;
+}
+.app .wb-toast {
+  border: 1px solid color-mix(in srgb, var(--action-ink) 10%, transparent);
+  animation: rise 0.23s var(--ease);
+  box-shadow: var(--shadow-float);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app .wb-body:not(:has(.home)) {
+    animation: fade-in 0.18s var(--ease);
+  }
+  .app .tool-body .seg button {
+    transition:
+      color 0.16s,
+      background-color 0.18s,
+      box-shadow 0.18s;
+  }
+  .app .wb-modal .card {
+    animation: open-sheet 0.24s var(--ease);
+  }
+  .app.theme-changing,
+  .app.theme-changing :where(.main, .side, nav, .wb, .wb-bar, .block, .pane, .wb-footer, .tool-glyph) {
+    transition:
+      background-color 0.24s var(--ease),
+      color 0.18s var(--ease),
+      border-color 0.21s var(--ease);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes open-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.984);
+  }
+}

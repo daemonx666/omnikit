@@ -5,6 +5,7 @@ package appsvc
 import (
 	"log/slog"
 
+	"github.com/daemonx666/omnikit/internal/logx"
 	"github.com/daemonx666/omnikit/internal/settings"
 )
 
@@ -22,7 +23,7 @@ func New(store *settings.Store) *Service { return &Service{store: store} }
 func (s *Service) GetSettings() settings.Settings {
 	v, err := s.store.Load()
 	if err != nil {
-		slog.Warn("load settings", "err", err)
+		slog.Warn("load settings", "err", logx.Scrub(err.Error()))
 	}
 	return v
 }

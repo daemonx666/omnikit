@@ -21,7 +21,7 @@ export function loadDraft(storage: StorageLike = localStorage, key = DRAFT_KEY):
 export function saveDraft(text: string, storage: StorageLike = localStorage, key = DRAFT_KEY): SaveResult {
   if (text.length > DRAFT_LIMIT) return "too-large";
   try {
-    if (text) storage.setItem(key, text);
+    if (text) {storage.setItem(key,text);if(typeof localStorage!=="undefined"&&storage===localStorage&&key===DRAFT_KEY)storage.setItem("omnikit.md.updatedAt",String(Date.now()))}
     else storage.removeItem(key);
     return "saved";
   } catch {

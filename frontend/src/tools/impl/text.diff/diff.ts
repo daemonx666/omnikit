@@ -1,4 +1,4 @@
-import { diffArrays } from "diff";
+import { createTwoFilesPatch, diffArrays } from "diff";
 
 export type DiffMode = "lines" | "words" | "chars";
 
@@ -33,6 +33,7 @@ export interface DiffResult {
 /** Limits above which a finer mode falls back to line mode. */
 export const MAX_CHARS_FOR_CHAR_DIFF = 30_000;
 export const MAX_TOKENS_FOR_WORD_DIFF = 60_000;
+export const MAX_CHARS_FOR_WORD_DIFF = 120_000;
 
 const WS = /^\s+$/u;
 const WORD_TOKEN = /\s+|\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu;
@@ -82,8 +83,8 @@ function diffTokens(a: string[], b: string[], o: DiffOptions): { segments: Segme
   const push = (s: Segment) => {
     const last = segments[segments.length - 1];
     if (last && last.type === s.type) {
-      last.old.push(...s.old);
-      last.new.push(...s.new);
+      for (const token of s.old) last.old.push(token);
+      for (const token of s.new) last.new.push(token);
     } else segments.push(s);
   };
   if (start > 0) push({ type: "eq", old: a.slice(0, start), new: b.slice(0, start) });
@@ -131,6 +132,10 @@ export function computeDiff(oldText: string, newText: string, options: DiffOptio
     mode = "lines";
     fellBack = true;
   }
+  if (mode === "words" && oldText.length + newText.length > MAX_CHARS_FOR_WORD_DIFF) {
+    mode = "lines";
+    fellBack = true;
+  }
   if (mode === "words") {
     a = splitWords(oldText);
     b = splitWords(newText);
@@ -144,6 +149,10 @@ export function computeDiff(oldText: string, newText: string, options: DiffOptio
   a ??= tokenize(oldText, mode);
   b ??= tokenize(newText, mode);
   const { segments, timedOut } = diffTokens(a, b, o);
+  // Thousands of alternating spans are expensive to mount even when the algorithm is fast.
+  if (mode !== "lines" && segments.length > 2000) {
+    return { ...computeDiff(oldText, newText, { ...options, mode: "lines" }), fellBack: true };
+  }
   const count = (tokens: string[]) => (mode === "words" ? tokens.filter((t) => !WS.test(t)).length : tokens.length);
   let added = 0;
   let removed = 0;
@@ -199,11 +208,12 @@ export function sideRows(segments: Segment[]): SideRow[] {
     adds = [];
   };
   for (const s of segments) {
-    if (s.type === "del") dels.push(...s.old);
-    else if (s.type === "add") adds.push(...s.new);
+    if (s.type === "del") for (const token of s.old) dels.push(token);
+    else if (s.type === "add") for (const token of s.new) adds.push(token);
     else {
       flush();
-      for (let i = 0; i < s.new.length; i++) rows.push({ kind: "eq", oldNo: oldNo++, newNo: newNo++, oldText: s.old[i], newText: s.new[i] });
+      for (let i = 0; i < s.new.length; i++)
+        rows.push({ kind: "eq", oldNo: oldNo++, newNo: newNo++, oldText: s.old[i], newText: s.new[i] });
     }
   }
   flush();
@@ -316,4 +326,227 @@ export function unifiedPatch(segments: Segment[], oldName = "a.txt", newName = "
     for (let i = s; i < e; i++) out += `${ops[i].c}${ops[i].text}\n`;
   }
   return out;
+}
+
+// ---------- desktop comparison workflow ----------
+
+export const MAX_FILE_BYTES = 2 * 1024 * 1024;
+export const MAX_INPUT_LINES = 50_000;
+export type InputErrorCode = "tooLarge" | "tooManyLines" | "invalidUtf8" | "binaryFile" | "duplicate";
+
+export class DiffInputError extends Error {
+  constructor(public readonly code: InputErrorCode) {
+    super(code);
+    this.name = "DiffInputError";
+  }
+}
+
+export function validateText(text: string): void {
+  if (text.length > MAX_FILE_BYTES || new TextEncoder().encode(text).byteLength > MAX_FILE_BYTES)
+    throw new DiffInputError("tooLarge");
+  if (text.includes("\0")) throw new DiffInputError("binaryFile");
+  let lines = text ? 1 : 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text.charCodeAt(i) === 10 && i < text.length - 1 && ++lines > MAX_INPUT_LINES)
+      throw new DiffInputError("tooManyLines");
+  }
+}
+
+/** Reject a wrong encoding instead of silently replacing bytes and corrupting the comparison. */
+export function decodeTextFile(bytes: Uint8Array): string {
+  if (bytes.byteLength > MAX_FILE_BYTES) throw new DiffInputError("tooLarge");
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new DiffInputError("invalidUtf8");
+  }
+  validateText(text);
+  return text;
+}
+
+/**
+ * Canonical display only: never replaces either editor's source. Object keys are
+ * sorted recursively; array order and exact number literals remain significant.
+ * Parsing number tokens ourselves avoids rounding 64-bit IDs through JS Number.
+ */
+export function canonicalJson(source: string): string {
+  JSON.parse(source); // Let the platform report syntax errors and reject trailing content.
+  const tokens =
+    source.match(/"(?:\\.|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}\[\],:]/g) ?? [];
+  let cursor = 0;
+  // Bound expansion while formatting, before a deeply indented array allocates its output.
+  let indentation = 0;
+  let lines = 1;
+  const indent = (depth: number) => {
+    if (++lines > MAX_INPUT_LINES) throw new DiffInputError("tooManyLines");
+    indentation += 2 * depth;
+    if (indentation > MAX_FILE_BYTES) throw new DiffInputError("tooLarge");
+    return "  ".repeat(depth);
+  };
+  function value(depth: number): string {
+    if (depth > 128) throw new Error("JSON nesting exceeds 128 levels");
+    const token = tokens[cursor++];
+    if (token === "{") {
+      const entries = new Map<string, string>();
+      while (tokens[cursor] !== "}") {
+        const key = JSON.parse(tokens[cursor++]) as string;
+        cursor++; // colon; syntax was already validated
+        if (entries.has(key)) throw new DiffInputError("duplicate");
+        entries.set(key, value(depth + 1));
+        if (tokens[cursor] !== ",") break;
+        cursor++;
+      }
+      cursor++;
+      if (!entries.size) return "{}";
+      return (
+        "{\n" +
+        [...entries.keys()]
+          .sort()
+          .map((key) => `${indent(depth + 1)}${JSON.stringify(key)}: ${entries.get(key)}`)
+          .join(",\n") +
+        "\n" +
+        indent(depth) +
+        "}"
+      );
+    }
+    if (token === "[") {
+      const items: string[] = [];
+      while (tokens[cursor] !== "]") {
+        items.push(indent(depth + 1) + value(depth + 1));
+        if (tokens[cursor] !== ",") break;
+        cursor++;
+      }
+      cursor++;
+      return items.length ? "[\n" + items.join(",\n") + "\n" + indent(depth) + "]" : "[]";
+    }
+    return token.startsWith('"') ? JSON.stringify(JSON.parse(token)) : token;
+  }
+  return value(0);
+}
+
+export interface ChangeBlock {
+  id: number;
+  oldStart: number;
+  oldEnd: number;
+  newStart: number;
+  newEnd: number;
+  oldLine: number;
+  newLine: number;
+  oldCount: number;
+  newCount: number;
+  sideRow: number;
+  inlineRow: number;
+  eof?: boolean;
+}
+
+function lineOffsets(text: string): number[] {
+  const offsets = [0];
+  for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) offsets.push(i + 1);
+  return offsets;
+}
+
+export function finalNewline(text: string): string {
+  return text.endsWith("\r\n") ? "\r\n" : text.endsWith("\n") ? "\n" : "";
+}
+
+/** Exact source offsets let adoption preserve untouched whitespace and line endings. */
+export function changeBlocks(segments: Segment[], oldText: string, newText: string): ChangeBlock[] {
+  const oldOffsets = lineOffsets(oldText);
+  const newOffsets = lineOffsets(newText);
+  const blocks: ChangeBlock[] = [];
+  let oldLine = 0;
+  let newLine = 0;
+  let sideRow = 0;
+  let inlineRow = 0;
+  let i = 0;
+  while (i < segments.length) {
+    const s = segments[i];
+    if (s.type === "eq") {
+      oldLine += s.old.length;
+      newLine += s.new.length;
+      sideRow += s.new.length;
+      inlineRow += s.new.length;
+      i++;
+      continue;
+    }
+    const block: ChangeBlock = {
+      id: blocks.length,
+      oldStart: oldOffsets[oldLine] ?? oldText.length,
+      oldEnd: 0,
+      newStart: newOffsets[newLine] ?? newText.length,
+      newEnd: 0,
+      oldLine: oldLine + 1,
+      newLine: newLine + 1,
+      oldCount: 0,
+      newCount: 0,
+      sideRow,
+      inlineRow,
+    };
+    while (i < segments.length && segments[i].type !== "eq") {
+      block.oldCount += segments[i].old.length;
+      block.newCount += segments[i].new.length;
+      i++;
+    }
+    oldLine += block.oldCount;
+    newLine += block.newCount;
+    block.oldEnd = oldOffsets[oldLine] ?? oldText.length;
+    block.newEnd = newOffsets[newLine] ?? newText.length;
+    blocks.push(block);
+    sideRow += Math.max(block.oldCount, block.newCount);
+    inlineRow += block.oldCount + block.newCount;
+  }
+  // A missing final newline is a real source change, invisible to splitLines.
+  if (
+    Boolean(finalNewline(oldText)) !== Boolean(finalNewline(newText)) &&
+    !blocks.some((block) => block.oldEnd === oldText.length && block.newEnd === newText.length)
+  ) {
+    blocks.push({
+      id: blocks.length,
+      oldStart: oldText.length - finalNewline(oldText).length,
+      oldEnd: oldText.length,
+      newStart: newText.length - finalNewline(newText).length,
+      newEnd: newText.length,
+      oldLine: Math.max(1, oldLine),
+      newLine: Math.max(1, newLine),
+      oldCount: 0,
+      newCount: 0,
+      sideRow,
+      inlineRow,
+      eof: true,
+    });
+  }
+  return blocks;
+}
+
+/** Caller must recompute blocks after each edit; the snapshot guard prevents stale adoption. */
+export function adoptBlock(oldText: string, newText: string, block: ChangeBlock, target: "old" | "new"): string {
+  const source = target === "old" ? newText : oldText;
+  const destination = target === "old" ? oldText : newText;
+  const start = target === "old" ? block.oldStart : block.newStart;
+  const end = target === "old" ? block.oldEnd : block.newEnd;
+  const from = target === "old" ? block.newStart : block.oldStart;
+  const to = target === "old" ? block.newEnd : block.oldEnd;
+  let replacement = source.slice(from, to);
+  // An insertion at an unterminated EOF needs a separator; a middle insertion
+  // from an unterminated source needs one before the following destination line.
+  const eol = destination.includes("\r\n") ? "\r\n" : "\n";
+  if (!block.eof && replacement && start === end && start > 0 && destination[start - 1] !== "\n")
+    replacement = eol + replacement;
+  if (!block.eof && replacement && end < destination.length && !replacement.endsWith("\n")) replacement += eol;
+  let output = destination.slice(0, start) + replacement + destination.slice(end);
+  if (end === destination.length && to === source.length && !finalNewline(source)) output = output.replace(/\r?\n$/, "");
+  return output;
+}
+
+/** Patch is always based on original bytes, independent of display / ignore options. */
+export function exactPatch(oldText: string, newText: string, oldName = "original.txt", newName = "modified.txt"): string {
+  if (oldText === newText) return "";
+  const safe = (name: string) => name.replace(/[\r\n\t]/g, "_");
+  const patch = createTwoFilesPatch(safe(oldName), safe(newName), oldText, newText, undefined, undefined, {
+    context: 3,
+    timeout: 1000,
+  });
+  if (patch === undefined) throw new Error("PATCH_TIMEOUT");
+  return patch;
 }

@@ -7,13 +7,17 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/daemonx666/omnikit/internal/logx"
 )
 
 // FFmpeg runs the ffmpeg executable.
@@ -228,9 +232,33 @@ func (f *FFmpeg) Run(ctx context.Context, args []string, o RunOptions) error {
 		return ctx.Err()
 	}
 	if err != nil {
-		return &Error{Err: err, Tail: strings.TrimSpace(stderr.String())}
+		e := &Error{Err: err, Tail: strings.TrimSpace(stderr.String())}
+		LogFailure("ffmpeg", err, e.Tail, args)
+		return e
 	}
 	return nil
+}
+
+// LogFailure records an external program's exit and the last 20 lines of its
+// stderr, with every absolute path from args replaced (see logx).
+func LogFailure(program string, err error, stderr string, args []string) {
+	var paths []string
+	for _, a := range args {
+		if filepath.IsAbs(a) {
+			paths = append(paths, a)
+		}
+	}
+	lines := strings.Split(strings.TrimSpace(stderr), "\n")
+	if len(lines) > 20 {
+		lines = lines[len(lines)-20:]
+	}
+	code := -1
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
+		code = ee.ExitCode()
+	}
+	slog.Warn("program failed", "program", program, "exit", code,
+		"err", logx.Scrub(err.Error(), paths...), "stderr", logx.Scrub(strings.Join(lines, "\n"), paths...))
 }
 
 // Start launches ffmpeg for long-running jobs the caller stops itself (recording).

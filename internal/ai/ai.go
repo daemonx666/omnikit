@@ -17,6 +17,7 @@ import (
 
 	"golang.org/x/net/proxy"
 
+	"github.com/daemonx666/omnikit/internal/logx"
 	"github.com/daemonx666/omnikit/internal/settings"
 )
 
@@ -232,7 +233,7 @@ func (g *Gateway) client(p settings.AIProvider) (*http.Client, error) {
 			tr.Proxy = http.ProxyURL(u)
 		}
 	}
-	return &http.Client{Transport: tr}, nil
+	return &http.Client{Transport: logx.Transport(tr, "ai")}, nil
 }
 
 func validate(r Request) error {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import CodeResult from "../../toolkit/CodeResult.vue";
 import TextPanes from "../../toolkit/TextPanes.vue";
 import { useToolI18n } from "../../toolkit/i18n";
 import { usePersisted } from "../../toolkit/persisted";
@@ -10,7 +11,7 @@ import { format, type Indent } from "./json";
 const ID = "dev.json-format";
 const { t } = useToolI18n(messages);
 const SAMPLE =
-  '{"name":"OmniKit","version":"0.1.0","local":true,"id":12345678901234567890,"tools":{"total":657,"firstRelease":98},"categories":["image","pdf","dev"]}';
+  '{"service":"gateway","release":"v2.4.1","enabled":true,"traceId":12345678901234567890,"routing":{"region":"cn-north","replicas":3,"timeoutMs":1500},"origins":["api.example.com","cdn.example.com"],"fallback":null}';
 
 const input = ref(takePendingInput(ID) ?? "");
 const indent = usePersisted<Indent>(ID, "indent", 2);
@@ -36,6 +37,7 @@ const INDENTS: { v: Indent; label: () => string }[] = [
 <template>
   <TextPanes
     v-model="input"
+    filename="formatted.json"
     :output="output"
     :status="status"
     :error="result ? !result.ok : false"
@@ -51,6 +53,7 @@ const INDENTS: { v: Indent; label: () => string }[] = [
       </div>
       <label class="check"><input v-model="sortKeys" type="checkbox" /> {{ t("sortKeys") }}</label>
     </template>
+    <template #output><CodeResult :text="output" /></template>
     <template #footer>
       <p class="hint">{{ t("preserveNote") }}</p>
     </template>

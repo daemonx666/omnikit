@@ -159,4 +159,24 @@ export interface Settings {
      * BinaryPaths overrides where external programs are found, e.g. {"ffmpeg": "/opt/bin/ffmpeg"}.
      */
     "binaryPaths": { [_ in string]?: string } | null;
+
+    /**
+     * UpdateCheck asks GitHub for a newer version at most once a day.
+     */
+    "updateCheck": boolean;
+
+    /**
+     * UpdateSkip is a version the user chose to skip, e.g. "0.2.0".
+     */
+    "updateSkip": string;
+
+    /**
+     * UpdateLastCheck is the Unix time in milliseconds of the last automatic check.
+     */
+    "updateLastCheck": number;
+
+    /**
+     * LaunchAtLogin mirrors the login item; the system's state wins (see autostart).
+     */
+    "launchAtLogin": boolean;
 }

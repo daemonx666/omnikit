@@ -10,7 +10,7 @@ export interface SearchEntry {
   pinyinInitials: string; // "jsongsh"
 }
 
-const norm = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+const norm = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[\s_.-]+/g, "");
 
 function pinyinOf(zh: string): { full: string; initials: string } {
   const opts = { toneType: "none", type: "array", nonZh: "consecutive" } as const;
@@ -25,7 +25,8 @@ export function buildIndex(tools: ToolManifest[]): SearchEntry[] {
     const { full, initials } = pinyinOf(tool.name["zh-CN"]);
     const words = [
       ...tool.name.en.toLowerCase().split(/[^a-z0-9]+/),
-      ...(tool.keywords ?? []).map((k) => k.toLowerCase()),
+      ...((tool.keywords ?? []).map(norm)),
+      norm(tool.id),
     ].filter(Boolean);
     return {
       tool,
@@ -58,6 +59,11 @@ export function score(e: SearchEntry, rawQuery: string): number {
     if (e.pinyinFull === q || e.pinyinInitials === q) bump(75);
     else if (e.pinyinFull.startsWith(q) || e.pinyinInitials.startsWith(q)) bump(55);
     else if (e.pinyinInitials.includes(q) || e.pinyinFull.includes(q)) bump(35);
+  }
+  // Match reordered and bilingual terms, e.g. "diff JSON" or "csv 对账".
+  if (!best) {
+    const terms = rawQuery.trim().split(/[\s_.-]+/).filter(Boolean);
+    if (terms.length > 1 && terms.length <= 8 && terms.every((term) => score(e, term) > 0)) bump(45);
   }
   return best;
 }

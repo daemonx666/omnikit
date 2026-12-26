@@ -119,6 +119,7 @@ func runWhisper(ctx context.Context, bin string, args []string, onProgress func(
 		return ctx.Err()
 	}
 	if err != nil {
+		media.LogFailure("whisper-cli", err, strings.Join(tail, "\n"), args)
 		return fmt.Errorf("whisper-cli failed: %w\n%s", err, strings.Join(tail, "\n"))
 	}
 	return nil

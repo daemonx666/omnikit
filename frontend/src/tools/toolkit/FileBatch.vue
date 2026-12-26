@@ -2,6 +2,9 @@
 // Archetype B (file-batch): drop zone → file list → options panel → Start.
 // Usage: see docs/dev/tool-guide.md ("File tools").
 import { computed, onUnmounted, reactive, ref, watch } from "vue";
+import { useRoute } from "vue-router";
+import { entry, persist, records, item } from "../../workbench/store";
+import { pendingFiles, resumeId, validResumeFiles } from "./batchResume";
 import { isInApp } from "../../stores/settings";
 import { settings } from "../../stores/settings";
 import { defineMessages, useToolI18n } from "./i18n";
@@ -126,6 +129,16 @@ const { t, locale } = useToolI18n(
       result: "结果",
       empty: "还没有文件",
       dragHint: "拖动可调整顺序",
+      resumeSelect: "选择需要保留的文件",
+      resumeSave: "保存所选待处理文件",
+      resumeStop: "停止保留记录",
+      resumeSaved: "已保存恢复记录，不包含工具参数。",
+      resumeRestore: "发现上次保存的文件清单。确认载入后仍需检查参数并手动开始。",
+      resumeLoad: "确认载入",
+      resumeDismiss: "暂不载入",
+      resumePartial: "部分文件不可用或不被当前工具接受，原记录仍保留。",
+      resumeCombined: "合并处理必须选择全部文件。",
+      resumeError: "恢复记录保存失败：{error}",
     },
     en: {
       drop: "Drop files here or click to choose",
@@ -162,6 +175,16 @@ const { t, locale } = useToolI18n(
       result: "Result",
       empty: "No files yet",
       dragHint: "Drag to reorder",
+      resumeSelect: "Select files to keep",
+      resumeSave: "Save selected pending files",
+      resumeStop: "Stop keeping record",
+      resumeSaved: "Resume record saved without tool options.",
+      resumeRestore: "A saved file list is available. Confirm to load it, review options and start manually.",
+      resumeLoad: "Confirm load",
+      resumeDismiss: "Not now",
+      resumePartial: "Some files are unavailable or unsupported; the original record remains.",
+      resumeCombined: "Select every file for a combined job.",
+      resumeError: "Could not save resume record: {error}",
     },
   }),
 );
@@ -177,6 +200,61 @@ let unlisten: (() => void) | null = null;
 // Output folder for this run: "" = Settings policy.
 const outChoice = ref<"settings" | "custom">("settings");
 const customFolder = ref("");
+const route = useRoute();
+const resumeSelection = ref<string[]>([]);
+const trackedPaths = ref<string[]>([]);
+const tracking = ref(false);
+const resumeDismissed = ref(false);
+let resumeWrites: Promise<void> = Promise.resolve();
+const recordID = computed(() => resumeId(props.toolId));
+const restoreRecord = computed(() => {
+  void records.value;
+  const id = route.query.resume;
+  if (typeof id !== "string" || id !== recordID.value) return undefined;
+  const e = item(id);
+  return e && e.kind === "resume" && !e.archived && e.data.toolId === props.toolId && validResumeFiles(e.data.files) ? e : undefined;
+});
+const selectedPending = computed(() => pendingFiles(items.value, new Set(resumeSelection.value)));
+function resumeError(e: unknown) { setNotice(t("resumeError", { error: String((e as Error)?.message ?? e) })); }
+function scheduleResume(status: string, archive = false) {
+  if (!tracking.value) return;
+  const selected = new Set(trackedPaths.value);
+  const files = pendingFiles(items.value, selected);
+  const done = archive || files.length === 0;
+  const effectiveStatus = !done && status !== "interrupted" && items.value.some(x => selected.has(x.path) && x.status === "failed") ? "failed" : status;
+  resumeWrites = resumeWrites.then(async () => {
+    const old = item(recordID.value);
+    if (!old || old.kind !== "resume" || old.data.toolId !== props.toolId) throw new Error("Resume record unavailable");
+    await persist({ ...old, body: "", archived: done, data: { toolId: props.toolId, files, status: done ? "done" : effectiveStatus } });
+  }).catch(resumeError);
+  if (done) tracking.value = false;
+}
+async function saveResume() {
+  if (!inApp || running.value || !selectedPending.value.length) return;
+  if (props.mode === "combine" && selectedPending.value.length !== items.value.length) { setNotice(t("resumeCombined")); return; }
+  const files = [...selectedPending.value];
+  try {
+    await resumeWrites;
+    const old = item(recordID.value);
+    if (old && (old.kind !== "resume" || old.data.toolId !== props.toolId)) throw new Error("Resume record ID conflict");
+    await persist(old ? { ...old, body: "", archived: false, done: false, data: { toolId: props.toolId, files, status: "pending" } } : entry("resume", props.toolId, { id: recordID.value, data: { toolId: props.toolId, files, status: "pending" } }));
+    trackedPaths.value = files; tracking.value = true; setNotice(t("resumeSaved"));
+  } catch (e) { resumeError(e); }
+}
+async function restoreResume() {
+  const saved = restoreRecord.value;
+  if (!saved || running.value || items.value.length) return;
+  const paths = validResumeFiles(saved.data.files);
+  if (!paths) return;
+  try {
+    await addPaths(paths);
+    const loaded = new Set(items.value.map(x => x.path));
+    if (paths.length !== loaded.size || paths.some(p => !loaded.has(p))) { setNotice(t("resumePartial")); return; }
+    trackedPaths.value = [...paths]; resumeSelection.value = [...paths]; tracking.value = true; resumeDismissed.value = true;
+  } catch (e) { resumeError(e); }
+}
+function stopResume() { scheduleResume("disabled", true); trackedPaths.value = []; resumeSelection.value = []; }
+
 
 const acceptsText = computed(() => (props.exts.length ? t("accepts", { exts: props.exts.map((e) => e.toUpperCase()).join(" / ") }) : ""));
 const totalIn = computed(() => items.value.reduce((s, x) => s + x.size, 0));
@@ -257,7 +335,11 @@ function browserPick() {
 }
 
 function removeAt(i: number) {
+  const path = items.value[i]?.path;
   items.value.splice(i, 1);
+  resumeSelection.value = resumeSelection.value.filter(p => p !== path);
+  trackedPaths.value = trackedPaths.value.filter(p => p !== path);
+  scheduleResume("pending");
   resetResults();
   emit("files", items.value);
 }
@@ -303,6 +385,8 @@ function clearAll() {
   if (running.value) return;
   resetResults();
   items.value = [];
+  scheduleResume("cleared", true);
+  trackedPaths.value = []; resumeSelection.value = [];
   emit("files", items.value);
 }
 
@@ -331,6 +415,8 @@ function onUpdate(u: JobUpdate) {
     }
   }
   if (["done", "failed", "cancelled"].includes(u.status)) {
+    scheduleResume(u.status === "done" ? "pending" : u.status);
+    if (u.status === "done") trackedPaths.value = trackedPaths.value.filter(path => items.value.some(x => x.path === path && x.status !== "done"));
     emit("update", u, items.value[u.index]);
     const all = props.mode === "combine" ? 1 : items.value.length;
     const doneCount = props.mode === "combine" ? 1 : finished.value;
@@ -345,6 +431,7 @@ async function start() {
   if (!startable.value) return;
   resetResults();
   running.value = true;
+  scheduleResume("running");
   unlisten?.();
   try {
     const r = await startJob(
@@ -360,6 +447,7 @@ async function start() {
     unlisten = r.unlisten;
   } catch (e) {
     running.value = false;
+    scheduleResume("failed");
     setNotice(String((e as Error)?.message ?? e));
   }
 }
@@ -371,7 +459,9 @@ function cancel() {
 async function retry(i: number) {
   if (!batchId.value) return;
   running.value = true;
-  await retryJob(batchId.value, i);
+  scheduleResume("running");
+  try { await retryJob(batchId.value, i); }
+  catch (e) { running.value = false; scheduleResume("failed"); setNotice(String((e as Error)?.message ?? e)); }
 }
 
 // Options changed after a run: old results no longer match.
@@ -389,6 +479,7 @@ const stopDrop = onFilesDropped((p) => {
 });
 onUnmounted(() => {
   stopDrop();
+  if (running.value) scheduleResume("interrupted");
   unlisten?.();
   if (running.value && batchId.value) void cancelJob(batchId.value);
   else if (batchId.value) void forgetJob(batchId.value);
@@ -409,6 +500,11 @@ defineExpose({ items, addPaths, clearAll, start, running });
 <template>
   <div class="fb">
     <div class="fb-main">
+      <div v-if="restoreRecord && !resumeDismissed" class="pane" style="padding: 10px">
+        <p>{{ t("resumeRestore") }}</p>
+        <button class="btn" :disabled="running || items.length > 0" @click="restoreResume">{{ t("resumeLoad") }}</button>
+        <button class="btn" @click="resumeDismissed = true">{{ t("resumeDismiss") }}</button>
+      </div>
       <div
         :id="dropId"
         class="fb-drop"
@@ -444,6 +540,7 @@ defineExpose({ items, addPaths, clearAll, start, running });
             @dragover.prevent
             @drop.prevent="onDropRow(i)"
           >
+            <input v-if="inApp" v-model="resumeSelection" type="checkbox" :value="x.path" :disabled="running || x.status === 'done'" :aria-label="t('resumeSelect') + ': ' + x.name" />
             <span v-if="reorder" class="fb-idx muted">{{ i + 1 }}</span>
             <span v-if="thumbs" class="fb-thumb" :style="x.thumb ? { backgroundImage: `url(${x.thumb})` } : {}" />
             <span v-else class="fb-ext">{{ x.isDir ? "📁" : (x.ext || "?").slice(0, 4).toUpperCase() }}</span>
@@ -503,6 +600,10 @@ defineExpose({ items, addPaths, clearAll, start, running });
         <slot name="options" />
       </div>
       <div class="fb-bottom">
+        <div v-if="inApp" class="field">
+          <button class="btn" :disabled="running || !selectedPending.length" @click="saveResume">{{ t("resumeSave") }}</button>
+          <button v-if="tracking" class="btn" :disabled="running" @click="stopResume">{{ t("resumeStop") }}</button>
+        </div>
         <div v-if="!noOutput" class="field">
           <label>{{ t("output") }}</label>
           <select

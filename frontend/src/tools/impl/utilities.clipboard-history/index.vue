@@ -8,6 +8,12 @@ import * as Clip from "../../../../bindings/github.com/daemonx666/omnikit/intern
 import type { ClipStatus, Full, Item } from "../../../../bindings/github.com/daemonx666/omnikit/internal/tools/cliptools/models";
 import { ago, clampInt, clipDisplay, fileName } from "./helpers";
 import messages from "./messages";
+import {entry,editEntry,lang} from "../../../workbench/store";
+function captureSelected(){
+ const f=full.value;if(!f)return;
+ const e=entry('inbox',f.kind==='text'?(f.text||'').trim().split('\n')[0].slice(0,80):lang('剪贴板文件','Clipboard files'),{body:f.kind==='text'?f.text||'':'',data:{files:f.files||[]}});
+ editEntry('inbox',e)
+}
 
 const { t, locale } = useToolI18n(messages);
 const PAGE = 100;
@@ -258,6 +264,7 @@ onUnmounted(() => {
           <div class="pane-head">
             <span class="muted">{{ fullMeta }}</span>
             <span class="spacer" />
+            <button v-if="full&&full.kind!=='image'" class="btn" @click="captureSelected">{{lang('放入收件箱','To inbox')}}</button>
             <button class="btn primary" @click="copy(selected)">{{ t("copy") }}</button>
             <button class="btn" @click="pin(selected)">{{ selected.pinned ? t("unpin") : t("pin") }}</button>
             <button class="btn" @click="remove(selected)">{{ t("remove") }}</button>

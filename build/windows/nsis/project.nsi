@@ -106,6 +106,12 @@ Section
         SetOutPath $INSTDIR
     !endif
 
+    !ifdef ARG_NOTICES_DIR
+        SetOutPath "$INSTDIR"
+        File "${ARG_NOTICES_DIR}/LICENSE.txt"
+        File "${ARG_NOTICES_DIR}/THIRD_PARTY_NOTICES.txt"
+    !endif
+
     CreateShortcut "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
     CreateShortCut "$DESKTOP\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
 
@@ -124,6 +130,9 @@ Section "uninstall"
 
     Delete "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk"
     Delete "$DESKTOP\${INFO_PRODUCTNAME}.lnk"
+
+    # "Launch at login" (internal/autostart) is a per-user Run value.
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "OmniKit"
 
     !insertmacro wails.unassociateFiles
     !insertmacro wails.unassociateCustomProtocols

@@ -21,6 +21,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/daemonx666/omnikit/internal/logx"
 )
 
 // Model is one downloadable file.
@@ -268,7 +270,7 @@ func (m *Manager) client() *http.Client {
 	if m.Client != nil {
 		return m.Client
 	}
-	return &http.Client{Timeout: 0, Transport: &http.Transport{Proxy: http.ProxyFromEnvironment, ResponseHeaderTimeout: 30 * time.Second}}
+	return &http.Client{Timeout: 0, Transport: logx.Transport(&http.Transport{Proxy: http.ProxyFromEnvironment, ResponseHeaderTimeout: 30 * time.Second}, "")}
 }
 
 // fetch downloads to <file>.part (resuming when possible), verifies size and SHA-256, then renames.

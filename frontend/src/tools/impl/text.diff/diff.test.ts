@@ -1,7 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { computeDiff, foldRows, inlineRows, inlineSpans, sideRows, sideSpans, splitLines, splitWords, unifiedPatch, type DiffOptions } from "./diff";
+import { applyPatch } from "diff";
+import {
+  adoptBlock,
+  canonicalJson,
+  changeBlocks,
+  decodeTextFile,
+  exactPatch,
+  MAX_FILE_BYTES,
+  MAX_INPUT_LINES,
+  validateText,
+} from "./diff";
+import {
+  computeDiff,
+  foldRows,
+  inlineRows,
+  inlineSpans,
+  sideRows,
+  sideSpans,
+  splitLines,
+  splitWords,
+  unifiedPatch,
+  type DiffOptions,
+} from "./diff";
 
-const opts = (o: Partial<DiffOptions> = {}): DiffOptions => ({ mode: "lines", ignoreWhitespace: false, ignoreCase: false, ...o });
+const opts = (o: Partial<DiffOptions> = {}): DiffOptions => ({
+  mode: "lines",
+  ignoreWhitespace: false,
+  ignoreCase: false,
+  ...o,
+});
 
 describe("splitting", () => {
   it("splits lines without trailing empty entry", () => {
@@ -68,7 +95,11 @@ describe("word and char diff", () => {
     const { left, right } = sideSpans(r.segments);
     expect(left.find((s) => s.type === "del")?.text).toBe("quick");
     expect(right.find((s) => s.type === "add")?.text).toBe("slow");
-    expect(inlineSpans(r.segments).map((s) => s.text).join("")).toBe("the quickslow brown fox");
+    expect(
+      inlineSpans(r.segments)
+        .map((s) => s.text)
+        .join(""),
+    ).toBe("the quickslow brown fox");
   });
   it("word mode with ignoreWhitespace ignores spacing changes", () => {
     expect(computeDiff("a b", "a   b", opts({ mode: "words", ignoreWhitespace: true })).identical).toBe(true);
@@ -81,6 +112,13 @@ describe("word and char diff", () => {
   });
   it("char mode ignores case", () => {
     expect(computeDiff("ABC", "abc", opts({ mode: "chars", ignoreCase: true })).identical).toBe(true);
+  });
+  it("falls back before tokenizing huge word inputs, including a single long token", () => {
+    const r = computeDiff("x".repeat(65_000), "y".repeat(65_000), opts({ mode: "words" }));
+    expect(r.mode).toBe("lines");
+    expect(r.fellBack).toBe(true);
+    expect(r.added).toBe(1);
+    expect(r.removed).toBe(1);
   });
   it("falls back to line mode for very large char diffs", () => {
     const r = computeDiff("x".repeat(20000), "y".repeat(20000), opts({ mode: "chars" }));
@@ -108,7 +146,12 @@ describe("rows", () => {
     const f = foldRows(rows, 3);
     expect(f.filter((x) => x.fold)).toHaveLength(2);
     expect(f.filter((x) => !x.fold)).toHaveLength(1 + 6);
-    expect(foldRows(Array.from({ length: 5 }, () => ({ kind: "eq" })), 3)).toHaveLength(1);
+    expect(
+      foldRows(
+        Array.from({ length: 5 }, () => ({ kind: "eq" })),
+        3,
+      ),
+    ).toHaveLength(1);
   });
 });
 
@@ -128,5 +171,107 @@ describe("unified patch", () => {
     const p = unifiedPatch(computeDiff(a.join("\n"), b.join("\n"), opts()).segments);
     expect(p.match(/^@@/gm)).toHaveLength(2);
     expect(unifiedPatch(computeDiff("", "a\nb", opts()).segments)).toBe("--- a.txt\n+++ b.txt\n@@ -0,0 +1,2 @@\n+a\n+b\n");
+  });
+});
+
+describe("local file validation", () => {
+  it("decodes UTF-8 and its optional BOM without replacing invalid bytes", () => {
+    expect(decodeTextFile(new Uint8Array([0xef, 0xbb, 0xbf, 0xe4, 0xb8, 0xad]))).toBe("中");
+    expect(() => decodeTextFile(new Uint8Array([0xff, 0xfe]))).toThrow("invalidUtf8");
+    expect(() => decodeTextFile(new Uint8Array([97, 0, 98]))).toThrow("binaryFile");
+  });
+  it("bounds bytes and line count before expensive comparison", () => {
+    expect(() => decodeTextFile(new Uint8Array(MAX_FILE_BYTES + 1))).toThrow("tooLarge");
+    expect(() => validateText("中".repeat(Math.ceil(MAX_FILE_BYTES / 3)))).toThrow("tooLarge");
+    expect(() => validateText("a\n".repeat(MAX_INPUT_LINES))).not.toThrow();
+    expect(() => validateText("a\n".repeat(MAX_INPUT_LINES + 1))).toThrow("tooManyLines");
+  });
+});
+
+describe("structured JSON comparison", () => {
+  it("ignores nested object ordering while preserving array ordering", () => {
+    const source = '{"z":{"b":2,"a":1},"a":[{"y":2,"x":1},3]}';
+    const reordered = '{"a":[{"x":1,"y":2},3],"z":{"a":1,"b":2}}';
+    expect(canonicalJson(source)).toBe(canonicalJson(reordered));
+    expect(canonicalJson("[1,2]")).not.toBe(canonicalJson("[2,1]"));
+    expect(source).toBe('{"z":{"b":2,"a":1},"a":[{"y":2,"x":1},3]}');
+  });
+  it("keeps large IDs precise, normalizes escaped strings, and handles special keys", () => {
+    expect(canonicalJson('{"id":9007199254740992}')).not.toBe(canonicalJson('{"id":9007199254740993}'));
+    expect(canonicalJson('{"x":"\\u4e2d"}')).toBe(canonicalJson('{"x":"中"}'));
+    expect(JSON.parse(canonicalJson('{"__proto__":1,"constructor":2}'))).toEqual(
+      JSON.parse('{"__proto__":1,"constructor":2}'),
+    );
+  });
+  it("does not hide earlier values behind duplicate object keys", () => {
+    expect(() => canonicalJson('{"a":1,"a":2}')).toThrow("duplicate");
+    expect(() => canonicalJson('{"cfg":{"a":1,"\\u0061":2}}')).toThrow("duplicate");
+    expect(() => canonicalJson('[{"a":1},{"a":2}]')).not.toThrow();
+  });
+  it("bounds canonical expansion of compact and deeply nested arrays", () => {
+    expect(() => canonicalJson("[" + "1,".repeat(50000) + "0]")).toThrow("tooManyLines");
+    expect(() => canonicalJson("[".repeat(120) + "1,".repeat(10000) + "0" + "]".repeat(120))).toThrow("tooLarge");
+  });
+  it("rejects invalid, empty, trailing and excessively nested JSON", () => {
+    for (const source of ["", "{", '{"x":}', "{}[]", "[".repeat(130) + "0" + "]".repeat(130)]) {
+      expect(() => canonicalJson(source)).toThrow();
+    }
+  });
+});
+
+describe("safe per-block adoption", () => {
+  const blocks = (a: string, b: string) => changeBlocks(computeDiff(a, b, opts()).segments, a, b);
+  it("changes only one hunk in either direction, preserving CRLF and source whitespace", () => {
+    const a = "head\r\nold\r\nmiddle\r\nlast\r\n";
+    const b = "head\r\nnew\r\nmiddle\r\nend\r\n";
+    const changes = blocks(a, b);
+    expect(changes).toHaveLength(2);
+    expect(adoptBlock(a, b, changes[0], "old")).toBe("head\r\nnew\r\nmiddle\r\nlast\r\n");
+    expect(adoptBlock(a, b, changes[1], "new")).toBe("head\r\nnew\r\nmiddle\r\nlast\r\n");
+  });
+  it("adopts insertions, deletions, empty sides and an unterminated EOF", () => {
+    for (const [a, b] of [
+      ["", "first"],
+      ["first", ""],
+      ["a", "a\nb"],
+      ["a\nb", "a"],
+      ["a\n", "a"],
+      ["a", "a\n"],
+      ["a", "a\nb\n"],
+      ["a\nb\n", "a"],
+    ]) {
+      const changes = blocks(a, b);
+      expect(changes).toHaveLength(1);
+      expect(adoptBlock(a, b, changes[0], "old")).toBe(b);
+      expect(adoptBlock(a, b, changes[0], "new")).toBe(a);
+    }
+  });
+  it("preserves the destination separator when inserting before unchanged content", () => {
+    const a = "a\r\nc\r\n";
+    const b = "a\r\nb\r\nc\r\n";
+    expect(adoptBlock(a, b, blocks(a, b)[0], "old")).toBe(b);
+  });
+});
+
+describe("source-faithful patch export", () => {
+  it("round-trips missing final newlines, CRLF, Unicode and empty inputs", () => {
+    for (const [a, b] of [
+      ["a", "a\n"],
+      ["a\n", "a"],
+      ["a\r\nb\r\n", "a\r\n中\r\n"],
+      ["", "hello"],
+      ["hello", ""],
+      ["a\r\n", "a\n"],
+    ]) {
+      expect(applyPatch(a, exactPatch(a, b), { autoConvertLineEndings: false })).toBe(b);
+    }
+  });
+  it("exports raw JSON formatting and exact case independently of display options", () => {
+    const a = '{"b":2,"a":1}';
+    const b = '{ "a": 1, "b": 2 }\n';
+    expect(canonicalJson(a)).toBe(canonicalJson(b));
+    expect(applyPatch(a, exactPatch(a, b, "before.json", "after.json"))).toBe(b);
+    expect(exactPatch("same", "same")).toBe("");
+    expect(exactPatch("a", "b", "bad\nname", "new\tname")).not.toContain("--- bad\nname");
   });
 });

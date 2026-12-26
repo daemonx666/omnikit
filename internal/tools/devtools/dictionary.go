@@ -18,6 +18,8 @@ import (
 	"unicode"
 
 	_ "modernc.org/sqlite" // pure-Go SQLite driver ("sqlite")
+
+	"github.com/daemonx666/omnikit/internal/logx"
 )
 
 // Offline English-Chinese dictionary (text.dictionary) built from ECDICT (MIT),
@@ -279,7 +281,7 @@ func (s *Service) fetchCSV(ctx context.Context, part string) error {
 				req.Header.Set("If-Range", string(etag))
 			}
 		}
-		resp, err := http.DefaultClient.Do(req)
+		resp, err := dictClient.Do(req)
 		if err != nil {
 			return err
 		}
@@ -792,3 +794,6 @@ func ParseExchange(ex string) []DictForm {
 	}
 	return out
 }
+
+// dictClient logs the download host and status (see logx).
+var dictClient = &http.Client{Transport: logx.Transport(nil, "")}

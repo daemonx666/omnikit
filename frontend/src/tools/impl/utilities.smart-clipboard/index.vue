@@ -5,7 +5,7 @@ import { useToolI18n } from "../../toolkit/i18n";
 import { detect, type DetectedKind } from "../../../lib/detect";
 import { getTool } from "../../registry";
 import { settings } from "../../../stores/settings";
-import { pendingInput } from "../../../stores/handoff";
+import { sendToTool } from "../../../stores/handoff";
 import messages from "./messages";
 
 const { t, locale } = useToolI18n(messages);
@@ -24,8 +24,7 @@ const KINDS: { kind: DetectedKind; example: string; toolId: string }[] = [
 const kindLabel = (k: DetectedKind) => t(`kind_${k}` as const);
 function open() {
   if (!result.value) return;
-  pendingInput.value = { toolId: result.value.toolId, text: sample.value };
-  router.push(`/tool/${result.value.toolId}`);
+  void sendToTool(router,result.value.toolId,sample.value);
 }
 </script>
 

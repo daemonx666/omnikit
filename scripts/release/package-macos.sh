@@ -59,7 +59,7 @@ fi
 codesign --verify --deep --strict "$app"
 
 # Quick check that the bundled programs run on this Mac.
-"$app/Contents/Resources/bin/ffmpeg" -hide_banner -version | head -1
+"$app/Contents/Resources/bin/ffmpeg" -hide_banner -version | sed -n '1p'
 "$app/Contents/Resources/bin/whisper-cli" --help >/dev/null 2>&1 || die "whisper-cli does not start"
 
 log "Creating the disk image"

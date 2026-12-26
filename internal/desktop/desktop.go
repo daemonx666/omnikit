@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 
@@ -102,6 +103,7 @@ type Desktop struct {
 	locale    string
 	subs      []func(settings.Settings)
 	last      *settings.Settings
+	update    string     // newer version shown in the tray menu, "" = none
 	trayMu    sync.Mutex // serializes tray changes; never held together with mu
 	tray      *application.SystemTray
 }
@@ -250,7 +252,18 @@ func (d *Desktop) syncShortcuts() {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	gs := d.App.GlobalShortcut
-	for _, id := range settings.ShortcutActions {
+	ids := d.shortcutIDs()
+	// Free changed accelerators first so that swapping two bindings is safe.
+	for _, id := range ids {
+		if have := d.bound[id]; have != "" && have != d.want[id] {
+			if err := gs.Unregister(have); err != nil {
+				slog.Warn("unregister shortcut", "action", id, "err", err)
+			}
+			delete(d.bound, id)
+			delete(d.errs, id)
+		}
+	}
+	for _, id := range ids {
 		want, have := d.want[id], d.bound[id]
 		if want == have && (want == "" || d.errs[id] == "") {
 			continue
@@ -266,6 +279,16 @@ func (d *Desktop) syncShortcuts() {
 			continue
 		}
 		a, ok := d.actions[id]
+		if !ok && settings.IsWorkflowShortcut(id) {
+			workflow := strings.TrimPrefix(id, "flow:")
+			a = Action{ID: id, Run: func() { d.ShowMain("/workspace/automation?run="+workflow, nil) }}
+			ok = true
+		}
+		if !ok && settings.IsToolShortcut(id) {
+			tool := strings.TrimPrefix(id, "tool:")
+			a = Action{ID: id, Run: func() { d.ShowMain("/tool/"+tool, nil) }}
+			ok = true
+		}
 		if !ok {
 			continue
 		}
@@ -279,6 +302,19 @@ func (d *Desktop) syncShortcuts() {
 	go d.App.Event.Emit(EventShortcuts, status)
 }
 
+func (d *Desktop) shortcutIDs() []string {
+	ids := slices.Clone(settings.ShortcutActions)
+	for _, accelerators := range []map[string]string{d.want, d.bound, d.errs} {
+		for name := range accelerators {
+			if (settings.IsToolShortcut(name) || settings.IsWorkflowShortcut(name)) && !slices.Contains(ids, name) {
+				ids = append(ids, name)
+			}
+		}
+	}
+	slices.Sort(ids[len(settings.ShortcutActions):])
+	return ids
+}
+
 // Status reports every shortcut action.
 func (d *Desktop) Status() []ShortcutStatus {
 	d.mu.Lock()
@@ -288,8 +324,9 @@ func (d *Desktop) Status() []ShortcutStatus {
 
 func (d *Desktop) statusLocked() []ShortcutStatus {
 	out := make([]ShortcutStatus, 0, len(settings.ShortcutActions))
-	for _, id := range settings.ShortcutActions {
+	for _, id := range d.shortcutIDs() {
 		_, ok := d.actions[id]
+		ok = ok || settings.IsToolShortcut(id) || settings.IsWorkflowShortcut(id)
 		out = append(out, ShortcutStatus{
 			Action: id, Accelerator: d.want[id], Available: ok,
 			Registered: d.bound[id] != "" && d.errs[id] == "", Error: d.errs[id],
@@ -304,6 +341,7 @@ func (d *Desktop) ShowMain(route string, input *Handoff) {
 	if w == nil {
 		return
 	}
+	showInDock()
 	w.Show()
 	w.UnMinimise()
 	w.Focus()
@@ -412,6 +450,18 @@ var trayText = map[string]map[string]string{
 	"open":     {"zh-CN": "打开 OmniKit", "en": "Open OmniKit"},
 	"settings": {"zh-CN": "设置…", "en": "Settings…"},
 	"quit":     {"zh-CN": "退出 OmniKit", "en": "Quit OmniKit"},
+	"update":   {"zh-CN": "有新版本 %s…", "en": "New version %s…"},
+}
+
+// SetUpdate shows "New version …" in the tray menu ("" removes it).
+func (d *Desktop) SetUpdate(version string) {
+	d.mu.Lock()
+	changed := d.update != version
+	d.update = version
+	d.mu.Unlock()
+	if changed {
+		d.rebuildTray()
+	}
 }
 
 func (d *Desktop) rebuildTray() {
@@ -421,6 +471,7 @@ func (d *Desktop) rebuildTray() {
 		return
 	}
 	loc := d.locale
+	update := d.update
 	acts := make([]Action, 0, len(d.order))
 	for _, id := range d.order {
 		if a := d.actions[id]; a.Label != nil {
@@ -437,6 +488,9 @@ func (d *Desktop) rebuildTray() {
 	}
 	menu := application.NewMenu()
 	menu.Add(tr(trayText["open"])).OnClick(func(*application.Context) { go d.ShowMain("", nil) })
+	if update != "" {
+		menu.Add(fmt.Sprintf(tr(trayText["update"]), update)).OnClick(func(*application.Context) { go d.ShowMain("/settings/about", nil) })
+	}
 	if len(acts) > 0 {
 		menu.AddSeparator()
 		for _, a := range acts {

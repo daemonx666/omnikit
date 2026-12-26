@@ -33,3 +33,29 @@ describe("search", () => {
     expect(search(index, "zzzzqqq")).toEqual([]);
   });
 });
+
+describe("workspace discovery", () => {
+  it.each([
+    ["ArcDiff", "text.diff"],
+    ["JSON 对比", "text.diff"],
+    ["配置对比", "text.diff"],
+    ["文件对比", "text.diff"],
+    ["目录对比", "file.folder-diff"],
+    ["环境配置对比", "dev.env"],
+    [".env", "dev.env"],
+    ["变量缺失", "dev.env"],
+    ["表格去重", "data.clean"],
+    ["列转行", "text.batch"],
+    ["文本去重", "text.batch"],
+    ["表格对账", "data.table-diff"],
+    ["CSV 对账", "data.table-diff"],
+    ["截图对比", "image.compare"],
+    ["ＣＲＯＮ", "dev.cron"],
+    ["JSONPath", "data.json-query"],
+    ["子网掩码", "dev.cidr"],
+    ["grep", "dev.log-viewer"],
+    ["字符转义", "dev.escape"],
+    ["diff JSON", "text.diff"],
+    ["dev.log-viewer", "dev.log-viewer"],
+  ])("ranks %s first", (q, id) => expect(top(q)).toBe(id));
+});

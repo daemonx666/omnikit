@@ -1,0 +1,403 @@
+.collection {
+  flex: 1 1 310px;
+  min-height: 210px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  overflow: hidden;
+  container-type: inline-size;
+}
+.sorts,
+.options,
+.options button,
+.search,
+.actions div,
+.actions button,
+.path,
+.state,
+.mini,
+footer,
+.match,
+.file,
+.incomplete {
+  display: flex;
+  align-items: center;
+}
+.sorts {
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.options {
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.collection button {
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  line-height: 1.4;
+  border-radius: 6px;
+}
+.options button {
+  padding: 6px 9px;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 540;
+  white-space: nowrap;
+  transition:
+    color 0.13s,
+    background-color 0.13s;
+}
+.options button:hover,
+.collection .mini:hover,
+.file:hover:enabled {
+  color: var(--text);
+  background: var(--soft);
+}
+.options button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.options strong {
+  font: 11px var(--mono);
+  font-weight: 600;
+}
+.changed {
+  --tone: var(--accent);
+}
+.removed {
+  --tone: var(--danger);
+}
+.added {
+  --tone: var(--ok);
+}
+.skipped {
+  --tone: var(--muted);
+}
+.same {
+  --tone: var(--muted);
+}
+.search {
+  background: var(--bg);
+  gap: 6px;
+  width: 192px;
+  max-width: 100%;
+  padding: 6px 9px;
+  color: var(--muted);
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+.search:focus-within {
+  border-color: var(--accent);
+  background: var(--panel);
+}
+.search input {
+  background: transparent;
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  padding: 0;
+  box-shadow: none;
+  font: inherit;
+  font-size: 12px;
+}
+.scroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  scroll-padding-top: 35px;
+  scrollbar-width: thin;
+}
+table {
+  table-layout: fixed;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--soft) 46%, var(--panel));
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  height: 34px;
+  border-bottom: 1px solid var(--line);
+}
+td,
+th {
+  padding: 5px 12px;
+}
+td {
+  height: 45px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 73%, transparent);
+}
+tr:last-child td {
+  border-bottom: 0;
+}
+tbody tr {
+  outline-offset: -2px;
+  transition: background-color 120ms;
+}
+tbody tr:hover {
+  background: color-mix(in srgb, var(--soft) 45%, var(--panel));
+}
+tbody tr:focus-visible,
+tbody tr:focus-within {
+  background: color-mix(in srgb, var(--accent-soft) 48%, var(--panel));
+}
+.state-col {
+  width: 108px;
+}
+.action-col {
+  width: 166px;
+}
+.size-col {
+  width: 100px;
+}
+.state {
+  color: var(--tone);
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 550;
+}
+.state i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.skipped .state i,
+.same .state i {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.size,
+.actions {
+  text-align: right;
+}
+td.size {
+  font: 11px var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.path {
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+}
+.path > .wb-icon {
+  color: var(--tone);
+  flex: none;
+}
+.path .file {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 3px;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 13px;
+}
+.file b,
+.parent {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.file b {
+  color: var(--text);
+  font-weight: 540;
+  flex: 0 1 auto;
+  min-width: 40%;
+}
+.parent {
+  direction: ltr;
+  unicode-bidi: isolate;
+  flex: 0 2 auto;
+  text-align: left;
+}
+.file:hover:enabled b {
+  color: var(--accent);
+}
+td small {
+  display: block;
+  font-size: 11px;
+  padding: 2px 0 3px 27px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.actions div {
+  justify-content: flex-end;
+  gap: 3px;
+}
+.actions .inspect {
+  color: var(--accent);
+  font-weight: 550;
+  gap: 1px;
+  white-space: nowrap;
+  font-size: 11px;
+  padding: 6px 3px;
+}
+.inspect:hover {
+  background: var(--accent-soft);
+}
+.collection .mini {
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  color: var(--muted);
+  flex: none;
+}
+.collection .copy {
+  opacity: 0;
+}
+tr:hover .copy,
+tr:focus-within .copy {
+  opacity: 1;
+}
+.collection button:disabled {
+  cursor: default;
+}
+.inspect:disabled,
+footer button:disabled {
+  opacity: 0.48;
+}
+footer {
+  min-height: 36px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  gap: 12px;
+  padding: 3px 13px;
+}
+.match {
+  color: var(--ok);
+  gap: 5px;
+}
+.spacer {
+  flex: 1;
+}
+.page {
+  font: 11px var(--mono);
+}
+.no-result {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.no-result b {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text);
+}
+.no-result button,
+.incomplete button {
+  color: var(--accent);
+  font-weight: 550;
+  padding: 3px 5px;
+}
+.incomplete {
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--line);
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+@container (max-width:910px) {
+  .state-col {
+    width: 90px;
+  }
+  .size-col {
+    width: 78px;
+  }
+  .action-col {
+    width: 136px;
+  }
+  td,
+  th {
+    padding-inline: 7px;
+  }
+  .search {
+    width: 160px;
+  }
+  .options button {
+    font-size: 11px;
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .sorts {
+    gap: 5px;
+    padding: 8px;
+  }
+  .path .file {
+    font-size: 12px;
+  }
+}
+@container (max-width:750px) {
+  .state-col {
+    width: 84px;
+  }
+  .size-col {
+    width: 68px;
+  }
+  .action-col {
+    width: 128px;
+  }
+  .actions div {
+    gap: 1px;
+  }
+  td,
+  th {
+    padding-inline: 5px;
+  }
+  td.size {
+    font-size: 10px;
+  }
+  .copy {
+    width: 20px;
+  }
+  tr:hover .copy,
+  tr:focus-within .copy {
+    display: flex;
+  }
+  .state {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .sorts {
+    flex-wrap: wrap;
+  }
+  .search {
+    flex: 1 1 120px;
+    min-width: 100px;
+  }
+  .options button {
+    font-size: 10px;
+  }
+  .options strong {
+    font-size: 10px;
+  }
+}

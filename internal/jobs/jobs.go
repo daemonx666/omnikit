@@ -14,12 +14,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"runtime"
+	"runtime/debug"
 	"sync"
 	"sync/atomic"
 	"time"
 
+	"github.com/daemonx666/omnikit/internal/logx"
 	"github.com/daemonx666/omnikit/internal/outpath"
 )
 
@@ -305,15 +308,24 @@ func (q *Queue) run(b *batch, index int) {
 	}
 	q.emit(Update{BatchID: b.id, Index: index, Status: Running, InSize: inSize})
 
+	// Log the tool and the file's type and size only, never its name (see logx).
+	logAttrs := []any{"tool", b.tool.ID, logx.File(input)}
+	if b.tool.Mode == Combine {
+		logAttrs = append(logAttrs, "files", len(inputs), "bytes", inSize)
+	}
+	started := time.Now()
 	res, err := safeRun(ctx, b.tool.Run, task)
+	logAttrs = append(logAttrs, "ms", time.Since(started).Milliseconds())
 	switch {
 	case ctx.Err() != nil:
+		slog.Info("job cancelled", logAttrs...)
 		// Cancelled: the processor must have cleaned up; remove any outputs it reported anyway.
 		for _, o := range res.Outputs {
 			os.Remove(o)
 		}
 		q.emit(Update{BatchID: b.id, Index: index, Status: Cancelled, InSize: inSize})
 	case err != nil:
+		slog.Warn("job failed", append(logAttrs, "err", logx.Scrub(err.Error(), append(inputs, res.Outputs...)...))...)
 		q.emit(Update{BatchID: b.id, Index: index, Status: Failed, InSize: inSize, Error: err.Error()})
 	default:
 		if res.OutSize == 0 {
@@ -323,6 +335,7 @@ func (q *Queue) run(b *batch, index int) {
 				}
 			}
 		}
+		slog.Info("job done", append(logAttrs, "outputs", len(res.Outputs), "outBytes", res.OutSize)...)
 		q.emit(Update{BatchID: b.id, Index: index, Status: Done, Progress: 1, InSize: inSize, Result: &res})
 	}
 }
@@ -331,6 +344,8 @@ func (q *Queue) run(b *batch, index int) {
 func safeRun(ctx context.Context, p Processor, t *Task) (res Result, err error) {
 	defer func() {
 		if r := recover(); r != nil {
+			paths := append([]string{t.Input}, t.Inputs...)
+			slog.Error("job panicked", "panic", logx.Scrub(fmt.Sprint(r), paths...), "stack", logx.Scrub(string(debug.Stack()), paths...))
 			err = fmt.Errorf("internal error: %v", r)
 		}
 	}()

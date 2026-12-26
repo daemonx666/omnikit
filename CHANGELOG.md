@@ -2,6 +2,29 @@
 
 All notable changes to OmniKit. Versions follow [Semantic Versioning](https://semver.org/); until 1.0, minor versions may change behavior.
 
+## [0.2.0] - 2026-12-26
+
+### 工作台与本地工具
+
+- 个人工作台整合任务、日历、笔记和工具搜索。使用 ⌘K 或 Ctrl+K 搜索，直接粘贴内容，或拖入两个文件夹开始核对。
+- 工具中心新增 13 项，共 111 个内置入口。支持文件夹、环境变量、表格、名单和图片对比。可逐字段采纳 JSON 变化并撤销，原文件不会自动改写。
+- 新增表格清洗、批量文本整理、JSON 查询、日志分析、Cron 预览、IPv4 子网计算、字符转义和二维码。环境变量默认遮蔽，复制或导出的报告不包含变量值。
+- 受支持的本地编辑器可在当前窗口保留最多 5 个标签，关闭后短时可撤销。支持中英文、系统浅深色、四种主题色和可定制快捷启动。
+- 新增更新检查、诊断导出和可选的登录时启动。工作台可连接用户配置的本地 AI 客户端和网关，联网服务依各自设置启用。
+
+### Added
+
+- **Personal workspace.** Search tools, notes and tasks with ⌘K or Ctrl+K. Customize quick launch and appearance, manage tasks and calendar events, and keep up to five supported editors open in memory.
+- **Local comparisons.** Compare folders, environment variables, tables, lists and images. Review and apply JSON changes one field at a time, undo edits and save results separately. Environment comparison reports exclude variable values.
+- **Data and developer tools.** Clean spreadsheets, mask columns, process text batches, query JSON, filter logs, preview cron schedules, calculate IPv4 subnets, escape text and handle QR codes. The tool library now has 111 entries.
+- **Update check.** Once a day OmniKit asks GitHub whether a newer version exists and shows it in the sidebar, the tray menu and Settings → About, with the release notes and a link to the download page. You can skip a version, check by hand, or turn the automatic check off under Settings → Privacy. Nothing is downloaded or installed automatically.
+- **Log file and diagnostics.** The app keeps a log in its data folder (`logs/omnikit.log`, up to about 15 MB). Logs record tool ids, file types and sizes, durations and errors, but never file names, paths, contents, clipboard text, AI prompts or keys. Settings → About can export a diagnostics zip (system and component information, settings without personal details, logs) to attach to a bug report, open the log folder, or open a pre-filled bug report.
+- **Launch at login** (Settings → Shortcuts & background). OmniKit starts in the menu bar / tray without opening its window, so shortcuts and clipboard history work right away. Off by default; requires "keep running in the background".
+
+### Changed
+
+- The sidebar and the settings tab list are narrower, leaving more room for tools.
+
 ## [0.1.0] - 2026-12-05
 
 The first public preview: 98 tools that run on your computer, in Chinese and English, for macOS 12+ (Apple silicon and Intel) and Windows 10/11 (x64).

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { Call } from "@wailsio/runtime";
 import { useToolI18n } from "../../toolkit/i18n";
 import { usePersisted } from "../../toolkit/persisted";
 import { isInApp } from "../../../stores/settings";
@@ -11,10 +13,33 @@ import CopyButton from "../../toolkit/CopyButton.vue";
 import { takePendingInput } from "../../../stores/handoff";
 import ChatMessage from "./ChatMessage.vue";
 import messages from "./messages";
-import { BUDGETS, DEFAULT_BUDGET, IMAGE_MIME, autoTitle, buildRequestMessages, estimateTokens, isImageName, likelySupportsImages, type ChatMsg } from "./chatlogic";
-import { createChat, deleteChat, listChats, loadChat, newId, renameChat, saveChat, type AiChat, type AiChatMeta } from "./chatstore";
+import {
+  BUDGETS,
+  DEFAULT_BUDGET,
+  IMAGE_MIME,
+  autoTitle,
+  buildRequestMessages,
+  estimateTokens,
+  isImageName,
+  likelySupportsImages,
+  type ChatMsg,
+} from "./chatlogic";
+import {
+  createChat,
+  deleteChat,
+  listChats,
+  loadChat,
+  newId,
+  renameChat,
+  saveChat,
+  type AiChat,
+  type AiChatMeta,
+} from "./chatstore";
 import { expandDropped, fileErrorText, imageFromFile, imageFromPath, readTexts, supportedExts } from "./files";
 
+const props = withDefaults(defineProps<{ workspaceContext?: string }>(), { workspaceContext: "" });
+const route = useRoute(),
+  router = useRouter();
 const ID = "ai.chat";
 const DROP_ID = "ai-chat-drop";
 const { t, locale } = useToolI18n(messages);
@@ -38,10 +63,12 @@ watch(query, () => {
 });
 
 async function open(id: string) {
-  if (generating.value) stop();
+  if (generating.value) return;
   try {
     chat.value = await loadChat(id);
     msgs.value = chat.value.messages as ChatMsg[];
+    const savedClient = localStorage.getItem(`omnikit.ai.chat.client.${id}`);
+    localClient.value = savedClient === "codex" || savedClient === "claude" ? savedClient : "";
     streamError.value = null;
     editing.value = null;
     await scrollEnd(true);
@@ -50,8 +77,9 @@ async function open(id: string) {
   }
 }
 function startNew() {
-  if (generating.value) stop();
+  if (generating.value) return;
   chat.value = null;
+  localClient.value = "";
   msgs.value = [];
   streamError.value = null;
   editing.value = null;
@@ -60,6 +88,7 @@ async function ensureChat(firstText: string) {
   if (chat.value) return chat.value;
   const c = await createChat(autoTitle(firstText) || t("untitled"), pendingSystem.value);
   chat.value = c;
+  rememberClient();
   msgs.value = [];
   return c;
 }
@@ -102,7 +131,9 @@ async function remove(id: string) {
 function when(ms: number): string {
   const d = new Date(ms);
   const today = new Date();
-  return d.toDateString() === today.toDateString() ? d.toLocaleTimeString(locale.value, { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString(locale.value, { month: "short", day: "numeric" });
+  return d.toDateString() === today.toDateString()
+    ? d.toLocaleTimeString(locale.value, { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString(locale.value, { month: "short", day: "numeric" });
 }
 
 // system prompt of the open conversation (or the default for the next one)
@@ -182,12 +213,29 @@ onMounted(async () => {
   await refresh();
   const pending = takePendingInput(ID);
   if (pending) draft.value = pending;
-  else if (list.value.length) await open(list.value[0].id);
+  if (route.query.newChat === "1") startRequestedChat();
+  else if (typeof route.query.chat === "string") await open(route.query.chat);
+  else if (!pending && list.value.length) await open(list.value[0].id);
   nextTick(autosize);
   offDrop = onFilesDropped(async (p) => {
     if (p.target === DROP_ID) await addFiles(await expandDropped(p.paths));
   });
 });
+watch(
+  () => route.query.newChat,
+  (value) => {
+    if (value === "1") {
+      if (generating.value) stop();
+      else startRequestedChat();
+    }
+  },
+);
+watch(
+  () => route.query.chat,
+  (id) => {
+    if (route.query.newChat !== "1" && typeof id === "string" && id !== chat.value?.id) void open(id);
+  },
+);
 onUnmounted(() => {
   offDrop();
   clearTimeout(searchTimer);
@@ -195,7 +243,22 @@ onUnmounted(() => {
 });
 
 // --- generation ---
+const localClient = ref<"" | "codex" | "claude">("");
+function rememberClient() {
+  if (chat.value) localStorage.setItem(`omnikit.ai.chat.client.${chat.value.id}`, localClient.value);
+}
 const generating = ref(false);
+function startRequestedChat() {
+  startNew();
+  const { newChat: _newChat, chat: _chat, ...query } = route.query;
+  void router.replace({ query });
+}
+watch(generating, (value) => {
+  if (!value && route.query.newChat === "1") startRequestedChat();
+});
+function recordReply(id: string, service: string) {
+  localStorage.setItem(`omnikit.ai.reply.client.${id}`, service || "gateway");
+}
 const streamText = ref("");
 const streamError = shallowRef<AiError | null>(null);
 let ctrl: AbortController | null = null;
@@ -203,11 +266,13 @@ let ctrl: AbortController | null = null;
 const built = computed(() => buildRequestMessages(msgs.value, budget.value));
 const draftTokens = computed(() => estimateTokens(draft.value) + files.value.reduce((n, f) => n + estimateTokens(f.text), 0));
 
-async function generate() {
+async function generate(previousModel?: { provider: string; model: string }) {
   const c = chat.value;
   if (!c || generating.value) return;
   const req = buildRequestMessages(msgs.value, budget.value);
   if (!req.messages.length) return;
+  const service = localClient.value;
+  const chosenModel = previousModel ?? effectiveModel(ID)?.ref;
   const mine = new AbortController();
   ctrl = mine;
   generating.value = true;
@@ -215,8 +280,48 @@ async function generate() {
   streamError.value = null;
   await scrollEnd(true);
   try {
+    if (service) {
+      if (req.messages.some((m) => m.content?.some((p) => p.type === "image")))
+        throw new AiError(
+          "AI_ERROR",
+          locale.value === "en" ? "Local CLI mode does not support images." : "本地 CLI 模式暂不支持图片。 ",
+        );
+      const requestID = crypto.randomUUID();
+      const abort = () => {
+        void Call.ByName("github.com/daemonx666/omnikit/internal/localai.Service.CancelChat", requestID);
+      };
+      mine.signal.addEventListener("abort", abort, { once: true });
+      try {
+        if (mine.signal.aborted) throw new AiError("AI_CANCELLED", "");
+        const prompt = [
+          c.system,
+          props.workspaceContext,
+          ...req.messages.map((m) => `${m.role}:\n${(m.content ?? []).map((p) => p.text ?? "").join("\n")}`),
+        ]
+          .filter(Boolean)
+          .join("\n\n");
+        const text = (await Call.ByName(
+          "github.com/daemonx666/omnikit/internal/localai.Service.Chat",
+          requestID,
+          service,
+          prompt,
+        )) as string;
+        if (mine.signal.aborted) throw new AiError("AI_CANCELLED", "");
+        const id = newId();
+        recordReply(id, service);
+        msgs.value.push({ id, role: "assistant", text, inputTokens: 0, outputTokens: 0 });
+      } finally {
+        mine.signal.removeEventListener("abort", abort);
+      }
+      return;
+    }
     const r = await streamAI(
-      { toolId: ID, system: c.system, messages: req.messages },
+      {
+        toolId: ID,
+        model: chosenModel,
+        system: [c.system, props.workspaceContext].filter(Boolean).join("\n\n"),
+        messages: req.messages,
+      },
       {
         signal: mine.signal,
         onDelta: (d) => {
@@ -225,28 +330,65 @@ async function generate() {
         },
       },
     );
-    msgs.value.push({ id: newId(), role: "assistant", text: r.text || streamText.value, inputTokens: r.usage?.inputTokens ?? 0, outputTokens: r.usage?.outputTokens ?? 0 });
+    const id = newId();
+    recordReply(id, service);
+    if (chosenModel) localStorage.setItem(`omnikit.ai.reply.model.${id}`, JSON.stringify(chosenModel));
+    msgs.value.push({
+      id,
+      role: "assistant",
+      text: r.text || streamText.value,
+      inputTokens: r.usage?.inputTokens ?? 0,
+      outputTokens: r.usage?.outputTokens ?? 0,
+    });
   } catch (e) {
-    const err = e instanceof AiError ? e : new AiError("AI_ERROR", String((e as Error)?.message ?? e));
+    const err = mine.signal.aborted
+      ? new AiError("AI_CANCELLED", "")
+      : e instanceof AiError
+        ? e
+        : new AiError("AI_ERROR", String((e as Error)?.message ?? e));
     if (streamText.value.trim()) msgs.value.push({ id: newId(), role: "assistant", text: streamText.value, error: err.code });
     else if (err.code !== "AI_CANCELLED") streamError.value = err;
   } finally {
     if (ctrl === mine) {
       ctrl = null;
-      generating.value = false;
       streamText.value = "";
+      try {
+        await persist();
+      } finally {
+        generating.value = false;
+      }
+      await scrollEnd();
     }
-    await persist();
-    await scrollEnd();
   }
 }
 function stop() {
   ctrl?.abort();
 }
 
-const canSend = computed(() => aiConfigured.value && !generating.value && (draft.value.trim() !== "" || images.value.length > 0 || files.value.length > 0));
+const canSend = computed(
+  () =>
+    (aiConfigured.value || !!localClient.value) &&
+    !generating.value &&
+    (draft.value.trim() !== "" || images.value.length > 0 || files.value.length > 0),
+);
 async function send() {
   if (!canSend.value) return;
+  if (localClient.value && images.value.length) {
+    streamError.value = new AiError(
+      "AI_ERROR",
+      locale.value === "en" ? "Local CLI mode does not support images." : "本地 CLI 模式暂不支持图片。",
+    );
+    return;
+  }
+  if (
+    localClient.value &&
+    !window.confirm(
+      locale.value === "en"
+        ? "Send this conversation and enabled context using your local CLI login? The CLI may use its own configuration. Tools are disabled where supported; its approval rules still apply."
+        : "使用本机 CLI 登录发送此对话和已启用的上下文？CLI 可能读取自身配置；支持时禁用工具，并保留其审批规则。",
+    )
+  )
+    return;
   const text = draft.value.trim();
   const c = await ensureChat(text || files.value[0]?.name || "");
   void c;
@@ -274,8 +416,28 @@ function onKey(e: KeyboardEvent) {
 
 async function regenerate() {
   if (generating.value) return;
+  const previous = msgs.value.at(-1);
+  const service = previous?.role === "assistant" ? localStorage.getItem(`omnikit.ai.reply.client.${previous.id}`) : null;
+  if (service === "gateway" || service === "codex" || service === "claude") {
+    localClient.value = service === "gateway" ? "" : service;
+    rememberClient();
+  }
+  if (
+    localClient.value &&
+    !window.confirm(
+      locale.value === "en" ? "Send this conversation again using the local CLI?" : "确认再次通过本机 CLI 发送此对话？",
+    )
+  )
+    return;
+  let previousModel: { provider: string; model: string } | undefined;
+  try {
+    const saved = previous ? JSON.parse(localStorage.getItem(`omnikit.ai.reply.model.${previous.id}`) || "null") : null;
+    if (saved && typeof saved.provider === "string" && typeof saved.model === "string") previousModel = saved;
+  } catch {
+    /* use configured model */
+  }
   while (msgs.value.length && msgs.value[msgs.value.length - 1].role === "assistant") msgs.value.pop();
-  await generate();
+  await generate(previousModel);
 }
 
 // edit & resend
@@ -286,6 +448,13 @@ function startEdit(m: ChatMsg) {
 async function resend() {
   const ed = editing.value;
   if (!ed || generating.value) return;
+  if (
+    localClient.value &&
+    !window.confirm(
+      locale.value === "en" ? "Send the edited conversation using the local CLI?" : "确认通过本机 CLI 发送修改后的对话？",
+    )
+  )
+    return;
   const idx = msgs.value.findIndex((m) => m.id === ed.id);
   editing.value = null;
   if (idx < 0) return;
@@ -319,25 +488,45 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
 
 <template>
   <div class="tool-page">
-    <AiSetup v-if="!aiConfigured" compact />
+    <AiSetup v-if="!aiConfigured && !localClient && route.name !== 'workspace'" compact />
+    <div v-else-if="!aiConfigured && !localClient" class="local-hint">
+      <span>{{
+        locale === "en" ? "Select a local CLI or configure a model to start." : "选择已登录的本机客户端，或配置一个模型开始对话。"
+      }}</span>
+      <RouterLink to="/workspace/services">{{ locale === "en" ? "Local accounts" : "查看本机服务" }}</RouterLink>
+    </div>
     <div class="chat">
       <aside class="side pane">
         <div class="side-top">
-          <button class="btn primary grow" @click="startNew">＋ {{ t("newChat") }}</button>
+          <button class="btn primary grow" :disabled="generating" @click="startNew">＋ {{ t("newChat") }}</button>
         </div>
         <input v-model="query" type="search" class="search" :placeholder="t('search')" :aria-label="t('search')" />
         <div class="list">
           <p v-if="!list.length" class="muted empty-list">{{ query ? t("noMatch") : t("noChats") }}</p>
           <div v-for="m in list" :key="m.id" class="item" :class="{ on: chat?.id === m.id }" @click="open(m.id)">
             <template v-if="renaming === m.id">
-              <input v-model="renameText" type="text" class="rename" @click.stop @keydown.enter="commitRename" @keydown.esc="renaming = ''" @blur="commitRename" />
+              <input
+                v-model="renameText"
+                type="text"
+                class="rename"
+                @click.stop
+                @keydown.enter="commitRename"
+                @keydown.esc="renaming = ''"
+                @blur="commitRename"
+              />
             </template>
             <template v-else>
               <div class="row1">
                 <span class="ttl">{{ m.title || t("untitled") }}</span>
                 <span class="acts">
-                  <button class="icon-btn" :title="t('rename')" @click.stop="startRename(m)">✎</button>
-                  <button class="icon-btn" :class="{ danger: confirmingDelete === m.id }" :title="t('del')" @click.stop="remove(m.id)">
+                  <button class="icon-btn" :disabled="generating" :title="t('rename')" @click.stop="startRename(m)">✎</button>
+                  <button
+                    class="icon-btn"
+                    :disabled="generating"
+                    :class="{ danger: confirmingDelete === m.id }"
+                    :title="t('del')"
+                    @click.stop="remove(m.id)"
+                  >
                     {{ confirmingDelete === m.id ? t("confirmDel") : "🗑" }}
                   </button>
                 </span>
@@ -348,7 +537,15 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
         </div>
       </aside>
 
-      <section :id="DROP_ID" class="main" data-file-drop-target :class="{ dragging }" @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop="onDomDrop">
+      <section
+        :id="DROP_ID"
+        class="main"
+        data-file-drop-target
+        :class="{ dragging }"
+        @dragover.prevent="dragging = true"
+        @dragleave="dragging = false"
+        @drop="onDomDrop"
+      >
         <div class="head">
           <b class="htitle">{{ title }}</b>
           <span class="spacer" />
@@ -359,7 +556,17 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
               <option v-for="b in BUDGETS" :key="b" :value="b">{{ fmt(b) }}</option>
             </select>
           </label>
-          <AiModelPicker :tool-id="ID" />
+          <select
+            v-model="localClient"
+            :disabled="generating"
+            @change="rememberClient"
+            :aria-label="locale === 'en' ? 'Conversation provider' : '对话服务'"
+          >
+            <option value="">{{ locale === "en" ? "Configured model" : "已配置模型" }}</option>
+            <option value="codex">Codex CLI</option>
+            <option value="claude">Claude Code</option>
+          </select>
+          <AiModelPicker v-if="!localClient" :tool-id="ID" />
         </div>
         <div v-if="showSystem" class="sys">
           <textarea v-model="systemText" rows="3" spellcheck="false" :placeholder="t('systemPlaceholder')" @blur="commitSystem" />
@@ -379,17 +586,29 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
               <span>{{ m.role === "user" ? t("you") : t("assistant") }}</span>
               <span class="spacer" />
               <template v-if="editing?.id !== m.id">
-                <small v-if="m.role === 'assistant' && (m.inputTokens || m.outputTokens)" class="muted">{{ t("tokens", { in: m.inputTokens ?? 0, out: m.outputTokens ?? 0 }) }}</small>
+                <small v-if="m.role === 'assistant' && (m.inputTokens || m.outputTokens)" class="muted">{{
+                  t("tokens", { in: m.inputTokens ?? 0, out: m.outputTokens ?? 0 })
+                }}</small>
                 <CopyButton v-if="m.text" :text="m.text" />
-                <button v-if="m.role === 'user'" class="icon-btn" :disabled="generating" @click="startEdit(m)">{{ t("edit") }}</button>
-                <button v-if="m.id === lastAssistantId" class="icon-btn" :disabled="generating" @click="regenerate">{{ t("regenerate") }}</button>
+                <button v-if="m.role === 'user'" class="icon-btn" :disabled="generating" @click="startEdit(m)">
+                  {{ t("edit") }}
+                </button>
+                <button v-if="m.id === lastAssistantId" class="icon-btn" :disabled="generating" @click="regenerate">
+                  {{ t("regenerate") }}
+                </button>
               </template>
             </div>
             <div v-if="editing?.id === m.id" class="edit">
               <textarea v-model="editing.text" rows="3" @keydown.esc="editing = null" />
               <div class="edit-bar">
                 <button class="btn" @click="editing = null">{{ t("cancel") }}</button>
-                <button class="btn primary" :disabled="!editing.text.trim() && !m.images?.length && !m.files?.length" @click="resend">{{ t("resend") }}</button>
+                <button
+                  class="btn primary"
+                  :disabled="!editing.text.trim() && !m.images?.length && !m.files?.length"
+                  @click="resend"
+                >
+                  {{ t("resend") }}
+                </button>
               </div>
             </div>
             <ChatMessage v-else :msg="m" />
@@ -424,7 +643,15 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
           <p v-if="imageWarn" class="warn">⚠ {{ t("imageWarn", { model: modelName || "?" }) }}</p>
           <div class="input-row">
             <button class="icon-btn clip" :title="t('attach')" @click="pickAttachments">📎</button>
-            <textarea ref="textarea" v-model="draft" rows="1" spellcheck="false" :placeholder="t('placeholder')" @keydown="onKey" @paste="onPaste" />
+            <textarea
+              ref="textarea"
+              v-model="draft"
+              rows="1"
+              spellcheck="false"
+              :placeholder="t('placeholder')"
+              @keydown="onKey"
+              @paste="onPaste"
+            />
             <button class="btn primary" :disabled="!canSend" @click="send">{{ t("send") }}</button>
           </div>
           <div class="foot muted">
@@ -439,6 +666,16 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
 </template>
 
 <style scoped>
+.local-hint {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 13px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  font-size: 13px;
+}
 .chat {
   flex: 1;
   min-height: 0;

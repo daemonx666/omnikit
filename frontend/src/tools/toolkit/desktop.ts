@@ -8,7 +8,7 @@ import type { ShortcutStatus } from "../../../bindings/github.com/daemonx666/omn
 export type { ShortcutStatus };
 
 /** Actions that can have a global shortcut (mirrors settings.ShortcutActions in Go). */
-export const SHORTCUT_ACTIONS = ["palette", "screenshot", "color-picker", "clipboard-history", "selection-translate", "ask-screen"] as const;
+export const SHORTCUT_ACTIONS = ["palette", "screenshot", "color-picker", "clipboard-history", "selection-translate", "ask-screen", "capture-inbox", "monitor", "workflows", "today"] as const;
 export type ShortcutAction = (typeof SHORTCUT_ACTIONS)[number];
 
 export async function shortcutStatus(): Promise<ShortcutStatus[]> {

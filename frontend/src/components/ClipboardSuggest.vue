@@ -4,7 +4,7 @@ import { useRouter } from "vue-router";
 import type { Detection } from "../lib/detect";
 import { getTool } from "../tools/registry";
 import { useI18n, type MessageKey } from "../i18n/i18n";
-import { pendingInput } from "../stores/handoff";
+import { sendToTool } from "../stores/handoff";
 
 const props = defineProps<{ detection: Detection; text: string }>();
 const emit = defineEmits<{ dismiss: [] }>();
@@ -14,9 +14,8 @@ const tool = computed(() => getTool(props.detection.toolId));
 const preview = computed(() => props.text.trim().replace(/\s+/g, " ").slice(0, 80));
 
 function open() {
-  pendingInput.value = { toolId: props.detection.toolId, text: props.text };
+  void sendToTool(router,props.detection.toolId,props.text);
   emit("dismiss");
-  router.push(`/tool/${props.detection.toolId}`);
 }
 </script>
 

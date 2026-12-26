@@ -1,9 +1,23 @@
-// Tool manifests for the first release (98 tools).
+// Built-in tools. The original release catalog is extended by local workspace tools.
 // Source of truth for ids and batches: docs/specs/mvp.md.
 // Names come from docs/tool-catalog.md; pinyin is computed at startup for search.
 import type { ToolManifest } from "./types";
 
-export const TOOLS: ToolManifest[] = [
+import { enrichTool } from "./catalog";
+
+const builtins: ToolManifest[] = [
+  { id: "dev.cron", category: "dev", name: { "zh-CN": "Cron 表达式", en: "Cron Scheduler" }, archetype: "calculator", runtime: "web" },
+  { id: "dev.cidr", category: "dev", name: { "zh-CN": "IP 子网计算", en: "IPv4 Subnet Calculator" }, archetype: "calculator", runtime: "web" },
+  { id: "dev.log-viewer", category: "dev", name: { "zh-CN": "日志分析", en: "Log Viewer" }, archetype: "editor", runtime: "web" },
+  { id: "dev.escape", category: "dev", name: { "zh-CN": "字符转义", en: "String Escaping" }, archetype: "text-transform", runtime: "web" },
+  { id: "dev.env", category: "dev", name: { "zh-CN": "环境变量对比", en: "Environment Diff" }, archetype: "editor", runtime: "web" },
+  { id: "data.clean", category: "data", name: { "zh-CN": "表格清洗", en: "Table Cleanup" }, archetype: "editor", runtime: "web" },
+  { id: "text.batch", category: "text", name: { "zh-CN": "批量文本整理", en: "Batch Text" }, archetype: "text-transform", runtime: "web" },
+  { id: "data.table-diff", category: "data", name: { "zh-CN": "表格对比", en: "Table Diff" }, archetype: "editor", runtime: "web" },
+  { id: "data.json-query", category: "data", name: { "zh-CN": "JSON 查询", en: "JSON Explorer" }, archetype: "editor", runtime: "web" },
+  { id: "text.list-compare", category: "text", name: { "zh-CN": "名单比对", en: "List Comparison" }, archetype: "editor", runtime: "web" },
+  { id: "image.compare", category: "image", name: { "zh-CN": "图片对比", en: "Image Diff" }, archetype: "editor", runtime: "web" },
+  { id: "utilities.qr", category: "utilities", name: { "zh-CN": "二维码", en: "QR Code" }, archetype: "generator", runtime: "go" },
   { id: "utilities.command-palette", category: "utilities", name: { "zh-CN": "命令面板", en: "Command Palette" }, archetype: "system", runtime: "system" },
   { id: "utilities.smart-clipboard", category: "utilities", name: { "zh-CN": "剪贴板识别", en: "Smart Clipboard" }, archetype: "system", runtime: "web" },
   { id: "dev.json-format", category: "dev", name: { "zh-CN": "JSON 格式化", en: "JSON Formatter" }, archetype: "text-transform", runtime: "web" },
@@ -64,6 +78,7 @@ export const TOOLS: ToolManifest[] = [
   { id: "file.duplicates", category: "file", name: { "zh-CN": "重复文件查找", en: "Duplicate Finder" }, archetype: "file-batch", runtime: "go" },
   { id: "file.archive", category: "file", name: { "zh-CN": "压缩", en: "Create Archive" }, archetype: "file-batch", runtime: "go" },
   { id: "file.extract", category: "file", name: { "zh-CN": "解压", en: "Extract Archive" }, archetype: "file-batch", runtime: "go" },
+  { id: "file.folder-diff", category: "file", name: { "zh-CN": "文件夹对比", en: "Folder Diff" }, archetype: "editor", runtime: "web" },
   { id: "file.checksum", category: "file", name: { "zh-CN": "文件哈希校验", en: "File Checksum" }, archetype: "file-batch", runtime: "go" },
   { id: "file.encoding", category: "file", name: { "zh-CN": "文件编码转换", en: "Encoding Converter" }, archetype: "file-batch", runtime: "go" },
   { id: "file.lan-transfer", category: "file", name: { "zh-CN": "局域网互传", en: "LAN Transfer" }, archetype: "system", runtime: "go", network: true },
@@ -103,3 +118,5 @@ export const TOOLS: ToolManifest[] = [
   { id: "ai.ask-screen", category: "ai", name: { "zh-CN": "截图问答", en: "Ask about Screen" }, archetype: "system", runtime: "ai" },
   { id: "ai.custom-tools", category: "ai", name: { "zh-CN": "自定义 AI 工具", en: "Custom AI Tools" }, archetype: "ai", runtime: "ai" },
 ];
+
+export const TOOLS = builtins.map(enrichTool);

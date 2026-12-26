@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Settings → Shortcuts & background: keep-running switch and global shortcut recorders.
-import { computed, onMounted, onUnmounted, ref } from "vue";
+// Settings → Shortcuts & background: keep-running and launch-at-login switches, global shortcut recorders.
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n, type MessageKey } from "../i18n/i18n";
 import { isInApp, settings } from "../stores/settings";
 import {
@@ -14,6 +14,13 @@ import {
 } from "../tools/toolkit/desktop";
 
 const { t } = useI18n();
+// Launch at login starts menu-bar only, so it goes off with keep running (settings.Normalize does the same).
+watch(
+  () => settings.keepRunning,
+  (on) => {
+    if (!on) settings.launchAtLogin = false;
+  },
+);
 const SUGGESTED: Record<ShortcutAction, string> = {
   palette: "Alt+Space",
   screenshot: "Alt+Shift+S",
@@ -21,6 +28,10 @@ const SUGGESTED: Record<ShortcutAction, string> = {
   "clipboard-history": "Alt+Shift+V",
   "selection-translate": "Alt+Shift+T",
   "ask-screen": "Alt+Shift+Q",
+  "capture-inbox": "Alt+Shift+N",
+  monitor: "Alt+Shift+M",
+  workflows: "Alt+Shift+W",
+  today: "Alt+Shift+H",
 };
 const status = ref<Record<string, ShortcutStatus>>({});
 const recording = ref<ShortcutAction | null>(null);
@@ -100,6 +111,13 @@ const rows = computed(() =>
       <small class="muted">{{ t("settings.keepRunningHint") }}</small>
     </span>
   </label>
+  <label class="check sub" :class="{ off: !settings.keepRunning }">
+    <input v-model="settings.launchAtLogin" type="checkbox" :disabled="!settings.keepRunning || !isInApp()" />
+    <span>
+      <b>{{ t("settings.launchAtLogin") }}</b>
+      <small class="muted">{{ t(settings.keepRunning ? "settings.launchAtLoginHint" : "settings.launchAtLoginNeedsKeep") }}</small>
+    </span>
+  </label>
   <div class="field">
     <span>{{ t("settings.globalShortcuts") }}</span>
     <small class="muted">{{ t("settings.globalShortcutsHint") }}</small>
@@ -126,6 +144,23 @@ const rows = computed(() =>
 </template>
 
 <style scoped>
+/* Same switch layout as the other settings tabs: title above its description. */
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.check span {
+  display: flex;
+  flex-direction: column;
+}
+.check.sub {
+  margin-left: 24px;
+}
+.check.off {
+  opacity: 0.55;
+}
 .sc {
   display: grid;
   grid-template-columns: 140px 170px auto;

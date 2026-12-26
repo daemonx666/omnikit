@@ -22,9 +22,9 @@ describe("locale files", () => {
 });
 
 describe("tool manifests", () => {
-  it("have 98 unique ids with both names", () => {
-    expect(TOOLS).toHaveLength(98);
-    expect(new Set(TOOLS.map((t) => t.id)).size).toBe(98);
+  it("have 111 unique ids with both names", () => {
+    expect(TOOLS).toHaveLength(111);
+    expect(new Set(TOOLS.map((t) => t.id)).size).toBe(111);
     for (const t of TOOLS) {
       expect(t.name["zh-CN"], t.id).toBeTruthy();
       expect(t.name.en, t.id).toBeTruthy();

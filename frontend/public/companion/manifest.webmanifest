@@ -1,0 +1,1 @@
+{"name":"OmniKit 随身工作台","short_name":"OmniKit","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#f3f7fc","theme_color":"#f4f8ff","icons":[{"src":"./icon.png","sizes":"1024x1024","type":"image/png","purpose":"any"},{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}

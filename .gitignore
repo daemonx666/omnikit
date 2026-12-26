@@ -37,3 +37,7 @@ Thumbs.db
 
 # Release build downloads and work trees (scripts/release)
 .release-work/
+
+# Local workspace UI verification screenshots
+/output/playwright/omnikit-studio/
+/output/playwright/atelier/

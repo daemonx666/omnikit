@@ -2,12 +2,12 @@
 
 # OmniKit
 
-### 650+ 个离线工具，装进一个桌面应用。文件不出你的电脑。
+### 本地优先的桌面工作台，内置 111 个工具与操作入口。
 
 **图片 · PDF · 文件 · 音频 · 视频 · 文本 · 开发 · 办公 · 换算 · 设计 · 数据 · 实用工具 · 安全 · AI**
 
-开源、本地优先的万能工具箱，支持 **macOS** 和 **Windows**。<br>
-没有服务端，不用注册，不上传文件。想用 AI 工具时，接入你自己的 AI 网关（OpenAI、Claude、Gemini）即可。
+从今天的任务、日程和待回顾内容开始，继续上次的笔记、对话或文件处理。<br>
+支持 **macOS**、**Windows** 和 Linux 桌面构建，另附可安装的移动网页。联网服务与本地模型按需配置。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
@@ -18,21 +18,31 @@
 
 </div>
 
-> **当前状态：预览版（0.1）。** 第一个版本包含[工具清单](docs/tool-catalog.md)里标 ★ 的 98 个工具，其余工具会陆续加入。预览版难免有问题，欢迎提 Issue；也欢迎 Star 或 Watch 关注进展。
+> **OmniKit 0.2.0** · [更新日志](CHANGELOG.md#020---2026-12-26) · [下载安装](#安装)
+
+## 个人工作台
+
+从同一窗口打开工具、笔记、日历和任务。使用 ⌘K 或 Ctrl+K 搜索，使用 ⌘N 或 Ctrl+N 快速新建。左下角「工作台设置」可以调整布局、主题色和临时标签。
+
+把两版文件夹拖到首页，点开一份 JSON 查看字段差异，采纳或撤销单项修改，再切回原标签核对表格。受支持的编辑器可在当前窗口保留 5 个临时标签。初次体验可选「对比 → 文件夹对比 → 试用示例」。
+
+[工作台功能、数据和使用边界](docs/dev/workbench.md) · [Linux 支持说明](docs/dev/linux-workbench.md)
 
 ## 为什么做 OmniKit
 
 很多"在线工具"网站要你把合同、发票、家人照片上传到别人的服务器。OmniKit 在你自己的电脑上完成同样的事：
 
-- **本地优先**：所有工具都在本机运行，文件不上传。少数需要公开数据的工具（汇率、Whois 等）会明确标注，并且可以关闭联网。
-- **一个应用，几百个工具**：压缩图片、合并 PDF、格式化 JSON、转换时间戳、剪视频、生成密码，一个搜索框搞定，不用开二十个网页。
-- **AI 可选，而且用你自己的**：AI 分类支持你配置的任意网关，包括 OpenAI 兼容接口、Anthropic（Claude）和 Google Gemini 接口，也可以是本地网关。API 密钥存在系统钥匙串里。不接网关时，其余 600 多个工具照常可用。
+- **本地优先**。待办、笔记和健康记录保存在本机。天气、行情、资讯和日历订阅会向相应数据源请求内容。查询订阅额度时，本机客户端可能联网。版本检查可在「设置 → 隐私」关闭。
+- **111 个内置工具**。压缩图片、合并 PDF、格式化 JSON、转换时间戳、剪视频和生成密码都能从同一个搜索框打开。
+- **AI 按需使用**。可以使用本机已登录的 Codex、Claude Code，或自行配置 OpenAI、Anthropic、Gemini 兼容网关。网关密钥使用系统密钥存储。所选内容、附件和启用的上下文可能发送给对应服务，自动化任务也会按配置调用服务。
 - **原生中英文**：界面、工具名和搜索都支持中英文，英文名、中文名、拼音全拼和首字母都能搜到（`json`、`格式化`、`gsh`）。
 - **免费开源**，采用 MIT 许可证。
 
-## 功能
+## 工具规划
 
-| 分类 | 示例 | 数量 |
+下表是完整规划。首版实现的 98 项在[工具清单](docs/tool-catalog.md)中标有 ★。
+
+| 分类 | 示例 | 规划数 |
 |---|---|---|
 | 🖼️ 图片 | 压缩、格式转换（HEIC / WebP / AVIF）、改尺寸、裁剪、水印、去 EXIF、文字识别、抠图、应用图标生成 | 67 |
 | 📄 PDF | 合并、拆分、压缩、PDF 与图片互转、签名、涂黑、OCR、页码、加密 | 50 |
@@ -49,14 +59,12 @@
 | 🔐 安全 | 密码生成、文件加密、两步验证码、敏感信息扫描 | 31 |
 | 🤖 AI | 翻译、润色、总结、文档问答、截图问答、自定义 AI 工具、MCP 服务 | 56 |
 
-完整的 657 个工具见 [docs/tool-catalog.md](docs/tool-catalog.md)。
-
 ### 为效率设计
 
 - **命令面板**：按全局快捷键，输入几个字母，直接打开工具。
 - **剪贴板识别**：复制了 JSON、时间戳或链接，OmniKit 会推荐对应的工具。
 - **拖拽即用，默认批量**：把 200 张照片拖进压缩工具，自动排队处理。
-- **系统右键菜单**：macOS 的访达快速操作，Windows 的资源管理器右键菜单。
+- **继续工作**。从首页重新打开上次的会话、笔记、草稿或已保存的文件清单。
 
 ### 用你自己的 AI 网关
 
@@ -76,18 +84,20 @@
 
 ## 安装
 
-**最新版本：[OmniKit 0.1.0](https://github.com/daemonx666/omnikit/releases/tag/v0.1.0)**（预览版，2026-12-05）· [全部版本](https://github.com/daemonx666/omnikit/releases)
+**最新版本：[OmniKit 0.2.0](https://github.com/daemonx666/omnikit/releases/tag/v0.2.0)**（预览版，2026-12-26）· [全部版本](https://github.com/daemonx666/omnikit/releases)
 
 | 系统 | 下载 |
 |---|---|
-| macOS 12+（Apple 芯片和 Intel） | [OmniKit-0.1.0-macos-universal.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.1.0/OmniKit-0.1.0-macos-universal.dmg) |
-| Windows 10/11 x64，安装版 | [OmniKit-0.1.0-windows-x64-setup.exe](https://github.com/daemonx666/omnikit/releases/download/v0.1.0/OmniKit-0.1.0-windows-x64-setup.exe) |
-| Windows 10/11 x64，免安装 | [OmniKit-0.1.0-windows-x64.zip](https://github.com/daemonx666/omnikit/releases/download/v0.1.0/OmniKit-0.1.0-windows-x64.zip) |
+| macOS 12+（Apple 芯片和 Intel） | [OmniKit-0.2.0-macos-universal.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-macos-universal.dmg) |
+| Windows 10/11 x64，安装版 | [OmniKit-0.2.0-windows-x64-setup.exe](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-windows-x64-setup.exe) |
+| Windows 10/11 x64，免安装 | [OmniKit-0.2.0-windows-x64.zip](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-windows-x64.zip) |
 
-- **macOS：** 打开 .dmg，把 OmniKit 拖进“应用程序”。应用暂未经过苹果公证，第一次打开时请到 **系统设置 → 隐私与安全性**，点 **仍要打开**（也可以在终端运行 `xattr -dr com.apple.quarantine /Applications/OmniKit.app`）。
+- **macOS** — 打开磁盘映像，把 OmniKit 拖入「应用程序」。如果系统提示无法验证开发者，请先核对下载来源和校验值，再使用系统的「隐私与安全性」设置。
 - **Windows：** 安装版不需要管理员权限，装在 `%LOCALAPPDATA%\Programs\OmniKit`；.zip 解压即用。文件暂未签名，如果 SmartScreen 提示“Windows 已保护你的电脑”，点 **更多信息 → 仍要运行**。
 
-FFmpeg 和 whisper.cpp 已随应用附带。每个版本都附有 SHA-256 校验文件 `SHA256SUMS.txt` 和内置程序的源代码。Homebrew 和 winget 安装方式在计划中。
+FFmpeg 和 whisper.cpp 已随应用附带。每个版本都附有 SHA-256 校验文件 `SHA256SUMS.txt` 和内置程序的源代码。有新版本时侧边栏会提示，下载后覆盖安装即可，设置会保留。Homebrew 和 winget 安装方式在计划中。
+
+**卸载。** Windows 用 设置 → 应用（或卸载程序），会一并删除开机启动项。macOS 请先关闭 **登录时启动** 再把 OmniKit 移到废纸篓，或者之后手动删除 `~/Library/LaunchAgents/io.github.daemonx666.omnikit.plist`。设置和日志在 `~/Library/Application Support/OmniKit`（macOS）或 `%AppData%\OmniKit`（Windows）。
 
 ## 从源码构建
 
@@ -100,7 +110,7 @@ wails3 dev      # 开发模式运行
 wails3 build    # 构建发布版本
 ```
 
-应用框架和全部 98 个首批工具都已经可以使用，包括音视频（FFmpeg）、离线语音转文字（whisper.cpp）、OCR、抠图、截图、屏幕取色、剪贴板历史、全局快捷键和菜单栏/托盘图标，以及接入你自己的 OpenAI、Claude 或 Gemini 兼容网关的 AI 工具（对话、翻译、划词翻译、文档问答等）。发布包由 [GitHub Actions](.github/workflows/release.yml) 构建，流程见 [docs/dev/releasing.md](docs/dev/releasing.md)。
+工作台保留原有 98 项工具，新增 13 项对比、开发和数据处理工具。发布包含 FFmpeg 和 Whisper 命令行程序。打包和签名步骤见[发布流程](docs/dev/releasing.md)。
 
 ## 技术栈
 

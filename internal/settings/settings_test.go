@@ -146,3 +146,27 @@ func TestNormalizeAI(t *testing.T) {
 		t.Fatalf("custom tools: %+v", n.AICustomTools)
 	}
 }
+
+func TestLaunchAtLoginNeedsKeepRunning(t *testing.T) {
+	s := Defaults()
+	s.LaunchAtLogin = true
+	if !s.Normalize().LaunchAtLogin {
+		t.Fatal("keep running is on by default; launch at login should stay")
+	}
+	s.KeepRunning = false
+	if s.Normalize().LaunchAtLogin {
+		t.Fatal("launch at login must turn off with keep running")
+	}
+	if !Defaults().UpdateCheck || Defaults().LaunchAtLogin {
+		t.Fatal("defaults: update check on, launch at login off")
+	}
+}
+
+func TestOldFileGetsUpdateCheckOn(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "settings.json")
+	os.WriteFile(p, []byte(`{"language":"en","theme":"dark","keepRunning":true}`), 0o644)
+	s, err := NewStore(p).Load()
+	if err != nil || !s.UpdateCheck || s.LaunchAtLogin {
+		t.Fatal(s.UpdateCheck, s.LaunchAtLogin, err)
+	}
+}

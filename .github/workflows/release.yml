@@ -210,9 +210,19 @@ jobs:
           $setup = Get-ChildItem dist/*-setup.exe | Select-Object -First 1
           Start-Process $setup.FullName -ArgumentList '/S' -Wait
           $dir = "$env:LOCALAPPDATA\Programs\OmniKit"
-          foreach ($f in 'omnikit.exe', 'bin\ffmpeg.exe', 'bin\whisper-cli.exe', 'uninstall.exe') {
+          foreach ($f in 'omnikit.exe', 'bin\ffmpeg.exe', 'bin\whisper-cli.exe', 'bin\NOTICES.txt', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.txt', 'uninstall.exe') {
             if (-not (Test-Path "$dir\$f")) { throw "missing $f after install" }
           }
+      - name: Uninstaller removes the login item
+        shell: pwsh
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\OmniKit"
+          $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          # What Settings -> Launch at login writes (internal/autostart).
+          Set-ItemProperty -Path $run -Name OmniKit -Value "`"$dir\omnikit.exe`" --background"
+          # _?= makes the uninstaller run in place, so -Wait waits for it.
+          Start-Process "$dir\uninstall.exe" -ArgumentList '/S', "_?=$dir" -Wait
+          if (Get-ItemProperty -Path $run -Name OmniKit -ErrorAction SilentlyContinue) { throw "Run value left after uninstall" }
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')

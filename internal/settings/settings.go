@@ -44,6 +44,10 @@ const MaxRecent = 12
 // "Alt+Space" or "CmdOrCtrl+Shift+2"; "" (or a missing key) means no shortcut.
 const (
 	ShortcutPalette     = "palette"
+	ShortcutCapture     = "capture-inbox"
+	ShortcutMonitor     = "monitor"
+	ShortcutFlows       = "workflows"
+	ShortcutToday       = "today"
 	ShortcutScreenshot  = "screenshot"
 	ShortcutColorPicker = "color-picker"
 	ShortcutClipboard   = "clipboard-history"
@@ -52,7 +56,7 @@ const (
 )
 
 // ShortcutActions lists every action that can have a global shortcut.
-var ShortcutActions = []string{ShortcutPalette, ShortcutScreenshot, ShortcutColorPicker, ShortcutClipboard, ShortcutSelection, ShortcutAskScreen}
+var ShortcutActions = []string{ShortcutPalette, ShortcutScreenshot, ShortcutColorPicker, ShortcutClipboard, ShortcutSelection, ShortcutAskScreen, ShortcutCapture, ShortcutMonitor, ShortcutFlows, ShortcutToday}
 
 // AI gateway protocols.
 const (
@@ -144,6 +148,14 @@ type Settings struct {
 	NetworkTools []string `json:"networkTools"`
 	// BinaryPaths overrides where external programs are found, e.g. {"ffmpeg": "/opt/bin/ffmpeg"}.
 	BinaryPaths map[string]string `json:"binaryPaths"`
+	// UpdateCheck asks GitHub for a newer version at most once a day.
+	UpdateCheck bool `json:"updateCheck"`
+	// UpdateSkip is a version the user chose to skip, e.g. "0.2.0".
+	UpdateSkip string `json:"updateSkip"`
+	// UpdateLastCheck is the Unix time in milliseconds of the last automatic check.
+	UpdateLastCheck int64 `json:"updateLastCheck"`
+	// LaunchAtLogin mirrors the login item; the system's state wins (see autostart).
+	LaunchAtLogin bool `json:"launchAtLogin"`
 }
 
 // Defaults returns the settings used on first launch.
@@ -164,6 +176,7 @@ func Defaults() Settings {
 		AIProviders:   []AIProvider{},
 		AIToolModels:  map[string]ModelRef{},
 		AICustomTools: []AICustomTool{},
+		UpdateCheck:   true,
 	}
 }
 
@@ -196,6 +209,11 @@ func (s Settings) Normalize() Settings {
 			clean[a] = strings.TrimSpace(v)
 		}
 	}
+	for name, accelerator := range s.Shortcuts {
+		if (IsToolShortcut(name) || IsWorkflowShortcut(name)) && len(accelerator) <= 80 && strings.TrimSpace(accelerator) != "" {
+			clean[name] = strings.TrimSpace(accelerator)
+		}
+	}
 	s.Shortcuts = clean
 	ch := &s.ClipboardHistory
 	if ch.MaxItems == 0 {
@@ -212,6 +230,10 @@ func (s Settings) Normalize() Settings {
 	s.NetworkTools = dedupe(s.NetworkTools)
 	if s.BinaryPaths == nil {
 		s.BinaryPaths = map[string]string{}
+	}
+	// Launch at login starts the app in the menu bar only, which needs keep running.
+	if !s.KeepRunning {
+		s.LaunchAtLogin = false
 	}
 	return s
 }
@@ -363,3 +385,12 @@ func (s *Settings) normalizeAI() {
 	}
 	s.AICustomTools = tools
 }
+
+var workflowShortcutPattern = regexp.MustCompile("^flow:[a-zA-Z0-9_-]{1,96}$")
+
+func IsWorkflowShortcut(key string) bool { return workflowShortcutPattern.MatchString(key) }
+
+var toolShortcutPattern = regexp.MustCompile(`^tool:[a-z0-9_-]+[.][a-z0-9_.-]{1,96}$`)
+
+// IsToolShortcut accepts only a local tool identifier, never a path or URI.
+func IsToolShortcut(name string) bool { return toolShortcutPattern.MatchString(name) }

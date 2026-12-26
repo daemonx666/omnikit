@@ -1,0 +1,33 @@
+import { defineMessages } from "../../toolkit/i18n";
+export default defineMessages({
+  "zh-CN": {
+    encode: "转义",
+    decode: "反转义",
+    format: "格式",
+    json: "JSON 字符串",
+    unicode: "Unicode",
+    html: "HTML 实体",
+    invalid: "输入格式无效，请检查引号、转义序列或字符范围",
+    size: "输入最多 50 万个字符",
+    start: "在这里粘贴文本",
+    complete: "输出 {n} 个字符",
+    jsonHint: "JSON 字符串包含外层双引号。",
+    unicodeHint: "按 UTF-16 编码非 ASCII 字符、控制字符与反斜杠。",
+    htmlHint: "支持 &amp;、&lt;、&gt;、&quot;、&apos;、&nbsp; 和数字实体。",
+  },
+  en: {
+    encode: "Escape",
+    decode: "Unescape",
+    format: "Format",
+    json: "JSON string",
+    unicode: "Unicode",
+    html: "HTML entities",
+    invalid: "Check the quotes, escape sequences, or code-point range.",
+    size: "Input is limited to 500,000 characters.",
+    start: "Paste text here",
+    complete: "{n} output characters",
+    jsonHint: "JSON strings include the surrounding double quotes.",
+    unicodeHint: "Encode non-ASCII characters, control characters and backslashes as UTF-16 escapes.",
+    htmlHint: "Supports &amp;, &lt;, &gt;, &quot;, &apos;, &nbsp; and numeric entities.",
+  },
+});

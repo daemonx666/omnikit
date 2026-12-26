@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f8ff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>OmniKit 随身工作台</title>
+    <link rel="apple-touch-icon" href="./icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>OMNIKIT</small>
+          <h1>随身工作台</h1>
+        </div>
+        <span id="count"></span>
+      </header>
+      <nav>
+        <button data-page="inbox">收集</button><button data-page="task">任务</button><button data-page="note">笔记</button
+        ><button data-page="sync">备份</button>
+      </nav>
+      <p id="status" role="status"></p>
+      <section id="inbox">
+        <h2>快速收集</h2>
+        <form id="add">
+          <input name="title" placeholder="标题" required maxlength="10000" /><textarea
+            name="body"
+            placeholder="记录想法或内容"
+          ></textarea
+          ><label>提醒时间（可选）<input name="remind" type="datetime-local" /></label
+          ><select name="kind">
+            <option value="inbox">收件箱</option>
+            <option value="task">任务</option>
+            <option value="note">笔记</option></select
+          ><button>保存</button>
+        </form>
+        <h2>收件箱</h2>
+        <div id="inbox-list"></div>
+      </section>
+      <section id="task" hidden>
+        <h2>任务</h2>
+        <div id="tasks"></div>
+      </section>
+      <section id="note" hidden>
+        <h2>笔记与知识回顾</h2>
+        <div id="notes"></div>
+      </section>
+      <section id="sync" hidden>
+        <h2>加密备份</h2>
+        <p>
+          使用同一密码与桌面版交换快照，明文记录总大小不超过 10 MiB，加密文件不超过 20
+          MiB。密码不会保存；导入前会显示预览及冲突。自动提醒依赖系统和浏览器，关闭页面后不保证通知。
+        </p>
+        <input id="password" type="password" minlength="8" autocomplete="off" placeholder="备份密码（至少 8 位）" />
+        <div class="actions">
+          <button id="export">导出加密快照</button
+          ><label class="button">选择快照<input id="file" type="file" accept="application/json,.json" hidden /></label>
+        </div>
+        <div id="preview"></div>
+        <button id="merge" hidden>确认合并无冲突记录</button>
+        <hr />
+        <button id="notifications">启用页面内提醒</button>
+        <p>同步盘请通过系统文件应用手动导入或保存快照；文件夹自动同步需要浏览器支持。</p>
+      </section>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
