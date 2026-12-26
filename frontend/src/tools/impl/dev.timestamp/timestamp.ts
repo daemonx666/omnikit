@@ -138,7 +138,9 @@ export function zonedToMs(
 const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 
 /** Parse "YYYY-MM-DD[ T]HH:mm[:ss[.SSS]]" typed or from datetime-local. */
-export function parseLocalDateTime(text: string): { y: number; mo: number; d: number; h: number; mi: number; s: number; ms: number } | null {
+export function parseLocalDateTime(
+  text: string,
+): { y: number; mo: number; d: number; h: number; mi: number; s: number; ms: number } | null {
   const m = text.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?)?$/);
   if (!m) return null;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
@@ -167,6 +169,14 @@ export interface ParsedStamp {
   auto: boolean;
 }
 
+/** A millisecond clock value represented in the requested input unit, without floating-point scaling. */
+export function currentTimestamp(unit: TsUnit | "auto" = "auto", nowMs = Date.now()): string {
+  if (!Number.isSafeInteger(nowMs) || Math.abs(nowMs) > 8.64e15) throw new RangeError("Invalid clock value");
+  if (unit === "auto" || unit === "s") return String(Math.floor(nowMs / 1000));
+  const scale = { ms: 1n, us: 1000n, ns: 1000000n }[unit];
+  return String(BigInt(nowMs) * scale);
+}
+
 /** Parse a timestamp text ("1700000000", "1700000000.5", "1,700,000,000"). */
 export function parseTimestamp(text: string, unit: TsUnit | "auto" = "auto"): ParsedStamp | null {
   const clean = text.trim().replace(/[,_\s]/g, "");
@@ -174,7 +184,16 @@ export function parseTimestamp(text: string, unit: TsUnit | "auto" = "auto"): Pa
   const n = Number(clean);
   if (!Number.isFinite(n)) return null;
   const u = unit === "auto" ? detectUnit(n) : unit;
-  const ms = n * UNIT_MS[u];
+  let ms = n * UNIT_MS[u];
+  if (!clean.includes(".")) {
+    const exact = BigInt(clean);
+    if (u === "s") ms = Number(exact * 1000n);
+    else if (u === "ms") ms = Number(exact);
+    else {
+      const divisor = u === "us" ? 1000n : 1000000n;
+      ms = Number(exact / divisor) + Number(exact % divisor) / Number(divisor);
+    }
+  }
   if (Math.abs(ms) > 8.64e15) return null;
   return { ms, unit: u, auto: unit === "auto" };
 }

@@ -8,6 +8,10 @@ import {
   MAX_LOG_LINES,
   MAX_LINE_LENGTH,
   normalizeLevel,
+  logDetails,
+  exportLogSelection,
+  MAX_LOG_JSON_DEPTH,
+  MAX_LOG_DETAIL_CHARS,
 } from "./log";
 describe("local log viewer", () => {
   it("parses text levels and timestamps without losing original line numbers", () => {
@@ -47,6 +51,35 @@ describe("local log viewer", () => {
     const { entries } = parseLogs("[INFO] hi\n[ERROR] fail");
     expect(exportLogs(filterLogs(entries, { level: "error" }), "text")).toBe("[ERROR] fail\n");
     expect(JSON.parse(exportLogs(entries, "jsonl").split("\n")[0]!).message).toBe("[INFO] hi");
+  });
+  it("keeps exact large IDs, decimals and exponent literals in messages, details and exports", () => {
+    const raw =
+      '{"level":30,"timestamp":9007199254740993,"message":{"id":9007199254740993,"decimal":1.234567891234567890,"exponent":1e888}}';
+    const entry = parseLogs(raw, "jsonl").entries[0]!;
+    expect(entry.message).toBe('{"id":9007199254740993,"decimal":1.234567891234567890,"exponent":1e888}');
+    expect(entry.timestamp).toBe("9007199254740993");
+    expect(logDetails(entry).text).toContain('"id": 9007199254740993');
+    expect(JSON.parse(exportLogs([entry], "jsonl")).message).toContain("9007199254740993");
+    expect(exportLogs([entry], "text")).toBe(raw + "\n");
+  });
+  it("exports a current filter snapshot even while the preview still represents the previous query", () => {
+    const entries = parseLogs("[INFO] public\n[ERROR] needle\n[FATAL] needle", "text").entries;
+    const previousPreview = filterLogs(entries, { query: "" });
+    const current = exportLogSelection(entries, { query: "needle", level: "errors" }, "text");
+    expect(previousPreview).toHaveLength(3);
+    expect(current).toEqual({ count: 2, text: "[ERROR] needle\n[FATAL] needle\n" });
+    expect(exportLogSelection(entries, { query: "nothing" }, "jsonl")).toEqual({ count: 0, text: "" });
+  });
+  it("retains and exports raw rows beyond structured safety limits without constructing huge details", () => {
+    const raw = "[".repeat(MAX_LOG_JSON_DEPTH + 1) + "0" + "]".repeat(MAX_LOG_JSON_DEPTH + 1);
+    const entry = parseLogs(raw, "jsonl").entries[0]!;
+    expect(entry.structuredLimited).toBe(true);
+    expect(logDetails(entry)).toEqual({ text: null, limited: true });
+    expect(exportLogs([entry], "text")).toBe(raw + "\n");
+    const huge = parseLogs(JSON.stringify({ message: "x".repeat(MAX_LOG_DETAIL_CHARS) }), "jsonl").entries[0]!;
+    expect(logDetails(huge)).toEqual({ text: null, limited: true });
+    const repeated = parseLogs('{"message":"first","message":{"id":9007199254740993}}', "jsonl").entries[0]!;
+    expect(repeated.message).toBe('{"id":9007199254740993}');
   });
   it("rejects oversized input, too many lines, binary content and oversized rows", () => {
     expect(() => parseLogs("x".repeat(MAX_LOG_BYTES + 1))).toThrow("size");

@@ -6,6 +6,7 @@ import SmartBar from "./tools/SmartBar.vue";
 
 import { entry, parseTask, persist, errorText, say, permissions } from "./store";
 import { locale } from "../i18n/i18n";
+import { isInApp } from "../stores/settings";
 import { def, prefs, pathFor } from "./preferences";
 import { agenda, tasks, lang, dayKey, hm, today, editEntry, clock, openReview, byKind, reviews, when, ready } from "./store";
 import Panorama from "./Panorama.vue";
@@ -52,7 +53,7 @@ async function addTask() {
   if (!p.title || saving.value || !ready.value) return;
   saving.value = true;
   try {
-    if (p.remind) await permissions(true).catch(() => false);
+    const notificationsOff = p.remind && isInApp() && !(await permissions(true).catch(() => false));
     await persist(
       entry("task", p.title, {
         dueAt: p.dueAt,
@@ -61,7 +62,9 @@ async function addTask() {
       }),
     );
     input.value = "";
-    say(lang("待办已添加", "Task added"));
+    say(notificationsOff
+      ? lang("待办已添加。系统通知未启用，提醒保留在应用内。", "Task added. System notifications are off; the reminder remains in the app.")
+      : lang("待办已添加", "Task added"));
   } catch (e) {
     say(errorText(e));
   } finally {

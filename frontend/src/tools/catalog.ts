@@ -169,7 +169,7 @@ const details: Record<string, [string, string, string?]> = {
   "file.lan-transfer": ["在同一网络中传递文件", "Share on a local network", "局域网 传输"],
   "utilities.command-palette": ["从键盘启动工具和操作", "Launch tools and commands"],
   "utilities.smart-clipboard": ["按内容匹配可用工具", "Suggest tools for copied text"],
-  "utilities.clipboard-history": ["找回复制过的内容", "Browse clipboard history", "粘贴板"],
+  "utilities.clipboard-history": ["找回复制过的内容", "Browse clipboard history", "粘贴板 剪切板 历史剪切板 历史剪贴板 剪切板历史 复制记录 复制历史 粘贴历史 历史粘贴板 剪贴板 粘贴板历史 jianqieban 复制过的内容"],
   "utilities.screenshot": ["截取屏幕内容", "Capture a screenshot"],
   "utilities.device-test": ["检查摄像头和麦克风", "Check camera and microphone"],
   "utilities.wifi-passwords": ["查看本机保存的网络", "View saved Wi-Fi networks"],

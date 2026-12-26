@@ -6,6 +6,9 @@ import { Call } from "@wailsio/runtime";
 import { records, entry, saveMany, editEntry, dayKey, lang } from "../store";
 type CalendarEvent = { uid: string; title: string; body: string; start: number; end: number; allDay: boolean };
 type CalendarResult = { events: CalendarEvent[]; warnings: string[] };
+import { useConfirmation } from "../../components/confirmation";
+import { saveFile } from "../../tools/toolkit/file";
+const ask = useConfirmation();
 const view = ref<"month" | "week" | "day">("month"),
   selected = ref(new Date()),
   busy = ref(false),
@@ -151,8 +154,10 @@ onMounted(async () => {
       const saved = JSON.parse(raw);
       if (typeof saved.url === "string") {
         savedSource.value = saved.url;
-        source.value = saved.url;
-        remember.value = true;
+        if (!source.value && !busy.value) {
+          source.value = saved.url;
+          remember.value = true;
+        }
       }
     }
   } catch {
@@ -161,9 +166,9 @@ onMounted(async () => {
 });
 async function forgetSubscription() {
   if (
-    !window.confirm(
+    !(await ask(
       lang("忘记已保存的订阅地址？已有日程不会删除。", "Forget the saved subscription URL? Existing events will remain."),
-    )
+    ))
   )
     return;
   try {
@@ -179,6 +184,7 @@ async function forgetSubscription() {
 }
 async function subscribe() {
   if (!source.value) return;
+  const requested = source.value;
   let host = "";
   try {
     const u = new URL(source.value);
@@ -189,36 +195,41 @@ async function subscribe() {
     return;
   }
   if (
-    !window.confirm(
+    !(await ask(
       lang(
         "连接此 HTTPS 日历并合并只读事件？不会删除已有记录。\n",
         "Connect to this HTTPS calendar and merge read-only events? Existing records will not be deleted.\n",
       ) + host,
-    )
+    ))
   )
     return;
+  if (source.value !== requested) return;
   busy.value = true;
   try {
     const [from, to] = range();
     const result = (await Call.ByName(
       "github.com/daemonx666/omnikit/internal/calendar.Service.Fetch",
-      source.value,
+      requested,
       from,
       to,
     )) as CalendarResult;
-    await merge(result, "remote:" + (await key(source.value)), true);
+    await merge(result, "remote:" + (await key(requested)), true);
     refreshedAt.value = Date.now();
     if (remember.value) {
       try {
-        await secureSave("calendar-subscription", JSON.stringify({ url: source.value }));
-        savedSource.value = source.value;
+        await secureSave("calendar-subscription", JSON.stringify({ url: requested }));
+        savedSource.value = requested;
       } catch {
         message.value +=
-          "\n" + lang("日程已刷新，但无法安全保存订阅地址", "Events refreshed, but the subscription could not be saved securely");
+          "\n" +
+          lang("日程已刷新，但无法安全保存订阅地址", "Events refreshed, but the subscription could not be saved securely");
       }
     }
   } catch {
-    message.value = lang("订阅刷新失败，请检查地址或稍后重试。", "Subscription refresh failed. Check the URL and try again.");
+    message.value = lang(
+      "订阅刷新失败，请检查地址或稍后重试。",
+      "Subscription refresh failed. Check the URL and try again.",
+    );
   } finally {
     busy.value = false;
   }
@@ -237,12 +248,8 @@ async function exportFile() {
         allDay: !!r.data?.allDay,
       }));
     const raw = (await Call.ByName("github.com/daemonx666/omnikit/internal/calendar.Service.Export", data)) as string;
-    const url = URL.createObjectURL(new Blob([raw], { type: "text/calendar;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "omnikit-calendar.ics";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const path = await saveFile("omnikit-calendar.ics", raw);
+    if (path) message.value = lang("日历已导出", "Calendar exported");
   } catch (e) {
     message.value = String(e);
   } finally {
@@ -282,12 +289,13 @@ async function exportFile() {
       ><button class="btn" :disabled="busy" @click="exportFile">{{ lang("导出 .ics", "Export .ics") }}</button
       ><input
         v-model="source"
+        :disabled="busy"
         type="password"
         autocomplete="off"
         placeholder="https://…"
         :aria-label="lang('订阅地址', 'Subscription URL')"
       /><label
-        ><input v-model="remember" type="checkbox" />
+        ><input v-model="remember" type="checkbox" :disabled="busy" />
         {{ isInApp() ? lang("安全记住地址", "Remember securely") : lang("本次会话记住", "Remember for session") }}</label
       ><button class="btn" :disabled="busy || !source" @click="subscribe">
         {{ busy ? lang("刷新中…", "Refreshing…") : lang("授权并刷新订阅", "Authorize and refresh") }}</button
@@ -299,7 +307,9 @@ async function exportFile() {
       }}</small
       ><button v-if="savedSource" class="btn" :disabled="busy" @click="forgetSubscription">
         {{ lang("忘记订阅", "Forget subscription") }}</button
-      ><small v-if="refreshedAt">{{ lang("上次成功刷新", "Last refreshed") }} {{ new Date(refreshedAt).toLocaleString() }}</small>
+      ><small v-if="refreshedAt"
+        >{{ lang("上次成功刷新", "Last refreshed") }} {{ new Date(refreshedAt).toLocaleString() }}</small
+      >
     </div>
     <p v-if="message" class="notice" role="status">{{ message }}</p>
     <p v-if="details" class="notice">
@@ -333,7 +343,13 @@ async function exportFile() {
               month: view === "month" ? undefined : "short",
               day: "numeric",
             })
-          }}</button><button v-for="r in rows(d)" :key="r.id" class="event" :class="{ task: r.kind === 'task' }" @click="open(r)">
+          }}</button><button
+          v-for="r in rows(d)"
+          :key="r.id"
+          class="event"
+          :class="{ task: r.kind === 'task' }"
+          @click="open(r)"
+        >
           <span>{{
             r.data?.allDay
               ? lang("全天", "All day")

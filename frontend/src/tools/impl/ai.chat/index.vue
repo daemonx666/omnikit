@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onMounted, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Call } from "@wailsio/runtime";
 import { useToolI18n } from "../../toolkit/i18n";
@@ -11,6 +11,7 @@ import AiModelPicker from "../../toolkit/AiModelPicker.vue";
 import AiSetup from "../../toolkit/AiSetup.vue";
 import CopyButton from "../../toolkit/CopyButton.vue";
 import { takePendingInput } from "../../../stores/handoff";
+import { createChatLifetime } from "./lifetime";
 import ChatMessage from "./ChatMessage.vue";
 import messages from "./messages";
 import {
@@ -37,10 +38,15 @@ import {
 } from "./chatstore";
 import { expandDropped, fileErrorText, imageFromFile, imageFromPath, readTexts, supportedExts } from "./files";
 
+import { useConfirmation } from "../../../components/confirmation";
+const ask = useConfirmation();
 const props = withDefaults(defineProps<{ workspaceContext?: string }>(), { workspaceContext: "" });
 const route = useRoute(),
   router = useRouter();
 const ID = "ai.chat";
+// Claim once during setup, before any asynchronous list load can outlive this view.
+const initialPending = takePendingInput(ID);
+const lifetime = createChatLifetime();
 const DROP_ID = "ai-chat-drop";
 const { t, locale } = useToolI18n(messages);
 
@@ -54,30 +60,50 @@ const budget = usePersisted(ID, "budget", DEFAULT_BUDGET);
 const showSystem = ref(false);
 
 async function refresh() {
-  list.value = await listChats(query.value);
+  if (!lifetime.active()) return false;
+  const current = lifetime.request("list");
+  try {
+    const rows = await listChats(query.value);
+    if (!current()) return false;
+    list.value = rows;
+    return true;
+  } catch {
+    if (current()) notices.value = [...notices.value, t("loadFailed")];
+    return false;
+  }
 }
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 watch(query, () => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(refresh, 200);
+  lifetime.invalidate("list");
+  lifetime.invalidate("initialize");
+  if (lifetime.active()) searchTimer = setTimeout(() => void refresh(), 250);
 });
 
 async function open(id: string) {
-  if (generating.value) return;
+  if (generating.value || !lifetime.active()) return;
+  lifetime.invalidate("initialize");
+  const current = lifetime.request("open");
   try {
-    chat.value = await loadChat(id);
-    msgs.value = chat.value.messages as ChatMsg[];
+    const opened = await loadChat(id);
+    if (!current()) return;
+    chat.value = opened;
+    msgs.value = opened.messages as ChatMsg[];
     const savedClient = localStorage.getItem(`omnikit.ai.chat.client.${id}`);
     localClient.value = savedClient === "codex" || savedClient === "claude" ? savedClient : "";
     streamError.value = null;
     editing.value = null;
     await scrollEnd(true);
   } catch {
+    if (!current()) return;
+    notices.value = [...notices.value, t("openFailed")];
     await refresh();
   }
 }
 function startNew() {
-  if (generating.value) return;
+  if (generating.value || !lifetime.active()) return;
+  lifetime.invalidate("initialize");
+  lifetime.invalidate("open");
   chat.value = null;
   localClient.value = "";
   msgs.value = [];
@@ -85,8 +111,12 @@ function startNew() {
   editing.value = null;
 }
 async function ensureChat(firstText: string) {
+  if (!lifetime.active()) return null;
   if (chat.value) return chat.value;
+  lifetime.invalidate("initialize");
+  const current = lifetime.request("open");
   const c = await createChat(autoTitle(firstText) || t("untitled"), pendingSystem.value);
+  if (!current()) return null;
   chat.value = c;
   rememberClient();
   msgs.value = [];
@@ -96,6 +126,7 @@ async function persist() {
   const c = chat.value;
   if (!c) return;
   const saved = await saveChat({ ...c, messages: msgs.value });
+  if (!lifetime.active() || chat.value?.id !== c.id) return;
   chat.value = { ...saved, messages: msgs.value };
   await refresh();
 }
@@ -114,6 +145,7 @@ async function commitRename() {
   if (!id) return;
   const title = renameText.value.trim() || t("untitled");
   await renameChat(id, title);
+  if (!lifetime.active()) return;
   if (chat.value?.id === id) chat.value = { ...chat.value, title };
   await refresh();
 }
@@ -125,6 +157,7 @@ async function remove(id: string) {
   }
   confirmingDelete.value = "";
   await deleteChat(id);
+  if (!lifetime.active()) return;
   if (chat.value?.id === id) startNew();
   await refresh();
 }
@@ -149,7 +182,7 @@ async function commitSystem() {
 }
 
 // --- composer ---
-const draft = ref("");
+const draft = ref(initialPending ?? "");
 const images = ref<string[]>([]);
 const files = ref<{ name: string; chars: number; text: string }[]>([]);
 const notices = ref<string[]>([]);
@@ -167,17 +200,23 @@ const modelName = computed(() => effectiveModel(ID)?.ref.model ?? "");
 const imageWarn = computed(() => images.value.length > 0 && !likelySupportsImages(modelName.value));
 
 async function addFiles(paths: string[]) {
+  if (!lifetime.active()) return;
   const imgs = paths.filter(isImageName);
   const docs = paths.filter((p) => !isImageName(p));
   for (const p of imgs) {
     try {
-      images.value = [...images.value, await imageFromPath(p)];
+      const image = await imageFromPath(p);
+      if (!lifetime.active()) return;
+      images.value = [...images.value, image];
     } catch {
+      if (!lifetime.active()) return;
       notices.value = [...notices.value, t("tooBig", { name: p.split(/[\\/]/).pop() ?? p })];
     }
   }
   if (docs.length) {
-    for (const d of await readTexts(docs)) {
+    const documents = await readTexts(docs);
+    if (!lifetime.active()) return;
+    for (const d of documents) {
       if (d.error) notices.value = [...notices.value, t("fileFail", { name: d.name, error: fileErrorText(d.error) })];
       else files.value = [...files.value, { name: d.name, chars: d.chars, text: d.text }];
     }
@@ -185,7 +224,9 @@ async function addFiles(paths: string[]) {
 }
 async function pickAttachments() {
   const exts = [...new Set([...(await supportedExts()), ...Object.keys(IMAGE_MIME)])];
-  await addFiles(await pickFiles({ exts, filterName: "Files", multiple: true }));
+  if (!lifetime.active()) return;
+  const picked = await pickFiles({ exts, filterName: "Files", multiple: true });
+  if (lifetime.active()) await addFiles(picked);
 }
 async function onPaste(e: ClipboardEvent) {
   const picked = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith("image/"));
@@ -193,6 +234,7 @@ async function onPaste(e: ClipboardEvent) {
   e.preventDefault();
   for (const f of picked) {
     const url = await imageFromFile(f);
+    if (!lifetime.active()) return;
     if (url) images.value = [...images.value, url];
     else notices.value = [...notices.value, t("tooBig", { name: f.name || "image" })];
   }
@@ -205,21 +247,29 @@ async function onDomDrop(e: DragEvent) {
   e.preventDefault();
   for (const f of picked) {
     const url = await imageFromFile(f);
+    if (!lifetime.active()) return;
     if (url) images.value = [...images.value, url];
   }
 }
 let offDrop = () => {};
 onMounted(async () => {
-  await refresh();
-  const pending = takePendingInput(ID);
-  if (pending) draft.value = pending;
+  // Register while mounted, before any await, so teardown always owns this listener.
+  offDrop = onFilesDropped(async (payload) => {
+    if (!lifetime.active() || payload.target !== DROP_ID) return;
+    const paths = await expandDropped(payload.paths);
+    if (lifetime.active()) await addFiles(paths);
+  });
+  const current = lifetime.request("initialize");
+  const loaded = await refresh();
+  if (!loaded || !current()) return;
   if (route.query.newChat === "1") startRequestedChat();
   else if (typeof route.query.chat === "string") await open(route.query.chat);
-  else if (!pending && list.value.length) await open(list.value[0].id);
-  nextTick(autosize);
-  offDrop = onFilesDropped(async (p) => {
-    if (p.target === DROP_ID) await addFiles(await expandDropped(p.paths));
-  });
+  else if (initialPending === null && !draft.value && !images.value.length && !files.value.length && list.value.length)
+    await open(list.value[0].id);
+  if (lifetime.active())
+    void nextTick(() => {
+      if (lifetime.active()) autosize();
+    });
 });
 watch(
   () => route.query.newChat,
@@ -236,7 +286,8 @@ watch(
     if (route.query.newChat !== "1" && typeof id === "string" && id !== chat.value?.id) void open(id);
   },
 );
-onUnmounted(() => {
+onBeforeUnmount(() => {
+  lifetime.dispose();
   offDrop();
   clearTimeout(searchTimer);
   stop();
@@ -249,6 +300,7 @@ function rememberClient() {
 }
 const generating = ref(false);
 function startRequestedChat() {
+  if (!lifetime.active()) return;
   startNew();
   const { newChat: _newChat, chat: _chat, ...query } = route.query;
   void router.replace({ query });
@@ -264,11 +316,13 @@ const streamError = shallowRef<AiError | null>(null);
 let ctrl: AbortController | null = null;
 
 const built = computed(() => buildRequestMessages(msgs.value, budget.value));
-const draftTokens = computed(() => estimateTokens(draft.value) + files.value.reduce((n, f) => n + estimateTokens(f.text), 0));
+const draftTokens = computed(
+  () => estimateTokens(draft.value) + files.value.reduce((n, f) => n + estimateTokens(f.text), 0),
+);
 
 async function generate(previousModel?: { provider: string; model: string }) {
   const c = chat.value;
-  if (!c || generating.value) return;
+  if (!c || generating.value || !lifetime.active()) return;
   const req = buildRequestMessages(msgs.value, budget.value);
   if (!req.messages.length) return;
   const service = localClient.value;
@@ -280,6 +334,7 @@ async function generate(previousModel?: { provider: string; model: string }) {
   streamError.value = null;
   await scrollEnd(true);
   try {
+    if (!lifetime.active() || mine.signal.aborted) throw new AiError("AI_CANCELLED", "");
     if (service) {
       if (req.messages.some((m) => m.content?.some((p) => p.type === "image")))
         throw new AiError(
@@ -292,7 +347,7 @@ async function generate(previousModel?: { provider: string; model: string }) {
       };
       mine.signal.addEventListener("abort", abort, { once: true });
       try {
-        if (mine.signal.aborted) throw new AiError("AI_CANCELLED", "");
+        if (!lifetime.active() || mine.signal.aborted) throw new AiError("AI_CANCELLED", "");
         const prompt = [
           c.system,
           props.workspaceContext,
@@ -306,7 +361,7 @@ async function generate(previousModel?: { provider: string; model: string }) {
           service,
           prompt,
         )) as string;
-        if (mine.signal.aborted) throw new AiError("AI_CANCELLED", "");
+        if (!lifetime.active() || mine.signal.aborted) throw new AiError("AI_CANCELLED", "");
         const id = newId();
         recordReply(id, service);
         msgs.value.push({ id, role: "assistant", text, inputTokens: 0, outputTokens: 0 });
@@ -325,11 +380,13 @@ async function generate(previousModel?: { provider: string; model: string }) {
       {
         signal: mine.signal,
         onDelta: (d) => {
+          if (!lifetime.active()) return;
           streamText.value += d;
           void scrollEnd();
         },
       },
     );
+    if (!lifetime.active() || mine.signal.aborted) throw new AiError("AI_CANCELLED", "");
     const id = newId();
     recordReply(id, service);
     if (chosenModel) localStorage.setItem(`omnikit.ai.reply.model.${id}`, JSON.stringify(chosenModel));
@@ -346,7 +403,8 @@ async function generate(previousModel?: { provider: string; model: string }) {
       : e instanceof AiError
         ? e
         : new AiError("AI_ERROR", String((e as Error)?.message ?? e));
-    if (streamText.value.trim()) msgs.value.push({ id: newId(), role: "assistant", text: streamText.value, error: err.code });
+    if (streamText.value.trim())
+      msgs.value.push({ id: newId(), role: "assistant", text: streamText.value, error: err.code });
     else if (err.code !== "AI_CANCELLED") streamError.value = err;
   } finally {
     if (ctrl === mine) {
@@ -372,7 +430,7 @@ const canSend = computed(
     (draft.value.trim() !== "" || images.value.length > 0 || files.value.length > 0),
 );
 async function send() {
-  if (!canSend.value) return;
+  if (!canSend.value || !lifetime.active()) return;
   if (localClient.value && images.value.length) {
     streamError.value = new AiError(
       "AI_ERROR",
@@ -382,16 +440,16 @@ async function send() {
   }
   if (
     localClient.value &&
-    !window.confirm(
+    !(await ask(
       locale.value === "en"
         ? "Send this conversation and enabled context using your local CLI login? The CLI may use its own configuration. Tools are disabled where supported; its approval rules still apply."
         : "使用本机 CLI 登录发送此对话和已启用的上下文？CLI 可能读取自身配置；支持时禁用工具，并保留其审批规则。",
-    )
+    ))
   )
     return;
   const text = draft.value.trim();
   const c = await ensureChat(text || files.value[0]?.name || "");
-  void c;
+  if (!c || !lifetime.active()) return;
   msgs.value.push({
     id: newId(),
     role: "user",
@@ -424,9 +482,9 @@ async function regenerate() {
   }
   if (
     localClient.value &&
-    !window.confirm(
+    !(await ask(
       locale.value === "en" ? "Send this conversation again using the local CLI?" : "确认再次通过本机 CLI 发送此对话？",
-    )
+    ))
   )
     return;
   let previousModel: { provider: string; model: string } | undefined;
@@ -450,9 +508,9 @@ async function resend() {
   if (!ed || generating.value) return;
   if (
     localClient.value &&
-    !window.confirm(
+    !(await ask(
       locale.value === "en" ? "Send the edited conversation using the local CLI?" : "确认通过本机 CLI 发送修改后的对话？",
-    )
+    ))
   )
     return;
   const idx = msgs.value.findIndex((m) => m.id === ed.id);
@@ -472,8 +530,10 @@ function onScroll() {
   if (el) stick = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
 }
 async function scrollEnd(force = false) {
+  if (!lifetime.active()) return;
   if (force) stick = true;
   await nextTick();
+  if (!lifetime.active()) return;
   const el = scroller.value;
   if (el && stick) el.scrollTop = el.scrollHeight;
 }
@@ -491,7 +551,9 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
     <AiSetup v-if="!aiConfigured && !localClient && route.name !== 'workspace'" compact />
     <div v-else-if="!aiConfigured && !localClient" class="local-hint">
       <span>{{
-        locale === "en" ? "Select a local CLI or configure a model to start." : "选择已登录的本机客户端，或配置一个模型开始对话。"
+        locale === "en"
+          ? "Select a local CLI or configure a model to start."
+          : "选择已登录的本机客户端，或配置一个模型开始对话。"
       }}</span>
       <RouterLink to="/workspace/services">{{ locale === "en" ? "Local accounts" : "查看本机服务" }}</RouterLink>
     </div>
@@ -519,7 +581,9 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
               <div class="row1">
                 <span class="ttl">{{ m.title || t("untitled") }}</span>
                 <span class="acts">
-                  <button class="icon-btn" :disabled="generating" :title="t('rename')" @click.stop="startRename(m)">✎</button>
+                  <button class="icon-btn" :disabled="generating" :title="t('rename')" @click.stop="startRename(m)">
+                    ✎
+                  </button>
                   <button
                     class="icon-btn"
                     :disabled="generating"
@@ -531,7 +595,9 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
                   </button>
                 </span>
               </div>
-              <small class="muted sub">{{ m.snippet || `${when(m.updated)} · ${t("messagesCount", { n: m.messages })}` }}</small>
+              <small class="muted sub">{{
+                m.snippet || `${when(m.updated)} · ${t("messagesCount", { n: m.messages })}`
+              }}</small>
             </template>
           </div>
         </div>
@@ -549,7 +615,9 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
         <div class="head">
           <b class="htitle">{{ title }}</b>
           <span class="spacer" />
-          <button class="btn" :class="{ on: showSystem || systemText }" @click="showSystem = !showSystem">{{ t("system") }}</button>
+          <button class="btn" :class="{ on: showSystem || systemText }" @click="showSystem = !showSystem">
+            {{ t("system") }}
+          </button>
           <label class="ctx" :title="t('contextTip')">
             <span class="muted">{{ t("context") }}</span>
             <select v-model.number="budget">
@@ -569,7 +637,13 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
           <AiModelPicker v-if="!localClient" :tool-id="ID" />
         </div>
         <div v-if="showSystem" class="sys">
-          <textarea v-model="systemText" rows="3" spellcheck="false" :placeholder="t('systemPlaceholder')" @blur="commitSystem" />
+          <textarea
+            v-model="systemText"
+            rows="3"
+            spellcheck="false"
+            :placeholder="t('systemPlaceholder')"
+            @blur="commitSystem"
+          />
           <small class="muted">{{ t("systemHint") }}</small>
         </div>
 

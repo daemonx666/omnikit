@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { Clipboard } from "@wailsio/runtime";
 import { isInApp } from "../stores/settings";
@@ -20,6 +20,7 @@ import {
   permissions,
   say,
   errorText,
+  registerWorkspaceDialogGuard,
   localInput,
   dayKey,
   parseTask,
@@ -28,10 +29,13 @@ import {
 } from "./store";
 import { prefs } from "./preferences";
 import Icon from "./Icon.vue";
+import { useConfirmation } from "../components/confirmation";
+const ask = useConfirmation();
 const router = useRouter();
 const element = ref<HTMLDialogElement>(),
   busy = ref(false),
   error = ref(""),
+  guardNotice = ref(""),
   answer = ref(false),
   addition = ref(""),
   tags = ref(""),
@@ -55,12 +59,52 @@ const title = computed(() =>
           (options.value.find((x) => x[0] === selected.value?.kind)?.[2] || ""),
 );
 const form = selected;
-function close() {
-  if (busy.value) return;
+let initialDraft = "";
+let seededDraft = false;
+function draftSnapshot() {
+  return JSON.stringify([form.value, tags.value, addition.value, habitMode.value]);
+}
+function clearDialog() {
   dialog.value = "";
   selected.value = undefined;
   original.value = undefined;
+  initialDraft = "";
+  seededDraft = false;
 }
+async function requestClose(replacing = false) {
+  if (busy.value) {
+    guardNotice.value = lang("正在保存，请完成后重试。", "Saving in progress. Try again when it finishes.");
+    if (replacing) say(lang("快捷操作未打开，请在保存完成后重试。", "The shortcut did not open. Try again after saving."));
+    return false;
+  }
+  const dirty = dialog.value === "edit" && !!form.value && (seededDraft || draftSnapshot() !== initialDraft);
+  const expected = form.value;
+  if (
+    dirty &&
+    !(await ask(
+      lang("当前内容尚未保存，确定放弃修改？", "You have unsaved changes. Discard them?"),
+      lang("放弃修改", "Discard changes"),
+      true,
+    ))
+  ) {
+    guardNotice.value = replacing
+      ? lang("已保留当前编辑，快捷操作未打开。", "Your edit was kept; the shortcut did not open.")
+      : lang("已保留未保存的修改。", "Your unsaved changes were kept.");
+    return false;
+  }
+  if (form.value !== expected || busy.value) return false;
+  clearDialog();
+  return true;
+}
+function close() {
+  void requestClose();
+}
+let unregisterDialogGuard = () => {};
+onMounted(() => {
+  unregisterDialogGuard = registerWorkspaceDialogGuard(() => requestClose(true));
+});
+onBeforeUnmount(() => unregisterDialogGuard());
+
 watch(
   [dialog, selected],
   async () => {
@@ -76,8 +120,11 @@ watch(
       habitMode.value = e.data.time ? "time" : "interval";
     }
     error.value = "";
+    guardNotice.value = "";
     answer.value = false;
     addition.value = "";
+    seededDraft = !!e && !e.updatedAt && (!!e.title.trim() || !!e.body || !!e.data.files?.length);
+    initialDraft = e && dialog.value === "edit" ? draftSnapshot() : "";
     await nextTick();
     if (!dialog.value) return;
     if (!element.value?.open) element.value?.showModal();
@@ -85,9 +132,9 @@ watch(
   },
   { immediate: true },
 );
-function create(kind: string) {
+async function create(kind: string) {
   if (kind === "chat") {
-    close();
+    if (!(await requestClose())) return;
     void router.push("/workspace/ai?newChat=1");
     return;
   }
@@ -150,6 +197,7 @@ async function save() {
   if (!form.value || busy.value) return;
   const e = form.value;
   error.value = "";
+  guardNotice.value = "";
   busy.value = true;
   try {
     if (!e.title.trim()) throw Error("WORKSPACE_INPUT");
@@ -197,7 +245,7 @@ async function save() {
     if (original.value) changes.push({ ...original.value, archived: true });
     const result = await saveMany(changes);
     busy.value = false;
-    close();
+    clearDialog();
     if (e.kind === "note") void router.push({ path: "/workspace/notes", query: { item: result[0].id } });
     if (!toast.value) say(lang("已保存", "Saved"));
   } catch (err) {
@@ -215,7 +263,7 @@ async function grade(n: number) {
     busy.value = false;
     if (reviews.value.length) openReview(reviews.value[0]);
     else {
-      close();
+      clearDialog();
       say(lang("回顾已完成", "Review complete"));
     }
   } catch (e) {
@@ -243,6 +291,7 @@ function reviewToggle(on: boolean) {
         <h2 id="wb-dialog-heading">{{ title }}</h2>
         <button class="wb-iconbtn" :aria-label="lang('关闭', 'Close')" @click="close"><Icon name="x" /></button>
       </div>
+      <div v-if="guardNotice" class="wb-error guard-notice" role="status">{{ guardNotice }}</div>
       <div v-if="dialog === 'new'" class="new-options">
         <button v-for="[k, i, t] in options" :key="k" @click="create(k)">
           <span class="wb-tile"><Icon :name="i" /></span>{{ t }}
@@ -254,7 +303,9 @@ function reviewToggle(on: boolean) {
           <h2>{{ form.title }}</h2>
           <p v-if="answer || dialog === 'readonly'">{{ form.body || lang("暂无正文", "No content") }}</p>
           <p v-else>
-            {{ form.data.question || lang("先回想一下这条笔记的要点。", "Recall the main idea before revealing your note.") }}
+            {{
+              form.data.question || lang("先回想一下这条笔记的要点。", "Recall the main idea before revealing your note.")
+            }}
           </p>
         </article>
         <div v-if="dialog === 'review'" class="wb-actions wb-end">
@@ -293,7 +344,9 @@ function reviewToggle(on: boolean) {
             <button v-if="form.kind === 'task'" type="button" class="btn" @click="natural">
               {{ lang("识别时间", "Parse date") }}
             </button>
-            <button v-if="form.kind === 'inbox'" class="btn" type="button" @click="paste">{{ lang("粘贴", "Paste") }}</button>
+            <button v-if="form.kind === 'inbox'" class="btn" type="button" @click="paste">
+              {{ lang("粘贴", "Paste") }}
+            </button>
           </div></label
         >
         <template v-if="form.kind === 'task'">
@@ -359,9 +412,15 @@ function reviewToggle(on: boolean) {
           /></label>
           <label v-if="form.kind === 'event'" class="wb-field"
             >{{ lang("结束", "End")
-            }}<input type="datetime-local" required :value="localInput(form.data.endAt)" @change="setDate('end', val($event))"
+            }}<input
+              type="datetime-local"
+              required
+              :value="localInput(form.data.endAt)"
+              @change="setDate('end', val($event))"
           /></label>
-          <label v-else class="check"><input type="checkbox" v-model="form.data.allDay" />{{ lang("全天", "All day") }}</label>
+          <label v-else class="check"
+            ><input type="checkbox" v-model="form.data.allDay" />{{ lang("全天", "All day") }}</label
+          >
           <label class="check"><input type="checkbox" v-model="form.data.remind" />{{ lang("提醒", "Remind me") }}</label>
         </div>
         <template v-if="form.kind === 'habit'">
@@ -386,14 +445,16 @@ function reviewToggle(on: boolean) {
               /></label>
             </div>
             <div class="wb-row">
-              <label class="wb-field">{{ lang("开始", "From") }}<input type="time" v-model="form.data.start" required /></label
+              <label class="wb-field"
+                >{{ lang("开始", "From") }}<input type="time" v-model="form.data.start" required /></label
               ><label class="wb-field">{{ lang("结束", "To") }}<input type="time" required v-model="form.data.end" /></label
               ><label class="check"
                 ><input type="checkbox" v-model="form.data.weekdays" />{{ lang("仅工作日", "Weekdays") }}</label
               >
             </div>
             <div class="wb-row">
-              <label class="wb-field">{{ lang("午休开始", "Break starts") }}<input type="time" v-model="form.data.pause" /></label
+              <label class="wb-field"
+                >{{ lang("午休开始", "Break starts") }}<input type="time" v-model="form.data.pause" /></label
               ><label class="wb-field"
                 >{{ lang("午休结束", "Break ends") }}<input type="time" v-model="form.data.resume"
               /></label>
@@ -435,7 +496,11 @@ function reviewToggle(on: boolean) {
             <div class="wb-row">
               <label class="wb-field"
                 >{{ lang("下次回顾", "Next review")
-                }}<input type="datetime-local" required :value="localInput(form.dueAt)" @change="setDate('due', val($event))"
+                }}<input
+                  type="datetime-local"
+                  required
+                  :value="localInput(form.dueAt)"
+                  @change="setDate('due', val($event))"
               /></label>
               <label class="wb-field"
                 >{{ lang("间隔", "Schedule")
@@ -536,6 +601,13 @@ dialog::backdrop {
 }
 .head {
   margin-bottom: 16px;
+}
+.guard-notice {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-bottom: 12px;
+  background: var(--panel);
 }
 .wb-modal h2 {
   font-size: 18px;

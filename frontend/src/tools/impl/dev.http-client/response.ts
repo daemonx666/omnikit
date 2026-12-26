@@ -8,7 +8,18 @@ export function decodeB64(b64: string): Uint8Array {
   return out;
 }
 
-const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/jpg", "image/gif", "image/webp", "image/bmp", "image/svg+xml", "image/x-icon", "image/vnd.microsoft.icon", "image/avif"]);
+const IMAGE_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/gif",
+  "image/webp",
+  "image/bmp",
+  "image/svg+xml",
+  "image/x-icon",
+  "image/vnd.microsoft.icon",
+  "image/avif",
+]);
 
 export function mimeOf(contentType: string): string {
   return contentType.split(";")[0].trim().toLowerCase();
@@ -82,58 +93,100 @@ export function hexDump(bytes: Uint8Array, max = 512): string {
   return lines.join("\n");
 }
 
+export const MAX_PRETTY_CHARS = 2_000_000;
+export const MAX_JSON_DEPTH = 64;
+export const MAX_JSON_TOKENS = 50_000;
+
+/** String-aware preflight before JSON.parse / indentation can allocate a deep tree. */
+export function jsonShapeWithinBudget(text: string, maxDepth = MAX_JSON_DEPTH, maxTokens = MAX_JSON_TOKENS): boolean {
+  let depth = 0;
+  let tokens = 0;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === '"') {
+      if (++tokens > maxTokens) return false;
+      for (i++; i < text.length && text[i] !== '"'; i++) if (text[i] === "\\") i++;
+    } else if (char === "{" || char === "[") {
+      if (++depth > maxDepth || ++tokens > maxTokens) return false;
+    } else if (char === "}" || char === "]") {
+      depth = Math.max(0, depth - 1);
+    } else if (char === "," || char === ":") {
+      if (++tokens > maxTokens) return false;
+    }
+  }
+  return true;
+}
+
 /**
- * Re-indent JSON text without parsing numbers, so big integers and number spelling (1.0, 1e5) stay exactly as sent.
- * Returns null when the text is not valid JSON.
+ * Lossless bounded formatting. null means invalid JSON or a safety budget was
+ * reached; callers keep raw text available. Parsed Number values are never used.
  */
-export function prettyJson(text: string, indent = 2): string | null {
+export function prettyJson(
+  text: string,
+  indent = 2,
+  limits: { maxInput?: number; maxChars?: number; maxDepth?: number; maxTokens?: number } = {},
+): string | null {
+  const maxChars = limits.maxChars ?? MAX_PRETTY_CHARS;
+  if (!Number.isInteger(indent) || indent < 0 || indent > 8 || text.length > (limits.maxInput ?? MAX_PRETTY_CHARS))
+    return null;
+  if (!jsonShapeWithinBudget(text, limits.maxDepth ?? MAX_JSON_DEPTH, limits.maxTokens ?? MAX_JSON_TOKENS)) return null;
   try {
     JSON.parse(text);
   } catch {
     return null;
   }
   const pad = " ".repeat(indent);
-  let out = "";
+  const chunks: string[] = [];
+  let chars = 0;
   let level = 0;
   let i = 0;
-  const n = text.length;
+  const write = (part: string) => {
+    chars += part.length;
+    if (chars > maxChars) throw new RangeError("JSON_PRETTY_LIMIT");
+    chunks.push(part);
+  };
   const nl = () => "\n" + pad.repeat(level);
-  while (i < n) {
-    const c = text[i];
-    if (c === '"') {
-      let j = i + 1;
-      while (j < n && text[j] !== '"') j += text[j] === "\\" ? 2 : 1;
-      out += text.slice(i, j + 1);
-      i = j + 1;
-    } else if (c === "{" || c === "[") {
-      let j = i + 1;
-      while (j < n && /\s/.test(text[j])) j++;
-      if (text[j] === (c === "{" ? "}" : "]")) {
-        out += c + text[j];
-        i = j + 1;
-      } else {
-        level++;
-        out += c + nl();
+  try {
+    while (i < text.length) {
+      const char = text[i];
+      if (char === '"') {
+        let end = i + 1;
+        while (end < text.length && text[end] !== '"') end += text[end] === "\\" ? 2 : 1;
+        write(text.slice(i, end + 1));
+        i = end + 1;
+      } else if (char === "{" || char === "[") {
+        let next = i + 1;
+        while (next < text.length && /\s/u.test(text[next])) next++;
+        if (text[next] === (char === "{" ? "}" : "]")) {
+          write(char + text[next]);
+          i = next + 1;
+        } else {
+          level++;
+          write(char + nl());
+          i++;
+        }
+      } else if (char === "}" || char === "]") {
+        level--;
+        write(nl() + char);
         i++;
+      } else if (char === ",") {
+        write("," + nl());
+        i++;
+      } else if (char === ":") {
+        write(": ");
+        i++;
+      } else if (/\s/u.test(char)) i++;
+      else {
+        let end = i + 1;
+        while (end < text.length && !/[\s,}\]]/u.test(text[end])) end++;
+        write(text.slice(i, end));
+        i = end;
       }
-    } else if (c === "}" || c === "]") {
-      level--;
-      out += nl() + c;
-      i++;
-    } else if (c === ",") {
-      out += "," + nl();
-      i++;
-    } else if (c === ":") {
-      out += ": ";
-      i++;
-    } else if (/\s/.test(c)) {
-      i++;
-    } else {
-      out += c;
-      i++;
     }
+    return chunks.join("");
+  } catch {
+    return null;
   }
-  return out;
 }
 
 export function formatMs(ms: number, locale = "en"): string {

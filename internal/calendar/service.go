@@ -48,13 +48,63 @@ func (s *Service) Parse(raw string, from, to int64) (Result, error) {
 	if len(events) > 10000 {
 		return out, errors.New("too many events")
 	}
+	// This parser only returns importable events. Cancellation messages are
+	// not deletion instructions: refresh must never remove existing history.
+	if method := cal.GetProperty(ical.PropertyMethod); method != nil && strings.EqualFold(strings.TrimSpace(method.Value), "CANCEL") {
+		out.Warnings = append(out.Warnings, "METHOD:CANCEL ignored; existing events are unchanged")
+		return out, nil
+	}
 	iterations := 0
 	exceptions := make(map[string]bool)
-	for _, e := range events {
-		if e.GetProperty(ical.ComponentPropertyRecurrenceId) != nil {
-			exceptions[prop(e, ical.ComponentProperty("UID"))] = true
-		}
+	cancelledSeries := make(map[string]bool)
+	cancelledOccurrences := make(map[string]map[int64]bool)
+	cancelled := func(e *ical.VEvent) bool {
+		return strings.EqualFold(strings.TrimSpace(prop(e, ical.ComponentPropertyStatus)), "CANCELLED")
 	}
+	for _, e := range events {
+		uid := prop(e, ical.ComponentProperty("UID"))
+		if uid == "" || len(uid) > 8192 {
+			continue
+		}
+		recurrence := e.GetProperty(ical.ComponentPropertyRecurrenceId)
+		if !cancelled(e) {
+			if recurrence != nil {
+				exceptions[uid] = true
+			}
+			continue
+		}
+		if recurrence == nil {
+			cancelledSeries[uid] = true
+			continue
+		}
+		// RANGE cancellation affects more than a single occurrence. Do not
+		// guess which dates remain importable when that extension is present.
+		unsupportedRange := false
+		for name, values := range recurrence.ICalParameters {
+			if strings.EqualFold(name, "RANGE") {
+				for _, value := range values {
+					unsupportedRange = unsupportedRange || strings.TrimSpace(value) != ""
+				}
+			}
+		}
+		if unsupportedRange || len(e.GetProperties(ical.ComponentPropertyRecurrenceId)) != 1 {
+			exceptions[uid] = true
+			out.Warnings = append(out.Warnings, uid+": unsupported cancellation range; series not imported")
+			continue
+		}
+		occurrence, err := e.GetRecurrenceID()
+		if err != nil {
+			exceptions[uid] = true
+			out.Warnings = append(out.Warnings, uid+": invalid cancellation recurrence ID; series not imported")
+			continue
+		}
+		if cancelledOccurrences[uid] == nil {
+			cancelledOccurrences[uid] = make(map[int64]bool)
+		}
+		cancelledOccurrences[uid][occurrence.UnixMilli()] = true
+	}
+	seen := make(map[string]bool)
+	duplicateWarnings := make(map[string]bool)
 	for _, e := range events {
 		uid := prop(e, ical.ComponentProperty("UID"))
 		title := strings.TrimSpace(prop(e, ical.ComponentPropertySummary))
@@ -64,6 +114,10 @@ func (s *Service) Parse(raw string, from, to int64) (Result, error) {
 		}
 		if uid == "" {
 			out.Warnings = append(out.Warnings, "event missing UID")
+			continue
+		}
+		if cancelled(e) || cancelledSeries[uid] {
+			out.Warnings = append(out.Warnings, uid+": cancelled event ignored; existing events are unchanged")
 			continue
 		}
 		if exceptions[uid] || e.GetProperty(ical.ComponentPropertyRecurrenceId) != nil || e.GetProperty(ical.ComponentPropertyRdate) != nil || e.GetProperty(ical.ComponentPropertyExrule) != nil || len(e.GetProperties(ical.ComponentPropertyRrule)) > 1 {
@@ -142,7 +196,7 @@ func (s *Service) Parse(raw string, from, to int64) (Result, error) {
 			if current.UnixMilli() >= to {
 				break
 			}
-			skip := false
+			skip := cancelledOccurrences[uid][current.UnixMilli()]
 			for _, ex := range excluded {
 				if ex.Equal(current) {
 					skip = true
@@ -161,9 +215,15 @@ func (s *Service) Parse(raw string, from, to int64) (Result, error) {
 				if unit != "" {
 					key = fmt.Sprintf("%s/%d", uid, current.UnixMilli())
 				}
-				out.Events = append(out.Events, Event{UID: key, Title: title, Body: prop(e, ical.ComponentPropertyDescription), Start: current.UnixMilli(), End: shiftedEnd.UnixMilli(), AllDay: allDay})
-				if len(out.Events) > 10000 {
-					return Result{}, errors.New("too many occurrences")
+				if !seen[key] {
+					seen[key] = true
+					out.Events = append(out.Events, Event{UID: key, Title: title, Body: prop(e, ical.ComponentPropertyDescription), Start: current.UnixMilli(), End: shiftedEnd.UnixMilli(), AllDay: allDay})
+					if len(out.Events) > 10000 {
+						return Result{}, errors.New("too many occurrences")
+					}
+				} else if !duplicateWarnings[uid] {
+					duplicateWarnings[uid] = true
+					out.Warnings = append(out.Warnings, uid+": duplicate occurrence ignored; first record kept")
 				}
 			}
 			if unit == "" {

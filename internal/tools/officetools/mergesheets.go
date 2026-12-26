@@ -80,6 +80,44 @@ func sameRow(a, b []string) bool {
 	return true
 }
 
+// mergeColumnOrder maps destination columns to source columns. Identical
+// headers retain their positional meaning, including existing blank/duplicate
+// names. Reordering is allowed only when every name identifies one column.
+func mergeColumnOrder(header, source []string) ([]int, error) {
+	if len(header) != len(source) {
+		return nil, errors.New("merge_header_mismatch: column counts differ · 表头列数不一致，请统一表头后再合并")
+	}
+	order := make([]int, len(header))
+	if sameRow(header, source) {
+		for i := range order {
+			order[i] = i
+		}
+		return order, nil
+	}
+	positions := make(map[string]int, len(source))
+	for i, name := range source {
+		name = strings.TrimSpace(name)
+		if _, exists := positions[name]; name == "" || exists {
+			return nil, errors.New("merge_header_ambiguous: reordered headers contain blank or duplicate names · 表头顺序不同且存在空白或重复列名，无法安全对齐")
+		}
+		positions[name] = i
+	}
+	seen := make(map[string]bool, len(header))
+	for i, name := range header {
+		name = strings.TrimSpace(name)
+		if name == "" || seen[name] {
+			return nil, errors.New("merge_header_ambiguous: reordered headers contain blank or duplicate names · 表头顺序不同且存在空白或重复列名，无法安全对齐")
+		}
+		seen[name] = true
+		position, exists := positions[name]
+		if !exists {
+			return nil, errors.New("merge_header_mismatch: column names differ · 表头列名不一致，请统一表头后再合并")
+		}
+		order[i] = position
+	}
+	return order, nil
+}
+
 type srcTable struct {
 	file  string
 	label string
@@ -188,6 +226,7 @@ func mergeSheets(ctx context.Context, t *jobs.Task, o mergeOptions) (jobs.Result
 			if len(data) == 0 {
 				continue
 			}
+			var order []int
 			if header {
 				if !haveHead {
 					head = data[0]
@@ -200,12 +239,27 @@ func mergeSheets(ctx context.Context, t *jobs.Task, o mergeOptions) (jobs.Result
 						}
 					}
 					rows = append(rows, conv(head, label, o.SourceColumn))
-					data = data[1:]
-				} else if sameRow(data[0], head) {
-					data = data[1:]
 				}
+				var err error
+				order, err = mergeColumnOrder(head, data[0])
+				if err != nil {
+					return jobs.Result{}, fmt.Errorf("%s: %w", tb.label, err)
+				}
+				data = data[1:]
 			}
-			for _, r := range data {
+			for index, r := range data {
+				if header {
+					if len(r) > len(order) {
+						return jobs.Result{}, fmt.Errorf("%s: merge_row_width: row %d exceeds its header width · 数据行列数超过表头，无法安全合并", tb.label, index+2)
+					}
+					aligned := make([]string, len(order))
+					for target, source := range order {
+						if source < len(r) {
+							aligned[target] = r[source]
+						}
+					}
+					r = aligned
+				}
 				rows = append(rows, conv(r, tb.file, o.SourceColumn))
 			}
 			if len(rows) > maxExcelRows {

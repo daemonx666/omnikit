@@ -7,6 +7,7 @@ import { isInApp, settings } from "../../../stores/settings";
 import * as Clip from "../../../../bindings/github.com/daemonx666/omnikit/internal/tools/cliptools/service";
 import type { ClipStatus, Full, Item } from "../../../../bindings/github.com/daemonx666/omnikit/internal/tools/cliptools/models";
 import { ago, clampInt, clipDisplay, fileName } from "./helpers";
+import { readHistoryWindow } from "./pagination";
 import messages from "./messages";
 import {entry,editEntry,lang} from "../../../workbench/store";
 function captureSelected(){
@@ -51,51 +52,122 @@ const statusText = computed(() => {
   return t(s.running ? "statusRunning" : "statusStopped", { n: s.count });
 });
 
-let seq = 0;
-async function refresh(append = false) {
-  if (!isInApp()) return;
-  const mine = ++seq;
+const FULL_REFRESH_MS = 30_000;
+const loadingMore = ref(false);
+let generation = 0;
+let detailGeneration = 0;
+let busy = false;
+let pendingReload = false;
+let pendingMore = false;
+let disposed = false;
+let lastFullRefresh = 0;
+let debounce: ReturnType<typeof setTimeout> | undefined;
+let settingsTimer: ReturnType<typeof setTimeout> | undefined;
+
+type RefreshMode = "poll" | "reload" | "append";
+function sameHead(a: Item[], b: Item[]) {
+  return a.length === b.length && a.every((item, i) => {
+    const other = b[i];
+    return item.id === other.id && item.pinned === other.pinned && item.lastUsedAt === other.lastUsedAt;
+  });
+}
+async function refresh(mode: RefreshMode = "poll") {
+  if (!isInApp() || disposed) return;
+  if (busy) {
+    if (mode === "reload") pendingReload = true;
+    if (mode === "append") pendingMore = true;
+    return;
+  }
+  busy = true;
+  const mine = generation;
+  const text = query.value;
+  const type = kind.value;
+  const current = () => !disposed && mine === generation;
+  const fetchPage = async (offset: number, limit: number) => {
+    const result = await Clip.ClipboardList({ text, kind: type, offset, limit });
+    return { items: result?.items ?? [], more: result?.more ?? false };
+  };
   try {
     const st = await Clip.ClipboardStatus();
-    const offset = append ? items.value.length : 0;
-    // Re-fetch everything loaded so far on a plain refresh, so the list does not jump back to the first page.
-    const limit = append ? PAGE : Math.max(PAGE, items.value.length);
-    const res = await Clip.ClipboardList({ text: query.value, kind: kind.value, offset, limit });
-    if (mine !== seq) return;
+    if (!current()) return;
+    if (mode === "append") {
+      const page = await fetchPage(items.value.length, PAGE);
+      if (!current()) return;
+      const seen = new Set(items.value.map((item) => item.id));
+      items.value = [...items.value, ...page.items.filter((item) => !seen.has(item.id))];
+      more.value = page.more && page.items.length > 0;
+    } else {
+      const first = await fetchPage(0, PAGE);
+      if (!current()) return;
+      const unchanged = mode === "poll" && status.value?.count === st.count &&
+        sameHead(items.value.slice(0, PAGE), first.items) && Date.now() - lastFullRefresh < FULL_REFRESH_MS;
+      if (!unchanged) {
+        const result = await readHistoryWindow(Math.max(PAGE, items.value.length), fetchPage, current, first, () => selectedId.value);
+        if (!result || !current()) return;
+        items.value = result.items;
+        more.value = result.more;
+        lastFullRefresh = Date.now();
+      }
+    }
     status.value = st;
-    const got = res?.items ?? [];
-    items.value = append ? [...items.value, ...got] : got;
-    more.value = res?.more ?? false;
     error.value = "";
     now.value = Date.now();
-    if (selectedId.value !== null && !items.value.some((i) => i.id === selectedId.value)) selectedId.value = null;
+    if (selectedId.value !== null && !items.value.some((item) => item.id === selectedId.value)) selectedId.value = null;
     if (selectedId.value === null && items.value.length) selectedId.value = items.value[0].id;
   } catch (e) {
-    if (mine === seq) error.value = String(e);
+    if (current()) error.value = String(e);
+  } finally {
+    busy = false;
+    if (mode === "append") loadingMore.value = false;
+    if (!disposed && pendingReload) {
+      pendingReload = false;
+      void refresh("reload");
+    } else if (!disposed && pendingMore) {
+      pendingMore = false;
+      if (more.value) void refresh("append");
+      else loadingMore.value = false;
+    }
   }
+}
+function loadMore() {
+  if (!more.value || loadingMore.value) return;
+  loadingMore.value = true;
+  void refresh("append");
 }
 
 async function loadFull(id: number | null) {
+  const mine = ++detailGeneration;
   full.value = null;
   if (id === null || !isInApp()) return;
   try {
     const f = await Clip.ClipboardGet(id);
-    if (selectedId.value === id) full.value = f;
+    if (!disposed && mine === detailGeneration && selectedId.value === id) full.value = f;
   } catch (e) {
-    error.value = String(e);
+    if (!disposed && mine === detailGeneration) error.value = String(e);
   }
 }
 watch(selectedId, (id) => void loadFull(id));
 
-let debounce: ReturnType<typeof setTimeout> | undefined;
 watch([query, kind], () => {
+  generation++;
+  detailGeneration++;
+  pendingMore = false;
+  loadingMore.value = false;
+  items.value = [];
+  more.value = false;
+  selectedId.value = null;
+  full.value = null;
+  error.value = "";
   clearTimeout(debounce);
-  debounce = setTimeout(() => void refresh(), 150);
-});
-// Switching history on/off or changing limits reaches Go after the settings save; look again shortly after.
+  debounce = setTimeout(() => void refresh("reload"), 150);
+}, { flush: "sync" });
+// Settings reach Go after the debounced settings save.
 watch(
   () => JSON.stringify(cfg.value),
-  () => setTimeout(() => void refresh(), 800),
+  () => {
+    clearTimeout(settingsTimer);
+    settingsTimer = setTimeout(() => void refresh("reload"), 800);
+  },
 );
 
 function flash(msg: string) {
@@ -107,8 +179,8 @@ function flash(msg: string) {
 
 async function guard(f: () => Promise<unknown>) {
   try {
-    await f();
     error.value = "";
+    await f();
   } catch (e) {
     error.value = String(e);
   }
@@ -117,27 +189,29 @@ async function copy(it: Item) {
   await guard(async () => {
     await Clip.ClipboardCopy(it.id);
     flash(t("copied"));
-    await refresh();
+    await refresh("reload");
   });
 }
 async function pin(it: Item) {
   await guard(async () => {
     await Clip.ClipboardPin(it.id, !it.pinned);
-    await refresh();
+    await refresh("reload");
   });
 }
 async function remove(it: Item) {
   await guard(async () => {
     await Clip.ClipboardDelete(it.id);
-    await refresh();
+    if (selectedId.value === it.id) selectedId.value = null;
+    await refresh("reload");
   });
 }
 async function clearAll() {
   confirmClear.value = false;
   await guard(async () => {
     const n = await Clip.ClipboardClear(true);
+    if (!selected.value?.pinned) selectedId.value = null;
     flash(t("cleared", { n }));
-    await refresh();
+    await refresh("reload");
   });
 }
 
@@ -177,13 +251,17 @@ function tick() {
   if (!document.hidden) void refresh();
 }
 onMounted(() => {
-  void refresh();
+  void refresh("reload");
   timer = setInterval(tick, 1500);
   window.addEventListener("focus", tick);
 });
 onUnmounted(() => {
+  disposed = true;
+  generation++;
+  detailGeneration++;
   clearInterval(timer);
   clearTimeout(debounce);
+  clearTimeout(settingsTimer);
   window.removeEventListener("focus", tick);
 });
 </script>
@@ -244,7 +322,7 @@ onUnmounted(() => {
             <span v-if="it.pinned" class="pin" :title="t('pin')">📌</span>
           </button>
           <p v-if="!items.length" class="muted none">{{ query || kind ? t("noMatch") : t("emptyBody") }}</p>
-          <button v-if="more" class="btn more" @click="refresh(true)">{{ t("loadMore") }}</button>
+          <button v-if="more" class="btn more" :disabled="loadingMore" @click="loadMore">{{ t("loadMore") }}</button>
         </div>
         <div class="list-foot">
           <template v-if="!confirmClear">

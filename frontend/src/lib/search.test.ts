@@ -37,6 +37,9 @@ describe("search", () => {
 describe("workspace discovery", () => {
   it.each([
     ["ArcDiff", "text.diff"],
+    ["历史剪切板", "utilities.clipboard-history"],
+    ["剪切板", "utilities.clipboard-history"],
+    ["复制记录", "utilities.clipboard-history"],
     ["JSON 对比", "text.diff"],
     ["配置对比", "text.diff"],
     ["文件对比", "text.diff"],

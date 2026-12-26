@@ -10,11 +10,11 @@
         <key>CFBundleIdentifier</key>
             <string>io.github.daemonx666.omnikit</string>
         <key>CFBundleVersion</key>
-            <string>0.2.0</string>
+            <string>0.2.1</string>
         <key>CFBundleGetInfoString</key>
             <string>OmniKit, a local-first personal workspace</string>
         <key>CFBundleShortVersionString</key>
-            <string>0.2.0</string>
+            <string>0.2.1</string>
         <key>CFBundleIconFile</key>
             <string>icons</string>
         <key>CFBundleIconName</key>

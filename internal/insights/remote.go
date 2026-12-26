@@ -3,7 +3,6 @@ package insights
 import (
 	"context"
 	"encoding/csv"
-	"encoding/json"
 	"encoding/xml"
 	"errors"
 	"fmt"
@@ -12,7 +11,6 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
-	"strconv"
 	"strings"
 	"time"
 
@@ -194,59 +192,6 @@ func parseFeed(b []byte) ([]Article, error) {
 		}
 	}
 	return out, nil
-}
-
-type City struct {
-	Name      string  `json:"name"`
-	Country   string  `json:"country"`
-	Latitude  float64 `json:"latitude"`
-	Longitude float64 `json:"longitude"`
-}
-
-func (s *Service) Cities(query string) ([]City, error) {
-	if len([]rune(strings.TrimSpace(query))) < 2 {
-		return nil, errors.New("enter at least two characters")
-	}
-	b, err := fetch("https://geocoding-api.open-meteo.com/v1/search?count=10&name=" + url.QueryEscape(query))
-	if err != nil {
-		return nil, err
-	}
-	var r struct {
-		Results []City `json:"results"`
-	}
-	err = json.Unmarshal(b, &r)
-	return r.Results, err
-}
-
-type WeatherResult struct {
-	Temperature float64 `json:"temperature"`
-	Code        int     `json:"code"`
-	Wind        float64 `json:"wind"`
-	Time        string  `json:"time"`
-}
-
-func (s *Service) Weather(lat, lon float64) (WeatherResult, error) {
-	var out WeatherResult
-	if lat < -90 || lat > 90 || lon < -180 || lon > 180 {
-		return out, errors.New("invalid coordinates")
-	}
-	address := fmt.Sprintf("https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&current=temperature_2m,weather_code,wind_speed_10m", strconv.FormatFloat(lat, 'f', 5, 64), strconv.FormatFloat(lon, 'f', 5, 64))
-	b, err := fetch(address)
-	if err != nil {
-		return out, err
-	}
-	var r struct {
-		Current struct {
-			Temperature float64 `json:"temperature_2m"`
-			Code        int     `json:"weather_code"`
-			Wind        float64 `json:"wind_speed_10m"`
-			Time        string  `json:"time"`
-		} `json:"current"`
-	}
-	if err = json.Unmarshal(b, &r); err != nil {
-		return out, err
-	}
-	return WeatherResult{r.Current.Temperature, r.Current.Code, r.Current.Wind, r.Current.Time}, nil
 }
 
 type Quote struct {

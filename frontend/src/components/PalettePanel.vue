@@ -2,7 +2,7 @@
 import { computed, getCurrentInstance, nextTick, onUnmounted, ref, watch } from "vue";
 import { Call } from "@wailsio/runtime";
 import { getTool, searchIndex } from "../tools/registry";
-import { toolName } from "../lib/search";
+import { createLatestSearch, stableSearchResults, toolName } from "../lib/search";
 import {
   commandAliases,
   commandScopes,
@@ -17,7 +17,18 @@ import { useI18n } from "../i18n/i18n";
 import type { ToolManifest } from "../tools/types";
 import { listChats } from "../tools/impl/ai.chat/chatstore";
 import { def, pathFor, sections } from "../workbench/preferences";
-import { fullSearch, lang, entry, persist, parseTask, permissions, errorText, dayKey, hm } from "../workbench/store";
+import {
+  findLocal,
+  fullSearch,
+  lang,
+  entry,
+  persist,
+  parseTask,
+  permissions,
+  errorText,
+  dayKey,
+  hm,
+} from "../workbench/store";
 import ToolGlyph from "../workbench/tools/ToolGlyph.vue";
 import { featured } from "../tools/catalog";
 import { pinnedTools, togglePinned } from "../workbench/tools/pins";
@@ -37,7 +48,8 @@ const input = ref<HTMLInputElement>(),
 const error = ref(""),
   feedback = ref(""),
   busy = ref(false),
-  searching = ref(false),
+  recordSearching = ref(false),
+  chatSearching = ref(false),
   composing = ref(false);
 const q = computed(() => query.value.trim());
 const scopeLabel = (key: CommandScope) =>
@@ -57,8 +69,11 @@ type Row = {
   action?: "task" | "note" | "inbox";
 };
 type Group = { id: string; label: string; rows: Row[] };
-const matches = ref<Row[]>([]),
+const recordMatches = ref<Row[]>([]),
+  chatMatches = ref<Row[]>([]),
   flows = ref<Row[]>([]);
+const searching = computed(() => recordSearching.value || chatSearching.value);
+const matches = computed(() => uniqueCommandRows([...recordMatches.value, ...chatMatches.value]));
 const types: Record<string, string> = { task: "tasks", note: "notes", event: "calendar", habit: "habits", inbox: "inbox" };
 function toolRow(tool: ToolManifest): Row {
   return {
@@ -173,43 +188,66 @@ const rowDomId = (id: string) => `${uid}-${encodeURIComponent(id)}`;
 watch(results, (rows) => {
   selectedId.value = commandSelection(rows, selectedId.value);
 });
-let revision = 0,
-  session = 0;
-watch([q, scope], ([term, area], _old, cleanup) => {
-  const rev = ++revision;
-  matches.value = [];
-  selectedId.value = "";
-  error.value = "";
-  feedback.value = "";
-  searching.value = false;
-  if (list.value) list.value.scrollTop = 0;
-  if (!term || (area !== "all" && area !== "workspace")) return;
-  searching.value = true;
-  const timer = setTimeout(async () => {
-    const [records, chats] = await Promise.all([fullSearch(term).catch(() => []), listChats(term).catch(() => [])]);
-    if (rev !== revision) return;
-    matches.value = [
-      ...records.slice(0, 10).map((record) => ({
-        id: "record-" + record.id,
-        label: record.title,
-        desc: def(types[record.kind]).label,
-        icon: def(types[record.kind]).icon,
-        path: pathFor(types[record.kind]) + (record.kind === "note" ? "?item=" : "?edit=") + encodeURIComponent(record.id),
-      })),
-      ...chats.slice(0, 6).map((chat) => ({
-        id: "chat-" + chat.id,
-        label: chat.title,
-        desc: lang("AI 对话", "AI chat"),
-        icon: "sparkles",
-        path: "/workspace/ai?chat=" + encodeURIComponent(chat.id),
-      })),
-    ];
-    searching.value = false;
-  }, 130);
-  cleanup(() => clearTimeout(timer));
+let session = 0;
+function recordRows(records: ReturnType<typeof findLocal>): Row[] {
+  return records.slice(0, 10).map((record) => ({
+    id: "record-" + record.id,
+    label: record.title,
+    desc: def(types[record.kind]).label,
+    icon: def(types[record.kind]).icon,
+    path: pathFor(types[record.kind]) + (record.kind === "note" ? "?item=" : "?edit=") + encodeURIComponent(record.id),
+  }));
+}
+const recordSearch = createLatestSearch({
+  delay: 90,
+  search: fullSearch,
+  result: (records) => {
+    recordMatches.value = recordRows(
+      stableSearchResults(
+        recordMatches.value.map((row) => row.id.slice("record-".length)),
+        records,
+      ),
+    );
+  },
+  pending: (value) => {
+    recordSearching.value = value;
+  },
 });
+const chatSearch = createLatestSearch({
+  delay: 320,
+  search: listChats,
+  result: (chats) => {
+    chatMatches.value = chats.slice(0, 6).map((chat) => ({
+      id: "chat-" + chat.id,
+      label: chat.title,
+      desc: lang("AI 对话", "AI chat"),
+      icon: "sparkles",
+      path: "/workspace/ai?chat=" + encodeURIComponent(chat.id),
+    }));
+  },
+  pending: (value) => {
+    chatSearching.value = value;
+  },
+});
+watch(
+  [q, scope],
+  ([term, area]) => {
+    selectedId.value = "";
+    error.value = "";
+    feedback.value = "";
+    chatMatches.value = [];
+    if (list.value) list.value.scrollTop = 0;
+    const enabled = !!term && (area === "all" || area === "workspace");
+    // Already loaded workspace records appear before either asynchronous provider.
+    recordMatches.value = enabled ? recordRows(findLocal(term)) : [];
+    recordSearch.update(enabled ? term : "");
+    chatSearch.update(enabled ? term : "");
+  },
+  { flush: "sync" },
+);
 onUnmounted(() => {
-  revision++;
+  recordSearch.dispose();
+  chatSearch.dispose();
   session++;
 });
 async function reset() {

@@ -18,7 +18,7 @@
 
 </div>
 
-> **OmniKit 0.2.0** · [更新日志](CHANGELOG.md#020---2026-12-26) · [下载安装](#安装)
+> **OmniKit 0.2.1** · [更新日志](CHANGELOG.md#021---2026-12-27) · [下载安装](#安装)
 
 ## 个人工作台
 
@@ -84,14 +84,14 @@
 
 ## 安装
 
-**最新版本：[OmniKit 0.2.0](https://github.com/daemonx666/omnikit/releases/tag/v0.2.0)**（预览版，2026-12-26）· [全部版本](https://github.com/daemonx666/omnikit/releases)
+**最新版本：[OmniKit 0.2.1](https://github.com/daemonx666/omnikit/releases/tag/v0.2.1)**（预览版，2026-12-27）· [全部版本](https://github.com/daemonx666/omnikit/releases)
 
 | 系统 | 下载 |
 |---|---|
-| macOS 12+（Apple 芯片原生版，M 系列） | [OmniKit-0.2.0-macos-arm64.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-macos-arm64.dmg) |
-| macOS 12+（通用版，兼容 Intel 和 Apple 芯片） | [OmniKit-0.2.0-macos-universal.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-macos-universal.dmg) |
-| Windows 10/11 x64，安装版 | [OmniKit-0.2.0-windows-x64-setup.exe](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-windows-x64-setup.exe) |
-| Windows 10/11 x64，免安装 | [OmniKit-0.2.0-windows-x64.zip](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-windows-x64.zip) |
+| macOS 12+（Apple 芯片原生版，M 系列） | [OmniKit-0.2.1-macos-arm64.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.1/OmniKit-0.2.1-macos-arm64.dmg) |
+| macOS 12+（通用版，兼容 Intel 和 Apple 芯片） | [OmniKit-0.2.1-macos-universal.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.1/OmniKit-0.2.1-macos-universal.dmg) |
+| Windows 10/11 x64，安装版 | [OmniKit-0.2.1-windows-x64-setup.exe](https://github.com/daemonx666/omnikit/releases/download/v0.2.1/OmniKit-0.2.1-windows-x64-setup.exe) |
+| Windows 10/11 x64，免安装 | [OmniKit-0.2.1-windows-x64.zip](https://github.com/daemonx666/omnikit/releases/download/v0.2.1/OmniKit-0.2.1-windows-x64.zip) |
 
 - **macOS** — 打开磁盘映像，把 OmniKit 拖入「应用程序」。如果系统提示无法验证开发者，请先核对下载来源和校验值，再使用系统的「隐私与安全性」设置。
 - **Windows：** 安装版不需要管理员权限，装在 `%LOCALAPPDATA%\Programs\OmniKit`；.zip 解压即用。文件暂未签名，如果 SmartScreen 提示“Windows 已保护你的电脑”，点 **更多信息 → 仍要运行**。

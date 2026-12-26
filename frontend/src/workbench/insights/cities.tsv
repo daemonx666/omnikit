@@ -1,0 +1,1714 @@
+# City names and coordinates adapted from GeoNames cities15000, 2026-12-26. CC BY 4.0.
+# https://download.geonames.org/export/dump/cities15000.zip · https://creativecommons.org/licenses/by/4.0/
+# Selected locations, simplified names and aliases, coordinates rounded to four decimal places.
+# zh en country admin1 latitude longitude [aliases]
+上海	Shanghai	CN	上海	31.2222	121.4581
+重庆	Chongqing	CN	重庆	29.5603	106.5577	重慶
+成都	Chengdu	CN	四川	30.6667	104.0667
+北京	Beijing	CN	北京	39.9075	116.3972
+广州	Guangzhou	CN	广东	23.1167	113.25	廣州
+深圳	Shenzhen	CN	广东	22.5455	114.0683
+伊斯坦布尔	Istanbul	TR		41.0138	28.9497	yisitanbuer
+天津	Tianjin	CN	天津	39.1422	117.1767
+武汉	Wuhan	CN	湖北	30.5833	114.2667	武漢
+西安	Xi'an	CN	陕西	34.2583	108.9286
+孟买	Mumbai	IN		19.0728	72.8826	孟買 mengmai
+圣保罗	Sao Paulo	BR		-23.5475	-46.6361	聖保羅 shengbaoluo
+墨西哥城	Mexico City	MX		19.4285	-99.1277	moxigecheng
+杭州	Hangzhou	CN	浙江	30.2936	120.1614
+莫斯科	Moscow	RU		55.752	37.6178	mosike
+达卡	Dhaka	BD		23.7104	90.4074	達卡 daka
+首尔	Seoul	KR		37.566	126.9784	首爾 shouer
+哈尔滨	Harbin	CN	黑龙江	45.75	126.65	哈爾濱 haerbin
+东京	Tokyo	JP		35.6895	139.6917	東京 dongjing
+东莞	Dongguan	CN	广东	23.018	113.7487	東莞
+开罗	Cairo	EG		30.0626	31.2497	開羅 kailuo
+合肥	Hefei	CN	安徽	31.8639	117.2808
+潍坊	Weifang	CN	山东	36.71	119.1019	濰坊
+南京	Nanjing	CN	江苏	32.0617	118.7778
+沈阳	Shenyang	CN	辽宁	41.7922	123.4328	瀋陽
+佛山	Foshan	CN	广东	23.0268	113.1315
+伦敦	London	GB		51.5085	-0.1257	倫敦 lundun
+纽约	New York	US		40.7143	-74.006	紐約
+雅加达	Jakarta	ID		-6.2146	106.8451	雅加達 yajiada
+济南	Jinan	CN	山东	36.6683	116.9972	濟南
+河内	Hanoi	VN		21.0245	105.8412	河內
+台北	Taipei	TW		25.0531	121.5264	taibei
+利马	Lima	PE		-12.0432	-77.0282	利馬
+大连	Dalian	CN	辽宁	38.9122	121.6022	大連
+香港	Hong Kong	HK		22.2783	114.1747	xianggang
+吴忠	Wuzhong	CN	宁夏	37.9867	106.201
+青岛	Qingdao	CN	山东	36.0649	120.3804	青島
+烟台	Yantai	CN	山东	37.4765	121.4408	煙臺
+苏州	Suzhou	CN	江苏	31.3041	120.5954	蘇州
+郑州	Zhengzhou	CN	河南	34.7578	113.6486	鄭州
+南宁	Nanning	CN	广西	22.8167	108.3167	南寧
+昆明	Kunming	CN	云南	25.0389	102.7183
+石家庄	Shijiazhuang	CN	河北	38.0414	114.4786	石家莊
+长春	Changchun	CN	吉林	43.88	125.3228	長春
+浦东	Pudong	CN	上海	31.24	121.5009
+悉尼	Sydney	AU		-33.8678	151.2073	xini
+新加坡	Singapore	SG		1.2897	103.8501	xinjiapo
+墨尔本	Melbourne	AU		-37.814	144.9633	墨爾本 moerben
+太原	Taiyuan	CN	山西	37.8694	112.5603
+曼谷	Bangkok	TH		13.754	100.5014	mangu
+淄博	Zibo	CN	山东	36.7906	118.0633
+厦门	Xiamen	CN	福建	24.4798	118.0819	廈門
+扬州	Yangzhou	CN	江苏	32.3972	119.4358	揚州
+淮安	Huai'an	CN	江苏	33.5886	119.0192
+贵阳	Guiyang	CN	贵州	26.5833	106.7167	貴陽
+无锡	Wuxi	CN	江苏	31.5689	120.2886	無錫
+兰州	Lanzhou	CN	甘肃	36.057	103.8399	蘭州
+福州	Fuzhou	CN	福建	26.0614	119.3061
+乌鲁木齐	Urumqi	CN	新疆	43.801	87.6005	烏魯木齊 wulumuqi
+新北	New Taipei City	TW		25.062	121.457	xinbei
+中山	Zhongshan	CN	广东	22.5231	113.3791
+汕头	Shantou	CN	广东	23.3549	116.6788	汕頭
+洛杉矶	Los Angeles	US		34.0522	-118.2437	洛杉磯 luoshanji
+迪拜	Dubai	AE		25.0772	55.3093	dibai
+宁波	Ningbo	CN	浙江	29.8782	121.5494	寧波
+浦阳	Puyang	CN	浙江	29.4568	119.8887
+十堰	Shiyan	CN	湖北	32.6475	110.7781
+呼和浩特	Hohhot	CN	内蒙古	40.8106	111.6522	huhehaote
+柏林	Berlin	DE		52.5244	13.4105	bailin
+唐山	Tangshan	CN	河北	39.6438	118.1832
+吕梁	Lueliang	CN	山西	37.5192	111.1444
+鞍山	Anshan	CN	辽宁	41.1236	122.99
+常州	Changzhou	CN	江苏	31.7736	119.954
+釜山	Busan	KR		35.1017	129.03	fushan
+马德里	Madrid	ES		40.4165	-3.7026	馬德里 madeli
+大同	Datong	CN	山西	40.0936	113.2914
+长沙	Changsha	CN	湖南	28.1987	112.9709	長沙
+淮南	Huainan	CN	安徽	32.6264	116.9969
+海口	Haikou	CN	海南	20.0342	110.3465
+恵州	Huizhou	CN	广东	23.1115	114.4152
+布宜诺斯艾利斯	Buenos Aires	AR		-34.6131	-58.3772	布宜諾斯艾利斯 buyinuosiailisi
+银川	Yinchuan	CN	宁夏	38.4681	106.2731	銀川
+台中	Taichung	TW		24.1469	120.6839	taizhong
+多伦多	Toronto	CA		43.6533	-79.3839	多倫多 duolunduo
+布里斯班	Brisbane	AU		-27.4679	153.0281	bulisiban
+包头	Baotou	CN	内蒙古	40.6516	109.8439	包頭
+大阪	Osaka	JP		34.6938	135.5011	daban
+临沂	Linyi	CN	山东	35.0631	118.3428	臨沂
+保定	Baoding	CN	河北	38.8729	115.4625
+高雄	Kaohsiung	TW		22.6163	120.3133	gaoxiong
+闵行	Minhang	CN	上海	31.1088	121.3747
+巴中	Bazhong	CN	四川	31.8694	106.7443
+芝加哥	Chicago	US		41.85	-87.65	zhijiage
+温州	Wenzhou	CN	浙江	27.9994	120.6668
+云浮	Yunfu	CN	广东	22.9279	112.0381	雲浮
+西宁	Xining	CN	青海	36.6255	101.7574	西寧
+南昌	Nanchang	CN	江西	28.684	115.8531
+罗马	Rome	IT		41.8919	12.5113	羅馬
+绍兴	Shaoxing	CN	浙江	30.0024	120.5786	紹興
+南通	Nantong	CN	江苏	32.0303	120.8747
+宝山	Baoshan	CN	上海	31.4084	121.4896
+珠海	Zhuhai	CN	广东	22.2769	113.5678
+鄂尔多斯	Ordos	CN	内蒙古	39.6086	109.7816
+巴黎	Paris	FR		48.8534	2.3488	bali
+庆阳	Qingyang	CN	甘肃	35.7098	107.6445
+昆山	Kunshan	CN	江苏	31.3776	120.9543	崑山
+遵义	Zunyi	CN	贵州	27.6867	106.9072	遵義
+连云港	Lianyungang	CN	江苏	34.5984	119.2156	連雲港
+普宁	Puning	CN	广东	23.3107	116.1687	普寧
+赣州	Ganzhou	CN	江西	25.8466	114.9326	贛州
+松江	Songjiang	CN	上海	31.0344	121.2233
+揭阳	Jieyang	CN	广东	23.5418	116.3658	揭陽
+吉林	Jilin	CN	吉林	43.8465	126.5608
+嘉定	Jiading	CN	上海	31.3858	121.2446
+商丘	Shangqiu	CN	河南	34.4143	115.6561
+南充	Nanchong	CN	四川	30.7951	106.0847
+台南	Tainan	TW		22.9926	120.2051	臺南
+南阳	Nanyang	CN	河南	33.0052	112.5466	南陽
+江门	Jiangmen	CN	广东	22.5833	113.0833	江門
+阜阳	Fuyang	CN	安徽	32.9	115.8167	阜陽
+巴彦淖尔	Bayan Nur	CN	内蒙古	40.7414	107.386
+程堂村	Chengtangcun	CN	山东	35.0836	117.1907
+潮州	Chaozhou	CN	广东	23.654	116.6226
+清远	Qingyuan	CN	广东	23.7	113.0333	清遠
+泰安	Tai'an	CN	山东	36.1853	117.12
+宿州	Suzhou	CN	安徽	33.6361	116.9789
+六安	Lu'an	CN	安徽	31.7356	116.5169
+盐城	Yancheng	CN	江苏	33.3575	120.1573	鹽城
+泰州	Taizhou	CN	江苏	32.4907	119.9081
+大庆	Daqing	CN	黑龙江	46.5833	125.0	大慶
+马尼拉	Manila	PH		14.6042	120.9822	馬尼拉
+芜湖	Wuhu	CN	安徽	31.3526	118.4295	蕪湖
+达州	Dazhou	CN	四川	31.2106	107.4631	達州
+桂林	Guilin	CN	广西	25.2802	110.2964
+肇庆	Zhaoqing	CN	广东	23.0489	112.4609	肇慶
+绵阳	Mianyang	CN	四川	31.4678	104.6817	綿陽
+奥克兰	Auckland	NZ		-36.8485	174.7635
+万州区	Wanzhou	CN	重庆	30.7645	108.3959
+莆田	Putian	CN	福建	25.4394	119.0103
+锦州	Jinzhou	CN	辽宁	41.1078	121.1417	錦州
+台州	Taizhou	CN	浙江	28.6627	121.4331
+义乌	Yiwu	CN	浙江	29.3151	120.0768
+泉州	Quanzhou	CN	福建	24.9139	118.5858
+金华	Jinhua	CN	浙江	29.1068	119.6442	金華
+慈溪	Cixi	CN	浙江	30.1764	121.2457
+常徳	Changde	CN	湖南	29.0321	111.6984
+吉隆坡	Kuala Lumpur	MY		3.1412	101.6865	jilongpo
+开封	Kaifeng	CN	河南	34.7986	114.3074	開封
+宝鸡	Baoji	CN	陕西	34.3678	107.237	寶雞
+宿迁	Suqian	CN	江苏	33.9492	118.2958
+柳州	Liuzhou	CN	广西	24.324	109.407
+张家港	Zhangjiagang	CN	江苏	31.865	120.5389
+信阳	Xinyang	CN	河南	32.1228	114.0656	信陽
+晋江	Jinjiang	CN	福建	24.8198	118.5742	晉江
+亳州	Bozhou	CN	安徽	33.8772	115.7703
+曲靖	Qujing	CN	云南	25.4833	103.7833
+湛江	Zhanjiang	CN	广东	21.2339	110.3875
+抚顺	Fushun	CN	辽宁	41.8867	123.9436	撫順
+洛阳	Luoyang	CN	河南	34.6735	112.4368	洛陽
+关口	Guankou	CN	湖南	28.1586	113.6271
+廉江	Lianjiang	CN	广东	21.6467	110.2817
+邯郸	Handan	CN	河北	36.61	114.4876	邯鄲
+宜昌	Yichang	CN	湖北	30.7144	111.2847
+菏泽	Heze	CN	山东	35.2393	115.4736	菏澤
+六盘水	Liupanshui	CN	贵州	26.5944	104.8333	六盤水
+茂名	Maoming	CN	广东	21.6663	110.9136
+钦州	Qinzhou	CN	广西	21.9825	108.6506	欽州
+漯河	Luohe	CN	河南	33.5742	114.0326
+襄阳	Xiangyang	CN	湖北	32.0422	112.1448	襄陽
+阳江	Yangjiang	CN	广东	21.8556	111.9627	陽江
+青浦	Qingpu	CN	上海	31.1539	121.1141
+许昌	Xuchang	CN	河南	34.0319	113.863
+自贡	Zigong	CN	四川	29.3416	104.7769	自貢
+徐州	Xuzhou	CN	江苏	34.2044	117.2839
+内江	Neijiang	CN	四川	29.5835	105.0622	內江
+赫山	Heshan	CN	湖南	28.5694	112.3473
+济宁	Jining	CN	山东	35.405	116.5814	濟寧
+普陀	Putuo	CN	上海	31.251	121.3897
+聊城	Liaocheng	CN	山东	36.4506	116.0025
+晋中	Jinzhong	CN	山西	37.684	112.7547
+长治	Changzhi	CN	山西	36.1839	113.1053	長治
+天水	Tianshui	CN	甘肃	34.5795	105.7424
+杨浦	Yangpu	CN	上海	31.2619	121.519
+渭南	Weinan	CN	陕西	34.5035	109.5089
+嘉兴	Jiaxing	CN	浙江	30.7522	120.75	嘉興
+中卫	Zhongwei	CN	宁夏	37.5113	105.1907	中衛
+盘锦	Panjin	CN	辽宁	41.121	122.0739
+九江	Jiujiang	CN	江西	29.7048	116.0021
+安阳	Anyang	CN	河南	36.096	114.3828
+奉贤	Fengxiang	CN	上海	30.8584	121.4678
+毕节	Bijie	CN	贵州	27.3019	105.2863	畢節
+株洲	Zhuzhou	CN	湖南	27.8333	113.15
+瑞安	Rui'an	CN	浙江	27.7761	120.6586
+邹城	Zoucheng	CN	山东	35.4006	116.9656
+上饶	Shangrao	CN	江西	28.4518	117.9429	上饒
+淮北	Huaibei	CN	安徽	33.9744	116.7917
+徐汇	Xuhui	CN	上海	31.1959	121.4471
+眉山	Meishan	CN	四川	30.0439	103.837
+抚州	Fuzhou	CN	江西	27.96	116.3333	撫州
+贵港	Guigang	CN	广西	23.116	109.5947	貴港
+衡阳	Hengyang	CN	湖南	26.8895	112.6189	衡陽
+玉林	Yulin	CN	广西	22.6305	110.1469
+荆州	Jingzhou	CN	湖北	30.3503	112.1903	荊州
+新乡	Xinxiang	CN	河南	35.1903	113.8015
+宜春	Yichun	CN	江西	27.8333	114.4
+咸阳	Xianyang	CN	陕西	34.3378	108.7026	咸陽
+三亚	Sanya	CN	海南	18.2543	109.5095	三亞
+韶关	Shaoguan	CN	广东	24.8	113.5833	韶關
+竜岩	Longyan	CN	福建	25.0749	117.0178
+永州	Yongzhou	CN	湖南	26.4239	111.6131
+湖州	Huzhou	CN	浙江	30.8703	120.0933
+信宜	Xinyi	CN	广东	22.373	110.9475
+武威	Wuwei	CN	甘肃	37.9267	102.632
+汉中	Hanzhong	CN	陕西	33.0751	107.0221	漢中
+贺州	Hezhou	CN	广西	24.4036	111.5667	賀州
+东营	Dongying	CN	山东	37.4627	118.4917	東營
+泸州	Luzhou	CN	四川	28.8903	105.4257	瀘州
+梅州	Meizhou	CN	广东	24.2886	116.1177
+岳阳	Yueyang	CN	湖南	29.3745	113.0948
+莱芜	Laiwu	CN	山东	36.1928	117.6569	萊蕪
+平顶山	Pingdingshan	CN	河南	33.7309	113.3155	平頂山
+蚌埠	Bengbu	CN	安徽	32.9408	117.3608
+三河	Sanhe	CN	河北	39.9805	117.0689
+湘潭	Xiangtan	CN	湖南	27.85	112.9
+临汾	Linfen	CN	山西	36.0889	111.5189	臨汾
+镇江	Zhenjiang	CN	江苏	32.2109	119.4551	鎮江
+葫芦岛	Huludao	CN	辽宁	40.7524	120.8355
+保山	Baoshan	CN	云南	25.1163	99.1637
+承德	Chengde	CN	河北	40.9519	117.9588
+来宾	Laibin	CN	广西	23.7474	109.2222	來賓
+孝感	Xiaogan	CN	湖北	30.9269	113.9222
+吴川	Wuchuan	CN	广东	21.4571	110.7659
+资阳	Ziyang	CN	四川	30.1211	104.6481
+衢州	Quzhou	CN	浙江	28.9594	118.8686
+萍乡	Pingxiang	CN	江西	27.6167	113.8535	萍鄉
+舟山	Zhoushan	CN	浙江	29.9887	122.2049
+齐齐哈尔	Qiqihar	CN	黑龙江	47.3392	123.9615	齊齊哈爾
+安康	Ankang	CN	陕西	32.68	109.0172
+廊坊	Langfang	CN	河北	39.5208	116.7147
+拉萨	Lhasa	CN	西藏	29.65	91.1	拉薩 lasa
+焦作	Jiaozuo	CN	河南	35.2392	113.2391
+本渓	Benxi	CN	辽宁	41.2886	123.765
+万州	Wanxian	CN	重庆	30.816	108.3741
+广安	Guang'an	CN	四川	30.4741	106.637
+威海	Weihai	CN	山东	37.5091	122.1136
+上虞	Shangyu	CN	浙江	30.0156	120.8711
+新余	Xinyu	CN	江西	27.8043	114.9334
+宜宾	Yibin	CN	四川	28.7593	104.6399	宜賓
+太仓	Taicang	CN	江苏	31.4478	121.0939
+金山	Jinshan	CN	上海	30.8356	121.2937
+郴州	Chenzhou	CN	湖南	25.8	113.0333
+丹东	Dandong	CN	辽宁	40.1292	124.3947	丹東
+安庆	Anqing	CN	安徽	30.5136	117.0472	安慶
+邢台	Xingtai	CN	河北	37.0622	114.4927
+昭通	Zhaotong	CN	云南	27.3167	103.7167
+攀枝花	Panzhihua	CN	四川	26.5851	101.7128
+滁州	Chuzhou	CN	安徽	32.3219	118.2978
+宣城	Xuancheng	CN	安徽	30.9525	118.7553
+安顺	Anshun	CN	贵州	26.25	105.9333	安順
+梧州	Wuzhou	CN	广西	23.4805	111.2885
+秦皇岛	Qinhuangdao	CN	河北	39.941	119.5894	秦皇島
+邵阳	Shaoyang	CN	湖南	27.2382	111.4621	邵陽
+鹤岗	Hegang	CN	黑龙江	47.3473	130.2903	鶴崗
+阿姆斯特丹	Amsterdam	NL		52.374	4.8897	amusitedan
+马鞍山	Ma'anshan	CN	安徽	31.6858	118.5101
+石嘴山	Shizuishan	CN	宁夏	38.9808	106.3892
+德阳	Deyang	CN	四川	31.1302	104.382	德陽
+阳泉	Yangquan	CN	山西	37.8575	113.5633	陽泉
+驻马店	Zhumadian	CN	河南	32.9838	114.0259
+长宁	Changning	CN	上海	31.2174	121.421
+张家口	Zhangjiakou	CN	河北	40.7834	114.8714	張家口
+阜新	Fuxin	CN	辽宁	42.0156	121.6589
+长沙	Changsha	CN	广东	22.3812	112.6849
+黄石	Huangshi	CN	湖北	30.2471	115.0481
+辽阳	Liaoyang	CN	辽宁	41.2719	123.1731	遼陽
+虹口	Hongkou	CN	上海	31.25	121.4892
+百色	Baise	CN	广西	23.8901	106.6268
+滨州	Binzhou	CN	山东	37.3667	118.0167	濱州
+运城	Yuncheng	CN	山西	35.0231	110.9928	運城
+德州	Dezhou	CN	山东	37.4466	116.3671
+三门峡	Sanmenxia	CN	河南	34.7808	111.1929	三門峽
+鄂州	E'zhou	CN	湖北	30.3961	114.8865
+牡丹江	Mudanjiang	CN	黑龙江	44.548	129.6259
+乐山	Leshan	CN	四川	29.5623	103.7639	樂山
+日照	Rizhao	CN	山东	35.4141	119.5291
+遂宁	Suining	CN	四川	30.508	105.5733	遂寧
+黄浦	Huangpu	CN	上海	31.2378	121.4781
+濮阳	Puyang	CN	河南	35.7564	115.0436	濮陽
+澳门	Macau	MO		22.2006	113.5461	澳門 aomen
+崇明	Chongming	CN	上海	31.6185	121.6962
+鹤壁	Hebi	CN	河南	35.7323	114.2862	鶴壁
+荆门	Jingmen	CN	湖北	31.0336	112.2047	荊門
+四平	Siping	CN	吉林	43.1614	124.3778
+随州	Suizhou	CN	湖北	31.7111	113.3631	隨州
+池州	Chizhou	CN	安徽	30.6613	117.4778
+雅安	Ya'an	CN	四川	29.9852	102.999
+三明	Sanming	CN	福建	26.2486	117.6186
+双鸭山	Shuangyashan	CN	黑龙江	46.6769	131.1327	雙鴨山
+栾城	Luancheng	CN	河北	37.8845	114.6463
+蒙自	Mengzi	CN	云南	23.3678	103.3821
+営口	Yingkou	CN	辽宁	40.6647	122.2318
+漳州	Zhangzhou	CN	福建	24.5133	117.6556
+东胜	Dongsheng	CN	内蒙古	39.8161	109.9776
+石河子	Shihezi	CN	新疆	44.3023	86.0369
+文昌	Wenchang	CN	海南	19.5516	110.8028
+楚雄	Chuxiong	CN	云南	25.0364	101.5456
+怀化	Huaihua	CN	湖南	27.5634	110.004	懷化
+板桥	Banqiao	TW		25.0143	121.4672	板橋
+乌兰察布	Ulanqab	CN	内蒙古	40.993	113.133
+佳木斯	Jiamusi	CN	黑龙江	46.7971	130.3112
+库尔勒	Korla	CN	新疆	41.7606	86.1523
+万宁	Wanning	CN	海南	18.7993	110.3841	万寧 萬寧
+忻州	Xinzhou	CN	山西	38.4092	112.7333
+平度	Pingdu	CN	山东	36.7844	119.9464
+吉安	Ji'an	CN	江西	27.1172	114.9793
+阿克苏	Aqsu	CN	新疆	41.1842	80.2792
+塘沽	Tanggu	CN	天津	39.0211	117.6469
+商洛	Shangluo	CN	陕西	33.8667	109.9306
+琼海	Qionghai	CN	海南	19.2425	110.4642	瓊海
+沧州	Cangzhou	CN	河北	38.3112	116.8533	滄州
+原平	Yuanping	CN	山西	38.7153	112.7575
+北海	Beihai	CN	广西	21.4835	109.1155
+衡水	Hengshui	CN	河北	37.7391	115.6835
+大兴安岭	Daxing'anling	CN	黑龙江	52.3338	124.7124
+广元	Guangyuan	CN	四川	32.442	105.823	廣元
+咸宁	Xianning	CN	湖北	29.8435	114.322
+通化	Tonghua	CN	吉林	41.7197	125.9264
+屯门	Tuen Mun	HK		22.3917	113.9716	屯門 tunmen
+张掖	Zhangye	CN	甘肃	38.9342	100.4517	張掖
+喀什	Kashgar	CN	新疆	39.4672	75.9868
+周口	Zhoukou	CN	河南	33.6147	114.6499
+平凉	Pingliang	CN	甘肃	35.5392	106.6861	平涼
+密州	Zhucheng	CN	山东	35.9947	119.3975
+娄底	Loudi	CN	湖南	27.7344	111.9944	婁底
+沙田	Sha Tin	HK		22.3833	114.1833	shatian
+汕尾	Shanwei	CN	广东	22.782	115.3475
+碱水	Jianshui	CN	云南	24.2774	101.224
+西昌	Xichang	CN	四川	27.8964	102.2634
+晋城	Jincheng	CN	山西	35.5022	112.8328	晉城
+桃园	Taoyuan	TW		24.9937	121.297
+延安	Yan'an	CN	陕西	36.5989	109.4917
+景德镇	Jingdezhen	CN	江西	29.2947	117.2079
+南平	Nanping	CN	福建	26.645	118.1736
+龙山	Longshan	CN	吉林	42.8854	125.1367
+河源	Heyuan	CN	广东	23.7333	114.6833
+黄山	Huangshan	CN	安徽	29.7114	118.3125
+铁岭	Tieling	CN	辽宁	42.2931	123.8414	鐵嶺
+新竹	Hsinchu	TW		24.8036	120.9686	xinzhu
+永济	Yongji	CN	山西	34.8661	110.4403
+丽水	Lishui	CN	浙江	28.4604	119.9103	麗水
+文山	Wenshan City	CN	云南	23.3631	104.2505
+八所	Basuo	CN	海南	19.1027	108.6656
+张家界	Zhangjiajie	CN	湖南	29.1294	110.4783	張家界
+麻城	Macheng	CN	湖北	31.1801	115.0221
+朔州	Shuozhou	CN	山西	39.3158	112.4225
+深水埗区	Sham Shui Po	HK		22.3302	114.1595	深水埗區
+宁德	Ningde	CN	福建	26.6617	119.5228
+酒泉	Jiuquan	CN	甘肃	39.7432	98.5174
+黄大仙	Wong Tai Sin	HK		22.35	114.1833	黃大仙 huangdaxian
+定西	Dingxi	CN	甘肃	35.5709	104.623
+九龙城	Kowloon City	HK		22.3305	114.1922	九龍城 jiulongcheng
+铜川	Tongchuan	CN	陕西	34.8988	108.9506
+固原	Guyuan	CN	宁夏	36.0067	106.2808
+朝阳	Chaoyang	CN	辽宁	41.5703	120.4586
+鶏西	Jixi	CN	黑龙江	45.2932	130.9622
+铜陵	Tongling	CN	安徽	30.95	117.7833
+崇左	Chongzuo	CN	广西	22.3816	107.3683
+坦洲	Tanzhou	CN	广东	22.255	113.4669
+合川	Hechuan	CN	重庆	29.9923	106.2646
+宣化	Xuanhua	CN	河北	40.6121	115.0646
+大场	Dachang	CN	上海	31.3087	121.4153
+黄冈	Huanggang	CN	湖北	30.4514	114.8704	黃岡 黄岡
+基隆	Keelung	TW		25.1309	121.7409	jilong
+冀州	Jizhou	CN	河北	37.5505	115.5687
+霍城	Huocheng	CN	新疆	44.053	80.8717
+凤山	Fengshan	TW		22.6266	120.3613	鳳山
+山南	Lhoka	CN	西藏	29.243	91.7724
+锡林浩特	Xilinhot	CN	内蒙古	43.9389	116.0702
+呼伦贝尔	Hulunbuir	CN	内蒙古	49.2114	119.7558
+赤峰	Chifeng	CN	内蒙古	42.2683	118.9636
+七台河	Qitaihe	CN	黑龙江	45.768	130.9953
+葵涌	Kwai Chung	HK		22.3683	114.1388	kuiyong
+河池	Hechi	CN	广西	24.6928	108.0838
+延吉	Yanji	CN	吉林	42.8882	129.5024
+临沧	Lincang	CN	云南	23.8797	100.0945
+兴义	Xingyi	CN	贵州	25.0962	104.9064
+潭头	Tantou	CN	广东	22.7512	113.835
+荃湾	Tsuen Wan	HK		22.3714	114.1133	荃灣
+新德里	New Delhi	IN		28.6214	77.2148	xindeli
+白城	Baicheng	CN	吉林	45.6175	122.833
+连山	Lianshan	CN	辽宁	40.7643	120.8533
+昌邑	Changyi	CN	山东	36.8536	119.3908
+新沂	Xinyi	CN	江苏	34.3842	118.3462
+白银	Baiyin	CN	甘肃	36.547	104.1702	白銀
+高州	Gaozhou	CN	广东	21.9197	110.8568
+秀英	Xiuying	CN	海南	20.0007	110.2936
+邓州	Dengzhou	CN	河南	32.6827	112.0887
+阿图什	Artux	CN	新疆	39.7084	76.1797
+七宝	Qibao	CN	上海	31.1527	121.3569
+新源	Xinyuan	CN	新疆	43.4265	83.2496
+恩施	Enshi	CN	湖北	30.3	109.4833
+唐河	Tanghe	CN	河南	32.6855	112.8323
+防城港	Fangchenggang	CN	广西	21.7694	108.3566
+凯里	Kaili	CN	贵州	26.5858	107.9797	凱裡
+内湖	Neihu	TW		25.0815	121.5881	內湖
+兴宁	Xingning	CN	广东	24.1483	115.7227
+临夏城关镇	Linxia Chengguanzhen	CN	甘肃	35.6003	103.2064
+大埔	Tai Po	HK		22.4501	114.1688	dabu
+吐鲁番	Turpan	CN	新疆	42.9477	89.1789
+伊宁	Ghulja	CN	新疆	43.9151	81.3215
+涪陵	Fuling	CN	重庆	29.71	107.3939
+城中	Chengzhong	CN	湖北	30.9445	113.5528
+东海	Donghai	CN	广东	22.9459	115.642
+嘉义	Chiayi City	TW		23.4792	120.4489
+东台	Dongtai	CN	江苏	32.8523	120.3095
+克拉玛依	Karamay	CN	新疆	45.5847	84.8872	克拉瑪依
+通辽	Tongliao	CN	内蒙古	43.6125	122.2653	通遼
+海东	Nianbo	CN	青海	36.48	102.4164
+集宁	Jining	CN	内蒙古	41.0275	113.1058
+那大	Nada	CN	海南	19.5213	109.579
+绥化	Suihua	CN	黑龙江	46.6481	126.9666	綏化
+北碚	Beibei	CN	重庆	29.8274	106.4364
+石碣	Shijie	CN	广东	23.0955	113.7919
+济源	Jiyuan	CN	河南	35.0891	112.5881
+老河口	Laohekou	CN	湖北	32.3858	111.6678
+顾村	Gucun	CN	上海	31.3493	121.3934
+博乐	Bole	CN	新疆	44.8933	82.0699	博樂
+大理	Dali	CN	云南	25.5847	100.2123
+湘乡	Xiangxiang	CN	湖南	27.7333	112.5333
+永康	Yongkang	TW		23.0244	120.2556
+嘉峪关	Jiayuguan	CN	甘肃	39.8112	98.2862
+长征	Changzheng	CN	上海	31.2391	121.3678
+金昌	Jinchang	CN	甘肃	38.5006	102.1938
+彰化	Chang-hua	TW		24.0733	120.5628	zhanghua
+黄冈	Huanggang	CN	广东	23.677	116.9996
+黑河	Heihe	CN	黑龙江	50.2441	127.4902
+介休	Jiexiu	CN	山西	37.0244	111.9125
+武穴	Wuxue	CN	湖北	29.8506	115.5525
+乌海	Wuhai	CN	内蒙古	39.6844	106.8158	烏海
+龙岗	Longgang	CN	广东	22.7229	114.2633
+鹰潭	Yingtan	CN	江西	28.2333	117.0	鷹潭
+梓潼	Zitong	CN	重庆	30.1782	105.8299
+竹北	Zhubei	TW		24.8383	121.0078
+罗江	Luojiang	CN	四川	31.305	104.5048
+丽江	Lijiang	CN	云南	26.8688	100.2207	麗江
+海拉尔区	Hailar	CN	内蒙古	49.2	119.7
+大良	Daliang	CN	广东	22.8407	113.2503
+八德	Bade	TW		24.9298	121.2837
+巴川	Bachuan	CN	重庆	29.8486	106.0505
+古南	Gunan	CN	重庆	29.0231	106.648
+允景洪	Yunjinghong	CN	云南	22.0148	100.7984
+共和涌	Gongheyong	CN	广东	22.7592	113.7945
+汐止	Xizhi	TW		25.0662	121.6599
+杨行	Yanghang	CN	上海	31.3702	121.4374
+高坪	Gaoping	CN	四川	30.7758	106.1029
+林芝	Nyingchi	CN	西藏	29.6488	94.3551
+元朗	Yuen Long	HK		22.4452	114.0262	yuanlang
+昌吉	Changji	CN	新疆	44.0078	87.3046
+都匀	Duyun	CN	贵州	26.2667	107.5167	都勻
+开远	Kaiyuan	CN	云南	23.6977	103.3037
+冷水江	Lengshuijiang	CN	湖南	27.6881	111.4294
+门头沟	Mentougou	CN	北京	39.9382	116.0931
+泸水	Lushui	CN	云南	25.8232	98.8585
+几江	Jijiang	CN	重庆	29.2899	106.25
+汉丰	Hanfeng	CN	重庆	31.1695	108.4031
+正定	Zhengding	CN	河北	38.145	114.5656
+永川	Yongchuan	CN	重庆	29.3538	105.8939
+合浦	Hepu	CN	广西	21.6592	109.2001
+爱辉	Aihui	CN	黑龙江	49.9795	127.4812
+福鼎	Fuding	CN	福建	27.3273	120.214
+虎门	Humen	CN	广东	22.819	113.6731
+海城	Haicheng	CN	辽宁	40.8516	122.7475
+金山路	Jinshanlu	CN	新疆	47.8505	88.1329
+淡水	Danshui	TW		25.172	121.4429
+桂溪	Guixi	CN	重庆	30.3335	107.3454
+莱州	Laizhou	CN	山东	37.1807	119.9422
+回兴	Huixing	CN	重庆	29.684	106.6149
+昌元	Changyuan	CN	重庆	29.405	105.5883
+香格里拉	Shangri-La	CN	云南	27.8251	99.7078
+阳城	Yangcheng	CN	重庆	29.9997	106.256
+敦煌	Dunhuang	CN	甘肃	40.1667	94.6833
+井岸	Jing'an	CN	广东	22.2107	113.2922
+白山	Baishan	CN	吉林	41.9385	126.4197
+青衣	Tsing Yi Town	HK		22.35	114.1	qingyi
+镇平	Zhenping	CN	河南	33.0346	112.2276
+安达	Anda	CN	黑龙江	46.4487	125.3016
+树林	Shulin	TW		24.9908	121.422	樹林
+真州	Zhenzhou	CN	江苏	32.2803	119.17
+凤城	Fengcheng	CN	重庆	29.8259	107.0602
+九台	Jiutai	CN	吉林	44.1513	125.8298
+荔城	Licheng	CN	广东	23.2955	113.8247
+湾仔	Wan Chai	HK		22.2814	114.1726	灣仔
+松城	Songcheng	CN	福建	26.8819	120.0011
+恒山	Hengshan	CN	黑龙江	45.2084	130.8981
+通州	Tongzhou	CN	北京	39.904	116.6618
+庵埠	Anbu	CN	广东	23.4489	116.6809
+宁洱	Ning'er	CN	云南	23.0405	101.0368
+塔城	Tacheng	CN	新疆	46.7454	82.9585
+枝城	Zhicheng	CN	湖北	30.2956	111.5047
+香港仔	Aberdeen	HK		22.248	114.1529	xianggangzi
+南票	Nanpiao	CN	辽宁	41.0982	120.7479
+荔枝	Lizhi	CN	重庆	29.7032	107.3952
+宜州	Yizhou	CN	广西	24.5	108.6667
+新桥	Xinqiao	CN	上海	31.065	121.3075
+伊春	Yichun	CN	黑龙江	47.7214	128.8753
+梁湖	Lianghu	CN	浙江	29.9915	120.8984
+广水	Guangshui	CN	湖北	31.6199	113.9978
+福安	Fu'an	CN	福建	27.0913	119.6445
+肇东	Zhaodong	CN	黑龙江	46.0522	125.9552
+五家渠	Wujiaqu	CN	新疆	44.1628	87.5217
+三水	Sanshui	CN	广东	23.1549	112.8916
+阳春	Yangchun	CN	广东	22.1667	111.7833
+定州	Dingzhou	CN	河北	38.5147	114.9868
+彭浦	Pengpu	CN	上海	31.2855	121.4367
+澄华	Chenghua	CN	广东	23.4613	116.7701
+龙凤	Longfeng	CN	黑龙江	46.5317	125.1038
+敦化	Dunhua	CN	吉林	43.3695	128.2286
+红岗	Honggang	CN	黑龙江	46.3974	124.8845
+桃州	Taozhou	CN	安徽	30.9064	119.4086
+辛集	Xinji	CN	河北	37.926	115.2191
+台山	Taishan	CN	广东	22.2513	112.7799
+阿城	Acheng	CN	黑龙江	45.5456	126.9519
+海林	Hailin	CN	黑龙江	44.5715	129.3854
+永安	Yong'an	CN	重庆	31.0189	109.4595
+南津	Nanjin	CN	重庆	29.985	106.2653
+界首	Jieshou	CN	安徽	33.2634	115.3611
+玉树	Yushu	CN	青海	33.0012	97.0089
+三合	Sanhe	CN	重庆	29.8686	107.7303
+水寨	Shuizhai	CN	广东	23.9296	115.765
+山海关	Shanhaiguan	CN	河北	40.0012	119.754
+月浦	Yuepu	CN	上海	31.4269	121.4214
+桦甸	Huadian	CN	吉林	42.9721	126.7411
+六枝	Liuzhi	CN	贵州	26.2342	105.426
+乌丹	Wudan	CN	内蒙古	42.9344	119.0239
+巢湖	Chaohu	CN	安徽	31.6	117.8667
+梁平	Liangping	CN	重庆	30.6611	107.7661
+东嘎	Doilungdeqen	CN	西藏	29.655	90.9918
+碣石	Jieshi	CN	广东	22.8103	115.8306
+合江	Hejiang	CN	四川	28.8116	105.8336
+夏阳	Xiayang	CN	上海	31.1497	121.1159
+武夷山	Wuyishan	CN	福建	27.7599	118.0307
+加格达奇区	Jiagedaqi	CN	内蒙古	50.4167	124.1167	加格達奇区 加格達奇區
+惠农区	Huinong	CN	宁夏	39.2333	106.7694
+图木舒克	Tumxuk	CN	新疆	39.8698	79.0612
+市桥	Shiqiao	CN	广东	22.9464	113.3577
+胜利路	Shenglilu	CN	重庆	29.3505	105.8775
+武冈	Wugang	CN	湖南	26.7279	110.632
+扎兰屯	Zhalantun	CN	内蒙古	48.0095	122.7365
+福集	Fuji	CN	四川	29.1482	105.3739
+马街	Majie	CN	云南	25.0319	102.638
+河婆	Hepo	CN	广东	23.4308	115.8299
+尚志	Shangzhi	CN	黑龙江	45.2056	128.0024
+双城	Shuangcheng	CN	黑龙江	45.3798	126.3071
+东阳	Dongyang	CN	浙江	29.2678	120.2253
+南头	Nantou	CN	广东	22.7217	113.2926
+甲子	Jiazi	CN	广东	22.8793	116.0732
+萍乡	Pingxiang	CN	广西	22.0969	106.7567
+耒阳	Leiyang	CN	湖南	26.4024	112.8591
+双龙湖	Shuanglonghu	CN	重庆	29.7162	106.6068
+高境	Gaojing	CN	上海	31.3223	121.4751
+淞南	Songnan	CN	上海	31.3504	121.4822
+腾越	Tengyue	CN	云南	24.9949	98.5128
+沙井	Shajing	CN	广东	22.7463	113.819
+金峰	Jinfeng	CN	江西	28.2385	116.6005
+淡水	Danshui	CN	广东	22.7984	114.4672
+阿拉尔	Ala'er	CN	新疆	40.5418	81.2657
+花地玛堂区	Nossa Senhora de Fatima	CN	广东	22.2077	113.5483	花地瑪堂區
+惠城	Huicheng	CN	广东	23.0385	116.2899
+海门	Haimen	CN	广东	23.1935	116.6122
+榆树	Yushu	CN	吉林	44.8275	126.5406
+员林	Yuanlin	TW		23.9567	120.5761	員林
+乐城	Lecheng	CN	广东	25.128	113.3504
+南村	Nancun	CN	山东	36.5328	120.1339
+宝山	Baoshan	CN	黑龙江	46.5747	131.3932
+罗阳	Luoyang	CN	广东	23.1624	114.2734
+蛟河	Jiaohe	CN	吉林	43.7213	127.3347
+乌达	Wuda	CN	内蒙古	39.4994	106.7117
+祥城	Xiangcheng	CN	云南	25.4669	100.5625
+龙水	Longshui	CN	重庆	29.5656	105.7621
+联合	Lianhe	CN	黑龙江	47.1333	129.2743
+朱泾	Zhujing	CN	上海	30.901	121.1597
+巡场	Xunchang	CN	四川	28.4543	104.715
+南宾	Nanbin	CN	重庆	29.9994	108.1091
+罗店	Luodian	CN	上海	31.4156	121.3344
+韶山	Shaoshan	CN	湖南	27.9167	112.5167
+巫山县	Wushan	CN	重庆	31.0775	109.8764
+顺义	Shunyi	CN	北京	40.1217	116.6478
+龙井	Longjing	CN	吉林	42.7713	129.4231
+古蔺	Gulin	CN	四川	28.0422	105.8104
+大沙	Dasha	CN	广东	23.1104	113.4418
+牙克石	Yakeshi	CN	内蒙古	49.2833	120.7333
+新东涌坑	San Tung Chung Hang	HK		22.2787	113.9431	新東涌坑 xindongyongkeng
+白沙	Baisha	CN	重庆	29.0623	106.1189
+安流	Anliu	CN	广东	23.6982	115.6795
+天福	Tianfu	CN	山东	37.2637	122.0523
+三峡	Sanxia	TW		24.9345	121.3714	三峽
+桥头	Qiaotou	CN	青海	36.935	101.6736
+余姚	Yuyao	CN	浙江	30.05	121.1494
+东涌	Tung Chung	HK		22.2878	113.9424	東涌 dongyong
+肇州	Zhaozhou	CN	黑龙江	45.706	125.2661
+万盛	Wansheng	CN	重庆	28.9629	106.9284
+平山	Pingshan	CN	广东	22.9938	114.7131
+松原	Songyuan	CN	吉林	45.129	124.8277
+马坝	Maba	CN	广东	24.6841	113.5984
+城桥	Chengqiao	CN	上海	31.6308	121.3925
+内坜	Neili	TW		24.9725	121.2614	內壢
+洮南	Taonan	CN	吉林	45.3332	122.7846
+海口	Haikou	CN	云南	24.7798	102.5755
+邵武	Shaowu	CN	福建	27.3409	117.4831
+勐卯	Mengmao	CN	云南	24.0014	97.865
+五指山	Wuzhishan	CN	海南	18.7823	109.5013
+习岗	Xigang	CN	宁夏	38.5526	106.3481
+崇福	Chongfu	CN	浙江	30.5311	120.4309
+凼仔	Taipa	MO		22.1558	113.5569	氹仔
+诸暨	Zhuji	CN	浙江	29.7188	120.2423
+青年	Qingnian	CN	山东	36.8409	115.7109
+海伦	Hailun	CN	黑龙江	47.4466	126.9248
+石龙	Shilong	CN	广东	23.1144	113.8472
+滴道	Didao	CN	黑龙江	45.3473	130.8369
+建昌	Jianchang	CN	江西	27.5583	116.6398
+呼兰	Hulan	CN	黑龙江	45.8933	126.5784
+德惠	Dehui	CN	吉林	44.5367	125.6943
+汉葭	Hanjia	CN	重庆	29.2952	108.1613
+太白	Taibai	CN	重庆	30.8248	108.3578
+叙永	Xuyong	CN	四川	28.1699	105.4345
+讷河	Nehe	CN	黑龙江	48.4793	124.8702
+斗六	Douliu	TW		23.7094	120.5433
+扎赉诺尔	Jalai Nur	CN	内蒙古	49.45	117.7
+铁力	Tieli	CN	黑龙江	46.9754	128.048
+沙坪	Shaping	CN	广东	22.7702	112.9578
+安宁	Anning	CN	云南	24.9227	102.485
+龙江	Longjiang	CN	黑龙江	47.336	123.196
+埠河	Buhe	CN	湖北	30.2876	112.2298
+头份	Toufen	TW		24.6875	120.9094	頭份
+南投	Nantou	TW		23.9157	120.6639
+中和	Zhonghe	CN	重庆	28.4505	108.989
+濮阳城关镇	Puyang Chengguanzhen	CN	河南	35.7062	115.0279
+大兴	Daxing	CN	北京	39.7403	116.3269
+业州	Yezhou	CN	湖北	30.6037	109.7233
+牌楼	Pailou	CN	重庆	30.7964	108.3858
+普兰店	Pulandian	CN	辽宁	39.3953	121.9669
+萨拉齐	Salaqi	CN	内蒙古	40.5414	110.5108
+玉溪	Yuxi	CN	云南	24.355	102.5422
+巴山	Bashan	CN	江西	27.7682	116.0502
+同仁	Tongren	CN	青海	35.5148	102.016
+甘古城关镇	Gangu Chengguanzhen	CN	甘肃	34.7356	105.3263
+台东	Taitung	TW		22.7599	121.1446	台東 臺東
+新城	Xincheng	CN	新疆	41.715	82.9325
+吉首	Jishou	CN	湖南	28.3193	109.7335
+水富	Shuifu	CN	云南	28.6321	104.4078
+河东	Hedong	CN	广东	23.9196	115.7801
+华城	Huacheng	CN	广东	24.067	115.6131
+林西	Linxi	CN	河北	39.7118	118.4495
+晏家	Yanjia	CN	重庆	29.8276	106.9973
+康定	Kangding	CN	四川	30.0022	101.9569
+绥芬河	Suifenhe	CN	黑龙江	44.3998	131.1478	綏芬河
+琴城	Qincheng	CN	江西	27.2127	116.5301
+芒市	Menghuan	CN	云南	24.4353	98.5837
+西乡	Xixiang	CN	陕西	32.987	107.764
+望奎	Wangkui	CN	黑龙江	46.8321	126.4766
+花莲	Hualien City	TW		23.9769	121.6044
+梅河口	Meihekou	CN	吉林	42.5287	125.6788
+新乐	Xinle	CN	河北	38.349	114.6853
+任丘	Renqiu	CN	河北	38.7094	116.1009
+新市	Xinshi	CN	湖北	31.047	113.141
+城子河	Chengzihe	CN	黑龙江	45.3361	131.0049
+西山	Xishan	CN	湖南	27.6667	113.5
+旧店	Jiudian	CN	山东	36.9918	120.2041
+新兴	Xinxing	CN	甘肃	34.776	105.3222
+房山	Fangshan	CN	北京	39.687	115.9966
+金牛	Jinniu	CN	云南	25.8006	100.5743
+草屯	Caotun	TW		23.977	120.6877
+竹东	Zhudong	TW		24.7317	121.0908	竹東
+南溪	Nanxi	CN	四川	28.8421	104.9796
+禄步	Lubu	CN	广东	23.1723	112.283
+金沙	Jinsha	CN	江苏	32.0898	121.0735
+都城	Ducheng	CN	广东	23.2421	111.5284
+沈家门	Shenjiamen	CN	浙江	29.9576	122.298
+勃利	Boli	CN	黑龙江	45.7529	130.5845
+萧山	Xiaoshan	CN	浙江	30.1675	120.2588
+兴国	Xingguo	CN	甘肃	34.8586	105.6686
+五常	Wuchang	CN	黑龙江	44.9275	127.1604
+敦厚	Dunhou	CN	江西	27.05	114.9
+西美村	Ximeicun	CN	福建	24.9877	118.3858
+大溪	Daxi	TW		24.8837	121.2904
+宜兰	Yilan	TW		24.757	121.753	宜蘭
+钟多	Zhongduo	CN	重庆	28.8466	108.7642
+方城	Fangcheng	CN	河南	33.2569	113.001
+云南驿	Yunnanyi	CN	云南	25.4245	100.689
+双辽	Shuangliao	CN	吉林	43.5107	123.5007
+肇源	Zhaoyuan	CN	黑龙江	45.5197	125.0763
+昌平	Changping	CN	北京	40.2161	116.2347
+连州	Lianzhou	CN	广东	24.7819	112.3712
+百安坝	Bai'anba	CN	重庆	30.7628	108.4372
+中枢	Zhongshu	CN	云南	24.5167	103.7667
+龙泉	Longquan	CN	云南	24.6719	102.1613
+崖头	Yatou	CN	山东	37.1566	122.4376
+高邮	Gaoyou	CN	江苏	32.7893	119.4418
+楡林	Yulinshi	CN	陕西	38.2918	109.7375
+寒亭	Hanting	CN	山东	36.7708	119.2108
+铜仁	Tongren	CN	贵州	27.7172	109.1853
+淅河	Xihe	CN	湖北	31.6864	113.4659
+多宝	Duobao	CN	湖北	30.67	112.6895
+洛门	Luomen	CN	甘肃	34.7542	105.0247
+庙行	Miaohang	CN	上海	31.3247	121.4395
+富锦	Fujin	CN	黑龙江	47.2472	132.0296
+怀城	Huaicheng	CN	广东	23.9195	112.1763
+弥城	Micheng	CN	云南	25.3429	100.4873
+庐城	Lucheng	CN	安徽	31.2336	117.2806
+合德	Hede	CN	江苏	33.7722	120.2618
+城厢	Chengxiang	CN	重庆	31.398	109.5706
+南大街	Nandajie	CN	重庆	29.3377	105.8924
+冷水滩	Lengshuitan	CN	湖南	26.4111	111.5956
+汪清	Wangqing	CN	吉林	43.3108	129.7633
+更庆	Gengqing	CN	四川	31.8167	98.5806
+周家坝	Zhoujiaba	CN	重庆	30.8435	108.3664
+柏溪	Baixi	CN	四川	28.6997	104.5492
+李渡	Lidu	CN	重庆	29.7386	107.2948
+禹州	Yuzhou	CN	河南	34.1547	113.4681
+莺歌	Yingge	TW		24.9561	121.3507	鶯歌
+古宋	Gusong	CN	四川	28.3133	105.2377
+琼山	Qiongshan	CN	海南	20.0086	110.3538
+德清	Deqing	CN	浙江	30.5449	119.9599
+旴江	Xujiang	CN	江西	26.8394	116.3201
+嫩江	Nenjiang	CN	黑龙江	49.1741	125.2197
+勐朗	Menglang	CN	云南	22.5621	99.9103
+姜山	Jiangshan	CN	山东	36.6781	120.5292
+赵各庄	Zhaogezhuang	CN	河北	39.7654	118.4119
+埔里	Puli	TW		23.9664	120.9695	buli
+苗栗	Miaoli	TW		24.5643	120.8237
+昌都	Qamdo	CN	西藏	31.1304	97.1798
+南丰	Nanfeng	CN	广东	23.7269	111.7972
+钟鼓楼	Zhonggulou	CN	重庆	30.8249	108.3841
+陇南	Longnan	CN	甘肃	33.3979	104.917	隴南
+和龙	Helong	CN	吉林	42.5397	128.9972
+虢镇	Guozhen	CN	陕西	34.3659	107.359
+登州	Dengzhou	CN	山东	37.8082	120.7591
+曲阜	Qufu	CN	山东	35.5967	116.9911
+老君庙	Laojunmiao	CN	甘肃	39.8333	97.7333
+大成	Dacheng	CN	海南	19.5093	109.3928
+勉阳	Mianyang	CN	陕西	33.157	106.6945
+大中	Dazhong	CN	江苏	33.1997	120.4578
+蓼兰	Liaolan	CN	山东	36.6744	119.8753
+金乡	Jinxiang	CN	浙江	27.4326	120.6063
+德感	Degan	CN	重庆	29.2785	106.2316
+岭东	Lingdong	CN	黑龙江	46.5543	131.1449
+南漳城关镇	Nanzhang Chengguanzhen	CN	湖北	31.7839	111.8275
+徐城	Xucheng	CN	广东	20.3302	110.1664
+温宿	Wensu	CN	新疆	41.2755	80.2361
+津市	Jinshi	CN	湖南	29.6049	111.8701
+鳌溪	Aoxi	CN	江西	27.4259	115.8364
+南宫	Nangong	CN	河北	37.3546	115.3888
+石湾	Shiwan	CN	广东	23.0011	113.077
+东河	Donghe	CN	四川	32.2334	106.3013
+槐阳	Huaiyang	CN	河北	37.7615	114.517
+塘平	Tangping	CN	广东	22.0318	111.9354
+长宁	Changning	CN	四川	28.5777	104.9209
+秀谷	Xiugu	CN	江西	27.9113	116.7764
+筠连	Junlian	CN	四川	28.1711	104.5116
+盈江	Yingjiang	CN	云南	24.7102	97.9367
+娄山关	Loushanguan	CN	贵州	28.1368	106.822
+大石桥	Dashiqiao	CN	辽宁	40.6373	122.5025
+磐石	Panshi	CN	吉林	42.9372	126.0574
+日喀则	Xigaze	CN	西藏	29.25	88.8833
+泰兴	Taixing	CN	江苏	32.1667	120.0136
+唐家庄	Tangjiazhuang	CN	河北	39.7433	118.451
+雁塔	Yanta	CN	山东	36.2411	115.6672
+庄园	Zhuangyuan	CN	山东	37.3055	120.8275
+雄州	Xiongzhou	CN	广东	25.1167	114.3
+图们	Tumen	CN	吉林	42.9656	129.842
+青杠	Qinggang	CN	重庆	29.4677	106.2362
+友好	Youhao	CN	黑龙江	47.8531	128.8356
+武隆	Wulong	CN	重庆	29.3243	107.7606
+临平	Linping	CN	浙江	30.4225	120.2972
+西乡	Xixiang	CN	广东	22.5931	113.8889
+林口	Linkou	CN	黑龙江	45.2762	130.2733
+黄梅	Huangmei	CN	湖北	30.1924	116.025
+松陵	Songling	CN	江苏	31.1933	120.7176
+舒兰	Shulan	CN	吉林	44.4113	126.9483
+珲春	Hunchun	CN	吉林	42.8674	130.3569
+三都	Sandu	CN	海南	19.7894	109.215
+良乡	Liangxiang	CN	北京	39.736	116.1329
+奉化	Fenghua	CN	浙江	29.6563	121.4064
+雅星	Yaxing	CN	海南	19.4478	109.2627
+杨柳青	Yangliuqing	CN	天津	39.1375	116.9997
+清泉	Qingquan	CN	湖北	30.4511	115.2559
+临潼	Lintong	CN	陕西	34.378	109.2089
+喀格勒克	Kageleke	CN	新疆	37.301	79.6013
+隐珠	Yinzhu	CN	山东	35.8786	119.9753
+上梅	Shangmei	CN	湖南	27.7428	111.2956
+富裕	Fuyu	CN	黑龙江	47.7949	124.4577
+新营	Xinying	TW		23.3069	120.3106	新營
+茅洲	Maozhou	CN	广东	22.7636	113.8129
+汇龙	Huilong	CN	江苏	31.8111	121.655
+北道	Beidao	CN	甘肃	34.5686	105.8933
+阳谷	Yanggu	CN	山东	36.1106	115.7753
+龙岗	Longgang	CN	重庆	29.6974	105.7137
+南麻	Nanma	CN	山东	36.1848	118.1549
+徽城	Huicheng	CN	安徽	29.8693	118.4336
+院上	Yuanshang	CN	山东	36.7683	120.3456
+濉溪	Suixi	CN	安徽	33.8907	116.7747
+古城城关镇	Gucheng Chengguanzhen	CN	湖北	32.266	111.6348
+咸水沽	Xianshuigu	CN	天津	38.985	117.3828
+云阳	Yunyang	CN	河南	33.4474	112.7142
+花园	Huayuan	CN	江西	28.2863	117.2066
+根河	Genhe	CN	内蒙古	50.7833	121.5167
+罗城	Luocheng	CN	四川	29.3848	104.0286
+掘港	Juegang	CN	江苏	32.3174	121.1855
+潢川	Huangchuan	CN	河南	32.139	115.0429
+乌苏	Wusu	CN	新疆	44.431	84.6762
+兰西	Lanxi	CN	黑龙江	46.2577	126.2806
+弥阳	Miyang	CN	云南	24.4042	103.4428
+北城区	Beichengqu	CN	内蒙古	40.4394	113.1536
+凓城	Licheng	CN	江苏	31.4281	119.4835
+蔡甸	Caidian	CN	湖北	30.5833	114.0333
+岫岩	Xiuyan	CN	辽宁	40.2928	123.2744
+珞璜	Luohuang	CN	重庆	29.3466	106.4351
+上思	Shangsi	CN	广西	22.1563	107.9795
+昌图	Changtu	CN	辽宁	42.7788	124.0954
+安陆	Anlu	CN	湖北	31.2575	113.6783
+依兰	Yilan	CN	黑龙江	46.3223	129.5608
+临江	Linjiang	CN	重庆	31.0996	108.2196
+桂平	Guiping	CN	广西	23.3948	110.0743
+鄱阳	Poyang	CN	江西	28.9924	116.6675
+永丰	Yongfeng	CN	湖南	27.4549	112.1694
+即墨	Jimo	CN	山东	36.3897	120.4622
+拜泉	Baiquan	CN	黑龙江	47.6066	126.0823
+姜堰	Jiangyan	CN	江苏	32.5061	120.1428
+石拐	Shiguai	CN	内蒙古	40.7058	110.2856
+富阳	Fuyang	CN	浙江	30.0533	119.9519
+磐安镇	Pan'an	CN	甘肃	34.7547	105.1117
+蒙城城关镇	Mengcheng Chengguanzhen	CN	安徽	33.2661	116.5661
+新河	Xinhe	CN	山东	36.925	119.5931
+石蟆	Shima	CN	重庆	28.9877	105.9244
+成县城关镇	Chengxian Chengguanzhen	CN	甘肃	33.7478	105.7329
+西宁路	Xininglu	CN	新疆	44.3396	84.9043
+玄滩	Xuantan	CN	四川	29.2086	105.5697
+临江	Linjiang	CN	吉林	41.8069	126.9078
+潭头	Tantou	CN	福建	26.0303	119.5974
+小市	Xiaoshi	CN	辽宁	41.2971	124.1209
+金江	Jinjiang	CN	海南	19.7378	110.0093
+云门	Yunmen	CN	重庆	30.0827	106.3238
+武山	Wushan	CN	甘肃	34.7208	104.8858
+文江	Wenjiang	CN	四川	28.3881	104.5634
+石码	Shima	CN	福建	24.4465	117.8122
+宁海	Ninghai	CN	浙江	29.2892	121.4247
+柴河	Chaihe	CN	黑龙江	44.7598	129.6783
+杨和	Yanghe	CN	宁夏	38.2785	106.2478
+东丰	Dongfeng	CN	吉林	42.6739	125.5289
+江安	Jiang'an	CN	四川	28.7334	105.0683
+镇赉	Zhenlai	CN	吉林	45.8496	123.1979
+双凤桥	Shuangfengqiao	CN	重庆	29.7186	106.6271
+集安	Ji'an	CN	吉林	41.1282	126.1946
+松江河	Songjianghe	CN	吉林	42.1859	127.4789
+温岭	Wenling	CN	浙江	28.3752	121.3842
+华泾	Huajing	CN	上海	31.122	121.4493
+福清	Fuqing	CN	福建	25.7294	119.3747
+漕河	Caohe	CN	湖北	30.2297	115.4335
+新州	Xinzhou	CN	海南	19.7145	109.3115
+平庄	Pingzhuang	CN	内蒙古	42.0372	119.2889
+峰口	Fengkou	CN	湖北	30.0827	113.3335
+柳河	Liuhe	CN	吉林	42.2847	125.7454
+汉阴城关镇	Hanyin Chengguanzhen	CN	陕西	32.8914	108.5047
+娲城	Wacheng Neighborhood	CN	河南	33.7833	114.5167
+多巴	Duoba	CN	青海	36.6579	101.5337
+泰来	Tailai	CN	黑龙江	46.39	123.4085
+李市	Lishi	CN	重庆	29.0789	106.262
+喀拉喀什	Qaraqash	CN	新疆	37.2725	79.7344
+太和	Taihe	CN	重庆	30.0995	106.0489
+涟源	Lianyuan	CN	湖南	27.6883	111.6642
+浯溪	Wuxi	CN	湖南	26.5844	111.859
+棋盘村	Qipan	CN	江苏	34.2447	118.2211
+棠香	Tangxiang	CN	重庆	29.7023	105.7236
+洛阳	Luoyang	CN	福建	24.9594	118.683
+琼湖	Qionghu	CN	湖南	28.8412	112.3551
+桦南	Huanan	CN	黑龙江	46.2362	130.5464
+孝陵卫	Xiaolingwei	CN	江苏	32.0324	118.854
+赶水	Ganshui	CN	重庆	28.7422	106.7111
+钱塘	Qiantang	CN	重庆	30.1842	106.3165
+襄城	Xiangcheng	CN	河南	33.8541	113.4872
+李哥庄	Ligezhuang	CN	山东	36.3578	120.1428
+清洋	Qingyang	CN	山东	37.4958	121.2581
+雾峰	Wufeng	TW		24.0637	120.698	霧峰
+怀远城关镇	Huaiyuan Chengguanzhen	CN	安徽	32.9589	117.1657
+郸城	Dancheng	CN	河南	33.6441	115.1816
+和平街	Hepingjie	CN	吉林	42.0597	126.9158
+龙山	Longshan	CN	云南	24.6009	98.7042
+丰润	Fengrun	CN	河北	39.8266	118.1382
+田庄	Tianzhuang	CN	山东	36.7958	119.7367
+临高	Lingao	CN	海南	19.9087	109.6872
+风冈	Fenggang	CN	江西	27.5457	116.2146
+仁兆	Renzhao	CN	山东	36.6386	120.2036
+昌黎	Changli	CN	河北	39.7065	119.1603
+开化	Kaihua	CN	云南	23.3695	104.2772
+云梦城关镇	Yunmeng Chengguanzhen	CN	湖北	31.0625	113.7655
+洋洲	Yangzhou	CN	陕西	33.2219	107.5427
+青冈	Qinggang	CN	黑龙江	46.6983	126.0921
+邓埠	Dengbu	CN	江西	28.2084	116.8172
+雉城	Zhicheng	CN	浙江	31.0075	119.9085
+马公	Magong	TW		23.5654	119.5863	馬公
+百合村	Baihecun	CN	广西	22.1132	107.2359
+观音	Guanyin	CN	四川	29.0993	104.3942
+马白	Mabai	CN	云南	23.0128	104.4508
+南隆	Nanlong	CN	四川	31.3533	106.0631
+油溪	Youxi	CN	重庆	29.2094	106.1443
+山旺	Shanwang	CN	山东	36.5454	118.711
+泊头	Botou	CN	河北	38.0737	116.5667
+宝清	Baoqing	CN	黑龙江	46.3245	132.1897
+旺角	Mong Kok	HK		22.3194	114.1714	wangjiao
+开通	Kaitong	CN	吉林	44.8091	123.0811
+张家川	Zhangjiachuan	CN	甘肃	34.9876	106.209
+平南	Pingnan	CN	广西	23.5418	110.3893
+德庆	Deqen	CN	西藏	29.9618	90.7188
+嵩阳	Songyang	CN	河南	34.4555	113.0319
+水口	Shuikou	CN	广东	23.9837	115.8958
+双阳	Shuangyang	CN	吉林	43.5226	125.6595
+碾子山	Nianzishan	CN	黑龙江	47.5134	122.8879
+宾县	Bin Xian	CN	黑龙江	45.7427	127.4605
+招宝山	Zhaobaoshan	CN	浙江	29.9695	121.6875
+虎石台	Hushitai	CN	辽宁	41.9417	123.5027
+霍邱城关镇	Huoqiu Chengguanzhen	CN	安徽	32.3547	116.2939
+木渎	Mudu	CN	江苏	31.256	120.5186
+龙凤坝	Longfeng	CN	湖北	30.3879	109.5071
+颖上城关镇	Yingshang Chengguanzhen	CN	安徽	32.6294	116.2701
+邕宁	Yongning	CN	广西	22.761	108.4836
+新野	Xinye	CN	河南	32.5288	112.3651
+梨树	Lishu	CN	吉林	43.3073	124.3337
+仙居	Xianju	CN	浙江	28.8547	120.7317
+丰城	Jianguang	CN	江西	28.1938	115.7836
+东宁	Dongning	CN	黑龙江	44.0844	131.1184
+大石	Dashi	CN	重庆	30.0937	106.2223
+歇马	Xiema	CN	重庆	29.7741	106.3688
+阎良	Yanliang	CN	陕西	34.6592	109.2292
+塔河	Tahe	CN	黑龙江	52.3215	124.6976
+天彭	Tianpeng	CN	四川	30.9866	103.9393
+丁家	Dingjia	CN	重庆	29.409	106.1423
+阆中	Langzhong	CN	四川	31.5504	105.9938
+连城	Liancheng	CN	福建	25.7183	116.7489
+江北	Jiangbei	CN	重庆	29.7283	106.6351
+龙港	Longgang	CN	山东	37.6518	120.3306
+姑熟	Gushu	CN	安徽	31.5605	118.4815
+分水	Fenshui	CN	重庆	30.7197	108.0833
+五城	Wucheng	CN	安徽	29.6008	118.1749
+余下	Yuxia	CN	陕西	34.0615	108.6291
+汝南	Runan	CN	河南	33.0002	114.3459
+三道河子	Sandaohezi	CN	新疆	44.326	85.6201
+永北	Yongbei	CN	云南	26.6462	100.7807
+大泽山	Dazeshan	CN	山东	36.9887	119.9222
+朱家角	Zhujiajiao	CN	上海	31.1076	121.057
+乌镇	Wuzhen	CN	浙江	30.7454	120.4851
+江口	Jiangkou	CN	福建	25.4869	119.1983
+玛沁县	Maqin County	CN	青海	34.4744	100.245
+浦城	Pucheng	CN	福建	27.9233	118.5333
+白马井	Baimajing	CN	海南	19.712	109.218
+团堡	Tuanbao	CN	湖北	30.3367	109.1346
+明水	Mingshui	CN	黑龙江	47.1794	125.9028
+甘南	Gannan	CN	黑龙江	47.9204	123.5005
+建瓯	Jian'ou	CN	福建	27.0415	118.319
+集贤	Jixian	CN	黑龙江	46.7259	131.1331
+合作	Hezuo	CN	甘肃	34.9856	102.9094
+海州	Haizhou	CN	江苏	34.5817	119.1289
+浪头村	Langtoucun	CN	辽宁	40.0407	124.3353
+安图	Antu	CN	吉林	43.1025	128.9085
+太伏	Taifu	CN	四川	28.982	105.637
+鸡东	Jidong	CN	黑龙江	45.256	131.1164
+分宜	Fenyi	CN	江西	27.8112	114.668
+重龙	Chonglong	CN	四川	29.7806	104.8522
+马尔康	Barkam	CN	四川	31.9006	102.2209
+潼川	Tongchuan	CN	四川	31.0941	105.0873
+洪桥	Hongqiao	CN	湖南	26.7684	112.1081
+长白	Changbai	CN	吉林	41.4177	128.1962
+朱沱	Zhutuo	CN	重庆	29.0184	105.8488
+定陶	Dingtao	CN	山东	35.0744	115.5658
+巨野	Juye	CN	山东	35.3874	116.0717
+额敏	Emin	CN	新疆	46.5258	83.6342
+龙潭	Longtan	CN	重庆	28.7572	108.9641
+深柳	Shenliu	CN	湖南	29.4137	112.1643
+黄陂	Huangpi	CN	湖北	30.8845	114.3779
+山河村	Shanhecun	CN	黑龙江	45.7113	128.5803
+小沥源	Siu Lek Yuen	HK		22.3817	114.2126	小瀝源
+朗乡	Langxiang	CN	黑龙江	46.9498	128.8685
+巴格其	Bageqi	CN	新疆	37.1407	79.8351
+绥棱	Suiling	CN	黑龙江	47.2349	127.1077
+文星	Wenxing	CN	湖南	28.6821	112.8786
+宁海	Ninghai	CN	山东	37.3842	121.6086
+庆符	Qingfu	CN	四川	28.437	104.5162
+道口	Daokou	CN	河南	35.569	114.5159
+南台	Nantai	CN	辽宁	40.9241	122.8044
+湖塘	Hutang	CN	江苏	31.5343	119.49
+玉湖	Zibihu	CN	云南	26.1143	99.9527
+白帝	Baidi	CN	重庆	31.0576	109.5909
+高沟	Gaogou	CN	江苏	34.0175	119.1886
+龙市	Longshi	CN	重庆	30.2147	106.4574
+紫荆路	Gongyi	CN	河南	34.7553	113.0114
+葛兰	Gelan	CN	重庆	30.0359	107.1161
+长岭	Changling	CN	吉林	44.273	123.9756
+老街	Bonan	CN	云南	25.4633	99.5283
+永清	Yongqing	CN	甘肃	34.7481	106.1269
+祁山	Qishan	CN	安徽	29.8443	117.7194
+新青	Xinqing	CN	黑龙江	48.287	129.5234
+玉潭	Yutan	CN	湖南	28.2583	112.5605
+巴彦	Bayan	CN	黑龙江	46.0762	127.3937
+里岔	Licha	CN	山东	36.0572	119.7833
+屏锦	Pingjin	CN	重庆	30.6118	107.545
+石林	Shilin	CN	云南	24.8188	103.3324
+満州里	Manzhouli	CN	内蒙古	49.6	117.4333
+护国	Huguo	CN	四川	28.5863	105.3666
+南洲	Nanzhou	CN	湖南	29.3638	112.4065
+云锦	Yunjin	CN	四川	29.0818	105.6433
+罗泾	Luojing	CN	上海	31.4782	121.3391
+秀茂坪	Sau Mau Ping	HK		22.3202	114.235	xiumaoping
+溪湖	Xihu	TW		23.9568	120.4792
+明村	Mingcun	CN	山东	36.7536	119.6408
+金顶	Jinding	CN	云南	26.439	99.4406
+清溪场	Qingxichang	CN	重庆	28.4042	108.9044
+金华	Jinhua	CN	云南	26.538	99.9172
+章凤	Zhangfeng	CN	云南	24.1906	97.8019
+潮洲	Chaozhou	TW		22.5499	120.5407
+北苏	Beisu	CN	河北	38.1548	114.8069
+武陵源	Wulingyuan	CN	湖南	29.3494	110.5441
+店埠	Dianbu	CN	山东	36.7017	120.3511
+大兴	Daxing	CN	云南	27.2637	100.8639
+星桥	Xingqiao	CN	浙江	30.3994	120.2517
+松岭村	Songlingcun	CN	河北	40.2939	118.2714
+云山	Yunshan	CN	山东	36.8242	120.2261
+大堂区	Se	MO		22.1909	113.5473	大堂區 datangqu
+扎瓦	Zhawa	CN	新疆	37.2142	79.629
+安文	Anwen	CN	浙江	29.0595	120.4377
+渡舟	Duzhou	CN	重庆	29.8785	107.0784
+中心	Zhongxin	CN	云南	26.6167	101.2715
+调景岭	Tiu Keng Leng	HK		22.2985	114.2511	調景嶺 diaojingling
+风顺堂区	Sao Lourenco	CN	广东	22.1885	113.5349	風順堂區
+泽普	Zepu	CN	新疆	38.1887	77.2708
+三汇	Sanhui	CN	重庆	30.0817	106.5912
+店子	Dianzi	CN	山东	36.9011	119.8657
+盘龙	Panlong	CN	重庆	29.5003	105.3707
+打通	Datong	CN	重庆	28.5965	106.6675
+水江	Shuijiang	CN	重庆	29.2476	107.2844
+白碱滩	Baijiantan	CN	新疆	45.693	85.1394
+汉源	Hanyuan	CN	陕西	32.834	106.2503
+洋河	Yanghe	CN	山东	36.1381	119.9135
+南涧	Nanjian	CN	云南	25.0449	100.5144
+纳溪	Naxi	CN	四川	28.7742	105.3649
+珍溪	Zhenxi	CN	重庆	29.8993	107.4645
+永新	Yongxin	CN	重庆	28.9667	106.5333
+工卡	Maizhokunggar	CN	西藏	29.8377	91.7289
+双河	Shuanghe	CN	重庆	29.3207	105.5694
+广顺	Guangshun	CN	重庆	29.3748	105.5265
+高粱	Gaoliang	CN	重庆	30.8239	108.3022
+东成	Dongcheng	CN	海南	19.7087	109.4561
+锦江	Jinjiang	CN	江西	28.4005	116.8998
+高安	Gao'an	CN	重庆	30.2902	107.462
+海阳	Haiyang	CN	安徽	29.7861	118.177
+先锋	Xianfeng	CN	重庆	29.21	106.3001
+大安	Da'an	CN	重庆	29.3831	106.0148
+石堰	Shiyan	CN	重庆	30.0834	107.1722
+大路	Dalu	CN	重庆	29.7298	106.2177
+接龙	Jielong	CN	重庆	29.2495	106.7766
+双福	Shuangfu	CN	重庆	29.4136	106.2701
+当曲卡	Damxung	CN	西藏	30.478	91.1055
+白梓	Baizi	CN	重庆	30.094	105.713
+岳溪	Yuexi	CN	重庆	30.9113	108.1593
+东港	Donggang	TW		22.4652	120.4493	東港
+崔家集	Cuijiaji	CN	山东	36.6253	119.7133
+界石	Jieshi	CN	重庆	29.3896	106.6078
+大牟家	Damoujia	CN	山东	36.5436	119.8133
+钓鱼城	Diaoyucheng	CN	重庆	29.9988	106.2661
+长沙	Changsha	CN	重庆	31.0	108.3046
+孔滩	Kongtan	CN	四川	29.1441	104.6747
+恰卜恰	Qabqa	CN	青海	36.2814	100.6131
+愉群翁	Yuqunweng	CN	新疆	43.8744	81.6206
+南桐	Nantong	CN	重庆	28.9439	106.8819
+和静	Hejing	CN	新疆	42.3107	86.391
+三教	Sanjiao	CN	重庆	29.488	105.8676
+白涛	Baitao	CN	重庆	29.5508	107.4869
+石角	Shijiao	CN	重庆	28.9244	106.7561
+美孚	Mei Foo	HK		22.3372	114.1386	meifu
+屏山	Ping Shan	HK		22.4411	114.0061
+塘坝	Tangba	CN	重庆	30.0165	105.7973
+河口	Hekou	CN	云南	22.5385	104.0111
+水土	Shuitu	CN	重庆	29.7822	106.4974
+古岘	Guxian	CN	山东	36.7341	120.2256
+邮亭	Youting	CN	重庆	29.4313	105.7376
+草街	Caojie	CN	重庆	29.9976	106.3902
+竹山	Zhushan	TW		23.7555	120.682
+双龙	Shuanglong	CN	四川	28.4521	104.3449
+高家	Gaojia	CN	重庆	30.0204	107.86
+蔡家	Caijia	CN	重庆	28.9089	106.3404
+日庄	Rizhuang	CN	山东	36.9508	120.3831
+罕艾日克	Han'airike	CN	新疆	37.5417	80.1174
+石壕	Shihao	CN	重庆	28.5408	106.6807
+静观	Jingguan	CN	重庆	29.8955	106.5639
+二林	Erlin	TW		23.9005	120.3689
+蕨溪	Juexi	CN	四川	28.9241	104.2615
+轮台	Luntai	CN	新疆	41.7795	84.2705
+奎牙	Kuiya	CN	新疆	37.296	79.6358
+博望山	Bowangshan	CN	四川	28.3077	105.0522
+官渡	Guandu	CN	重庆	30.9559	109.847
+普安	Pu'an	CN	四川	32.0373	105.4669
+启德	Kai Tak	HK		22.3242	114.1974	啟德
+洛布穷孜	Luobuqiongzi	CN	西藏	29.1667	89.25
+额尔古纳	E'erguna	CN	内蒙古	50.2236	120.1709
+竹海	Zhuhai	CN	重庆	29.3694	105.8832
+马力乡	Mali	CN	甘肃	34.6646	104.6978
+马连庄	Malianzhuang	CN	山东	37.0748	120.4625
+萝北	Luobei	CN	黑龙江	47.576	130.8131
+铁桥	Tieqiao	CN	重庆	31.04	108.1336
+古陶	Gutao	CN	山西	37.2025	112.1781
+曲水	Quxu	CN	西藏	29.3554	90.7321
+营根	Yinggen	CN	海南	19.0383	109.84
+天城	Tiancheng	CN	重庆	30.8676	108.3697
+蔺市	Linshi	CN	重庆	29.667	107.1923
+白花	Baihua	CN	四川	29.0942	104.6085
+佐敦	Jordan	HK		22.3054	114.17	zuodun
+古冶	Guye	CN	河北	39.7408	118.4507
+兴隆	Xinglong	CN	重庆	30.6572	109.446
+来苏	Laisu	CN	重庆	29.266	105.778
+澄溪	Chengxi	CN	重庆	30.2092	107.2589
+巡司	Xunsi	CN	四川	28.1008	104.5606
+百胜	Baisheng	CN	重庆	29.8135	107.3926
+吐祥	Tuxiang	CN	重庆	30.7129	109.1556
+南门	Nanmen	CN	重庆	30.9619	108.2433
+白鹤	Baihe	CN	重庆	31.2635	108.4637
+喀尔赛	Ka'ersai	CN	新疆	37.4842	79.5956
+西丽	Xili	CN	广东	22.5881	113.9479
+罗龙	Luolong	CN	四川	28.8056	104.8991
+埔子	Buzi	TW		24.2101	120.5725
+木棠	Mutang	CN	海南	19.8075	109.3454
+云台	Yuntai	CN	重庆	30.1389	107.2049
+安富	Anfu	CN	重庆	29.3594	105.4674
+南墅	Nanshu	CN	山东	37.0201	120.3373
+东阳	Dongyang	CN	重庆	29.8329	106.4507
+大兴	Daxing	CN	重庆	29.556	106.16
+赵家	Zhaojia	CN	重庆	31.0813	108.4116
+双槐	Shuanghuai	CN	重庆	30.1842	106.5558
+名山	Mingshan	CN	重庆	29.8783	107.6992
+陈食	Chenshi	CN	重庆	29.3145	105.9926
+三江	Sanjiang	CN	重庆	28.9447	106.7106
+保家	Baojia	CN	重庆	29.4387	108.3132
+石船	Shichuan	CN	重庆	29.7658	106.8228
+徽县城关镇	Huixian Chengguanzhen	CN	甘肃	33.7683	106.0808
+温泉	Wenquan	CN	重庆	31.3591	108.5222
+竹园	Zhuyuan	CN	重庆	31.3022	109.2581
+西林吉	Xilinji	CN	黑龙江	52.9906	123.2352
+白什坎特	Baishikante	CN	新疆	38.4596	77.479
+十里	Shili	CN	甘肃	33.9518	105.2925
+仁义	Renyi	CN	重庆	29.5074	105.4783
+公平	Gongping	CN	重庆	31.127	109.1972
+太保	Taibao	TW		23.4594	120.3322
+柏林	Bailin	CN	重庆	28.736	106.4604
+嘉川	Jiachuan	CN	四川	32.2091	106.2149
+河头店	Hetoudian	CN	山东	37.0184	120.5737
+西湖	Xihu	CN	重庆	29.1002	106.3954
+安香	Anxiang	CN	河南	38.3834	114.5405
+卫星湖	Weixinghu	CN	重庆	29.2445	105.88
+何埂	Hegeng	CN	重庆	29.137	105.8699
+坚尼地城	Kennedy Town	HK		22.2828	114.1295	堅尼地城
+长寿湖	Changshouhu	CN	重庆	29.9054	107.2379
+沙河	Shahe	CN	广东	22.5523	113.9791
+中河	Zhonghe	CN	云南	25.0557	98.3999
+晋城	Jincheng	TW		24.4341	118.3171
+义和	Yihe	CN	重庆	29.7373	107.2192
+葛城	Gecheng	CN	重庆	31.9486	108.6607
+汉源	Hanyuan	CN	甘肃	34.0108	105.2919
+慈云山	Tsz Wan Shan	HK		22.3525	114.2002	慈雲山 ciyunshan
+吉里于孜	Jelilyuezi	CN	新疆	43.9749	81.5356
+西螺	Xiluo	TW		23.7989	120.4634
+滩歌镇	Tange	CN	甘肃	34.6276	104.8406
+鸳鸯	Yuanyang	CN	重庆	29.6657	106.5575
+郭嘉	Guojia	CN	甘肃	34.9728	105.5584
+碧阳	Biyang	CN	安徽	29.9289	117.9464
+敦好	Dunhao	CN	重庆	31.333	108.3582
+洛碛	Luoqi	CN	重庆	29.7223	106.9321
+艾里西湖	Elixku	CN	新疆	38.7092	77.3706
+六峰	Liufeng	CN	甘肃	34.7345	105.3861
+木洞	Mudong	CN	重庆	29.5733	106.8393
+八颗	Bake	CN	重庆	29.9006	107.0229
+支坪	Zhiping	CN	重庆	29.2583	106.3586
+达达木图	Dadamtu	CN	新疆	43.9803	81.3142
+社头	Shetou	TW		23.898	120.5883	社頭
+仙龙	Xianlong	CN	重庆	29.1511	105.784
+坑口	Hang Hau	HK		22.3181	114.2699	kengkou
+浩门镇	Haomen	CN	青海	37.3757	101.622
+路环	Luhuan	MO		22.1181	113.5519	路環
+龙兴	Longxing	CN	重庆	29.702	106.7911
+大昌	Dachang	CN	重庆	31.2686	109.8021
+渭沱	Weituo	CN	重庆	30.0398	106.147
+三庙	Sanmiao	CN	重庆	30.2376	106.127
+西贡	Sai Kung	HK		22.3833	114.2667	西貢 xigong
+龙河	Longhe	CN	重庆	29.8396	107.9851
+石门	Shimen	CN	重庆	29.1004	106.033
+蔡家岗	Caijiagang	CN	重庆	29.7425	106.4751
+康乐	Kangle	CN	重庆	31.1128	109.4296
+紫阳城关镇	Ziyang Chengguanzhen	CN	陕西	32.5192	108.5323
+三角	Sanjiao	CN	重庆	29.0503	106.7364
+永靖	Yongjing	TW		23.9215	120.5459
+岚皋城关镇	Langao Chengguanzhen	CN	陕西	32.3003	108.8931
+白羊	Baiyang	CN	重庆	30.8164	108.611
+长岭	Changling	CN	重庆	30.7684	108.4844
+庙宇	Miaoyu	CN	重庆	30.8687	109.6461
+田中	Tianzhong	TW		23.8581	120.5857
+油塘	Yau Tong	HK		22.2957	114.236	youtang
+荒地	Huangdi	CN	新疆	38.809	77.4486
+涛源	Taoyuan	CN	云南	26.2283	100.56
+海头	Haitou	CN	海南	19.5056	108.9505
+古溪	Guxi	CN	重庆	30.3303	105.8721
+塔尕尔其	Tage'erqi	CN	新疆	38.5452	77.2573
+吴家	Wujia	CN	重庆	29.6348	105.3911
+龙桥	Longqiao	CN	重庆	29.7103	107.2944
+五营乡	Wuying	CN	甘肃	35.0149	105.8988
+莲花	Lianhua	CN	甘肃	35.0616	105.7911
+新妙	Xinmiao	CN	重庆	29.6553	107.0499
+新田	Xintian	CN	重庆	30.6987	108.4019
+朱溪	Zhuxi	CN	重庆	29.5361	105.6668
+龙凤	Longfeng	CN	重庆	29.8153	106.4291
+侣俸	Luefeng	CN	重庆	29.8583	105.9731
+雅瓦	Yawa	CN	新疆	37.4119	79.5143
+大角咀	Tai Kok Tsui	HK		22.3215	114.163	dajiaoju
+双江	Shuangjiang	CN	重庆	30.2175	105.7452
+双河口	Shuanghekou	CN	重庆	30.754	108.3696
+复兴	Fuxing	CN	重庆	29.8191	106.5571
+麻旺	Mawang	CN	重庆	28.8933	108.9511
+社坛	Shetan	CN	重庆	29.9892	107.6152
+北港	Beigang	TW		23.5701	120.3016
+北斗	Beidou	TW		23.8729	120.5243
+双凤	Shuangfeng	CN	重庆	30.0233	106.4296
+熊家	Xiongjia	CN	重庆	30.9016	108.4337
+保城	Baocheng	CN	海南	18.6403	109.6994
+巴彦岱	Bayandai	CN	新疆	43.9659	81.2485
+望德堂区	Sao Lazaro	CN	广东	22.1999	113.549	望德堂區
+荣隆	Ronglong	CN	重庆	29.4359	105.4487
+聚奎	Jukui	CN	重庆	30.6359	107.5963
+南平	Nanping	CN	重庆	29.0864	106.9872
+九龙山	Jiulongshan	CN	重庆	31.1944	108.2509
+周嘉	Zhoujia	CN	重庆	30.4191	107.5385
+特吾里克	Tewulike	CN	新疆	42.2586	86.8573
+何坝	Heba	CN	甘肃	33.9362	105.2163
+永兴	Yongxing	CN	重庆	28.9897	106.1761
+米夏	Mixia	CN	新疆	38.454	77.2492
+下寺	Xiasi	CN	四川	32.29	105.5133
+马武	Mawu	CN	重庆	29.5925	107.3134
+萨依巴格	Saybag	CN	新疆	37.1497	79.6583
+福田	Futian	CN	重庆	31.222	109.7107
+温泉	Wenquan	CN	内蒙古	47.1756	119.9481
+大进	Dajin	CN	重庆	31.5096	108.4458
+回龙	Huilong	CN	重庆	30.5296	107.481
+汾河	Fenhe	CN	重庆	31.1372	109.5221
+龙驹	Longju	CN	重庆	30.6109	108.6352
+郭勒木德	Guolemude	CN	青海	36.4293	94.8246
+峰高	Fenggao	CN	重庆	29.4269	105.6751
+石梨	Shek Lei	HK		22.3661	114.1398	shili
+焉耆	Yanqi	CN	新疆	42.0632	86.5718
+中和	Zhonghe	CN	海南	19.7428	109.3449
+大德	Dade	CN	重庆	31.2129	108.3403
+安澜	Anlan	CN	重庆	29.2472	106.5942
+乌达力克	Wudalike	CN	新疆	38.3618	77.1297
+旧县	Jiuxian	CN	重庆	29.862	106.2029
+郭家	Guojia	CN	重庆	31.2953	108.481
+文县城关镇	Wenxian Chengguanzhen	CN	甘肃	32.9471	104.6814
+文峰	Wenfeng	CN	重庆	31.4049	109.2346
+松柏	Songbai	CN	湖北	31.7569	110.6725
+闸口社区	Zhakou	CN	广西	21.7066	109.475
+中敖	Zhong'ao	CN	重庆	29.765	105.6664
+道成	Daocheng	CN	江苏	29.0379	100.2974
+郁山	Yushan	CN	重庆	29.5328	108.425
+天府	Tianfu	CN	重庆	29.8741	106.4982
+平凯	Pingkai	CN	重庆	28.426	108.9959
+沙坪	Shaping	CN	重庆	30.4746	107.4359
+甘宁	Ganning	CN	重庆	30.6691	108.2805
+平滩	Pingtan	CN	重庆	29.8459	105.8778
+夏格庄	Xiagezhuang	CN	山东	36.6931	120.4347
+统景	Tongjing	CN	重庆	29.8565	106.8448
+隆盛	Longsheng	CN	重庆	29.0814	106.8164
+兴义	Xingyi	CN	重庆	29.9555	107.8165
+安稳	Anwen	CN	重庆	28.68	106.7565
+新港	Xingang	TW		23.5574	120.346
+余家	Yujia	CN	重庆	30.8115	107.9538
+洪湖	Honghu	CN	重庆	30.0004	106.952
+燕窝	Yanwo	CN	重庆	30.3318	106.0736
+勐腊	Mengla	CN	云南	21.4623	101.5637
+虎峰	Hufeng	CN	重庆	29.7155	106.1109
+木尕拉	Mugala	CN	新疆	36.8545	81.6642
+上帕	Shangpa	CN	云南	26.9195	98.9516
+叶堡	Yebao	CN	甘肃	34.9372	105.6467
+那曲	Nagqu	CN	西藏	31.4768	92.0573
+抚远	Fuyuan	CN	黑龙江	48.3635	134.2984	撫遠
+尼木	Nyemo	CN	西藏	29.4374	90.1485
+洛峪	Luoyu	CN	甘肃	33.841	105.2312
+恰热克	Qarek	CN	新疆	38.3722	76.9903
+伊什库力	Yishikuli	CN	新疆	38.4889	77.2014
+安化	Anhua	CN	甘肃	33.5053	105.0478
+胡杨河	Huyanghe	CN	新疆	44.6984	84.8336
+大长山岛	Dachang Shandao	CN	辽宁	39.2756	122.6
+恒春	Hengchun	TW		22.0042	120.7439
+铜溪	Tongxi	CN	重庆	30.0005	106.1304
+砚台	Yantai	CN	重庆	30.1467	107.3196
+云龙	Yunlong	CN	重庆	30.5228	107.642
+梅江	Meijiang	CN	重庆	28.2636	109.0268
+草堂	Caotang	CN	重庆	31.0902	109.624
+油麻地	Yau Ma Tei	HK		22.3138	114.1686	youmade
+那龙	Nalong	CN	广东	22.037	112.2089
+托木吾斯塘	Tuomuwusitang	CN	新疆	38.3631	77.2315
+朝天	Chaotian	CN	四川	32.6446	105.885
+坪山	Pingshan	CN	重庆	30.0966	107.4244
+西川	Xichuan	CN	甘肃	35.0305	106.063
+埤头	Pitou	TW		23.895	120.4786	埤頭
+清溪	Qingxi	CN	重庆	29.7971	107.4575
+双龙	Shuanglong	CN	重庆	29.9597	107.2036
+吴滩	Wutan	CN	重庆	29.257	106.0629
+礼顿山	Leighton Hill	HK		22.2761	114.184	禮頓山 lidunshan
+东温泉	Dongwenquan	CN	重庆	29.4561	106.8578
+十直	Shizhi	CN	重庆	30.053	107.7943
+拉依喀	Layka	CN	新疆	37.0769	79.7317
+万古	Wangu	CN	重庆	29.6824	105.9355
+圣灯山	Tiaoshi	CN	重庆	29.2772	106.6425
+官庄	Guanzhuang	CN	重庆	28.5078	109.0114
+隆兴	Longxing	CN	重庆	30.1919	106.0588
+竹园	Chuk Yuen	HK		22.3454	114.1933	竹園 zhuyuan
+冈厦	Gangxia	CN	广东	22.5403	114.0614
+溪洲	Xizhou	TW		24.2767	120.6892
+三驱	Sanqu	CN	重庆	29.6416	105.6216
+青石嘴	Qingshizui	CN	青海	37.4667	101.4333
+智凤	Zhifeng	CN	重庆	29.6544	105.7842
+南雅	Nanya	CN	重庆	31.0843	108.0866
+马街	Majie	CN	甘肃	33.4594	104.9578
+哈达铺镇	Hadapu Zhen	CN	甘肃	34.2313	104.223
+龙沙	Longsha	CN	重庆	30.6396	108.237
+澄江	Chengjiang	CN	重庆	29.8719	106.3847
+新民	Xinmin	CN	重庆	30.3976	107.3895
+金桥	Jinqiao	CN	上海	31.2709	121.5933
+猴桥	Houqiao	CN	云南	25.3236	98.278
+龙华	Longhua	CN	重庆	29.2103	106.2073
+正兴	Zhengxing	CN	重庆	29.4574	106.1293
+光村	Guangcun	CN	海南	19.6419	109.3545
+崇龛	Chongkan	CN	重庆	30.1556	105.6122
+新盛	Xinsheng	CN	重庆	30.8437	107.7241
+汉王	Hanwang	CN	甘肃	33.3431	105.0105
+罗田	Luotian	CN	重庆	30.5156	108.5595
+河包	Hebao	CN	重庆	29.5662	105.5434
+云集	Yunji	CN	重庆	29.9194	107.3404
+小渡	Xiaodu	CN	重庆	29.9621	105.8868
+阿克萨拉依	Akesalayi	CN	新疆	37.1692	79.6898
+贾嗣	Jiasi	CN	重庆	29.1157	106.4469
+两水	Liangshui	CN	甘肃	33.4318	104.8091
+四门	Simen	CN	甘肃	34.6222	105.0128
+小沔	Xiaomian	CN	重庆	30.1227	106.5344
+中山	Zhongshan	CN	甘肃	34.9381	105.8775
+布扎克	Buzhake	CN	新疆	37.0657	79.8
+姜席	Jiangxi	CN	甘肃	33.9993	105.1999
+依盖尔其	Yigai'erqi	CN	新疆	38.3407	77.4691
+花土沟	Huatugou	CN	青海	38.2554	90.8679
+塔瓦库勒	Tawakule	CN	新疆	37.7588	80.2165
+青莲	Qinglian	CN	重庆	31.1906	109.2369
+魏店乡	Weidian	CN	甘肃	35.1024	105.5656
+杜市	Dushi	CN	重庆	29.15	106.5328
+双路	Shuanglu	CN	重庆	29.4854	105.7629
+南沱	Nantuo	CN	重庆	29.8554	107.5279
+鸳鸯镇	Yuanyang	CN	甘肃	34.7877	104.7753
+利东	Lei Tung	HK		22.2405	114.1576	利東
+阔依其	Kuoyiqi	CN	新疆	37.3545	79.721
+朱杨	Zhuyang	CN	重庆	29.0642	105.9449
+温亚尔	Onyar	CN	新疆	43.8504	81.7831
+下路	Xialu	CN	重庆	29.9417	108.0844
+华富邨	Wah Fu	HK		22.2547	114.1362	華富邨 huafucun
+桑柘	Sangzhe	CN	重庆	29.2784	108.3982
+石沱	Shituo	CN	重庆	29.7161	107.1356
+田尾	Tianwei	TW		23.8927	120.524
+走马	Zouma	CN	重庆	30.5696	108.4375
+五马	Wuma	CN	重庆	30.8541	109.3765
+深井	Sham Tseng	HK		22.3667	114.05	shenjing
+西林	Linxi	CN	内蒙古	43.5167	118.0333
+洛塘	Luotang	CN	甘肃	33.0677	105.2648
+火炉	Huolu	CN	重庆	29.3942	107.8725
+上磺	Shanghuang	CN	重庆	31.3205	109.4842
+白马	Baima	CN	重庆	29.3955	107.5394
+西沱	Xituo	CN	重庆	30.4079	108.2173
+中兴新村	Zhongxing New Village	TW		23.9591	120.6852	中興新村
+潘津	Panjim	CN	新疆	44.0075	81.4247
+二仑	Erlun	TW		23.7705	120.4134	二崙
+舟白	Zhoubai	CN	重庆	29.5295	108.8227
+阿瓦提	Awati	CN	新疆	38.6084	77.3964
+陇城	Longcheng	CN	甘肃	35.001	105.9734
+香龙	Xianglong	CN	重庆	30.2613	106.5759
+莿桐	Citong	TW		23.7575	120.4997
+沙河	Shahe	CN	重庆	30.8282	108.3503
+噶尔县	Gar	CN	西藏	32.5012	80.0976
+骡坪	Luoping	CN	重庆	31.2066	110.0868
+龙池	Longchi	CN	重庆	28.61	109.0492
+安坪	Anping	CN	重庆	30.9638	109.345
+英塔木	Yengitam	CN	新疆	43.7458	81.6569
+陈家坝	Chenjiaba	CN	重庆	30.8077	108.4085
+吐外特	Tuwaite	CN	新疆	37.3449	79.7681
+盐井	Yanjing	CN	重庆	29.9449	106.3503
+武陵	Wuling	CN	重庆	30.5059	108.2588
+龙形	Longxing	CN	重庆	30.2508	105.9085
+加汗巴格	Jiahanbage	CN	新疆	37.1965	79.7057
+虎城	Hucheng	CN	重庆	30.8148	107.5418
+西峪	Xiyu	CN	甘肃	34.0516	105.3036
+涞滩	Laitan	CN	重庆	30.1758	106.4862
+李溪	Lixi	CN	重庆	28.5313	108.611
+甲高	Jiagao	CN	重庆	30.8892	109.176
+太平	Taiping	CN	重庆	30.262	107.2929
+双石	Shuangshi	CN	重庆	29.4003	105.8378
+王五	Wangwu	CN	海南	19.6562	109.2907
+太安	Tai'an	CN	重庆	30.066	105.8093
+海棠	Haitang	CN	重庆	30.1717	107.2299
+山丹乡	Shandan	CN	甘肃	34.7511	104.8313
+松岗	Songgang	CN	广东	22.7787	113.8454
+卓家村	Zhuojiacun	MO		22.1614	113.5564
+长道	Changdao	CN	甘肃	34.2049	105.3365
+兴丰	Xingfeng	CN	甘肃	34.8611	105.8375
+玉峰山	Yufengshan	CN	重庆	29.7198	106.7234
+关坝	Guanba	CN	重庆	28.8019	106.8059
+邻封	Linfeng	CN	重庆	29.891	107.2197
+战河	Zhanhe	CN	云南	26.8589	100.914
+卢河	Luhe	CN	甘肃	34.0092	105.3402
+八塘	Batang	CN	重庆	29.8354	106.2927
+兰洋	Lanyang	CN	海南	19.4614	109.6604
+南丰	Nanfeng	CN	海南	19.4102	109.5502
+伏家	Fujia	CN	甘肃	33.8189	105.9536
+英阿瓦提	Ying'awati	CN	新疆	37.2987	79.8303
+高桥	Gaoqiao	CN	重庆	31.3688	108.2421
+阿拉买提	Alamaiti	CN	新疆	38.582	77.4762
+焦石	Jiaoshi	CN	重庆	29.7161	107.5976
+三芝	Sanzhi	TW		25.2578	121.5018
+白石	Baishi Zhen	CN	重庆	30.3167	107.8825
+王铺	Wangpu	CN	甘肃	35.0571	105.4359
+芒来	Manglai	CN	新疆	37.2752	79.6781
+李河	Lihe	CN	重庆	30.8161	108.2622
+木耳	Mu'er	CN	重庆	29.806	106.6444
+恭门	Gongmen	CN	甘肃	34.9414	106.2964
+临潭城关镇	Lintan Chengguanzhen	CN	甘肃	34.6889	103.3524
+惠民	Huimin	CN	重庆	29.4619	106.7047
+茨竹	Cizhu	CN	重庆	29.9854	106.7398
+竹溪	Zhuxi	CN	重庆	31.1244	108.2906
+石马	Shima	CN	重庆	29.6312	105.8307
+板桥	Banqiao	CN	重庆	29.513	105.9534
+明达	Mingda	CN	重庆	30.7263	107.6573
+通阳道	Tongyangdao	CN	内蒙古	41.7703	109.9699
+石堡	Shibao	CN	甘肃	34.1079	105.3158
+猛阿	Meng'a	CN	云南	22.1994	100.4169
+大湾	Dawan	CN	重庆	30.0196	106.8202
+尉犁	Yuli	CN	新疆	41.337	86.2566
+船湾	Shuen Wan	HK		22.4677	114.2081	船灣 chuanwan
+永乐	Yongle	CN	重庆	31.0105	109.5048
+永嘉	Yongjia	CN	重庆	29.5719	106.0013
+古路	Gulu	CN	重庆	31.3301	109.4399
+博湖	Bohu	CN	新疆	41.9787	86.6318
+万顺	Wanshun	CN	重庆	30.0401	106.9716
+青年	Qingnian	CN	重庆	28.865	106.8381
+王尹	Wangyin	CN	甘肃	34.8339	105.7617
+火炭	Fo Tan	HK		22.3985	114.1929	huotan
+石岗	Shigang	CN	重庆	31.1361	109.3643
+荔枝碗	Lai Chi Van	MO		22.1197	113.5511	lizhiwan
+察布查尔	Chapchal	CN	新疆	43.8355	81.1476
+谢家湾	Xiejiawan	CN	甘肃	34.8121	105.1715
+东塔	Dongta	CN	宁夏	38.0814	106.3444
+马关	Maguan	CN	甘肃	35.0662	106.0332
+和什托洛盖	Hoxtolgay	CN	新疆	46.5187	86.0021
+周庄	Zhouzhuang	CN	江苏	31.1179	120.8443
+舟曲城关镇	Zhouqu Chengguanzhen	CN	甘肃	33.7842	104.3628
+普顺	Pushun	CN	重庆	30.4724	107.6033
+抛沙	Paosha	CN	甘肃	33.7235	105.6757
+锦田	Kam Tin	HK		22.4412	114.0602	錦田 jintian
+斯也克	Siyeke	CN	新疆	36.8853	81.523
+大盛	Dasheng	CN	重庆	29.8903	106.8973
+大阳	Dayang	CN	甘肃	34.9898	106.0721
+童家溪	Tongjiaxi	CN	重庆	29.685	106.4444
+冯家	Fengjia	CN	重庆	29.3931	108.7846
+大树	Dashu	CN	重庆	31.2109	109.3215
+金龙	Jinlong	CN	重庆	29.5136	106.0606
+红炉	Honglu	CN	重庆	29.352	105.7268
+新市	Xinshi	CN	重庆	29.96	107.1041
+沙湾	Shawan	CN	甘肃	33.6274	104.5637
+江南	Jiangnan	CN	重庆	29.7931	107.0371
+仁贤	Renxian	CN	重庆	30.6609	107.679
+包鸾	Baoluan	CN	重庆	29.7642	107.6783
+刘坪	Liuping	CN	甘肃	34.8914	105.7192
+八一	Bayi	CN	西藏	29.6581	94.3589
+郭村	Guocun	CN	重庆	30.5662	108.1693
+桥头	Qiaotou	CN	甘肃	33.1076	104.8117
+七塘	Qitang	CN	重庆	29.7785	106.2851
+清平	Qingping	CN	重庆	29.977	106.5206
+厦村	Ha Tsuen	HK		22.4472	113.9916
+篆塘	Zhuantang	CN	重庆	28.8963	106.6684
+曹回	Caohui	CN	重庆	30.3973	107.4695
+树人	Shuren	CN	重庆	29.9866	107.7392
+安居	Anju	CN	重庆	29.9907	106.0319
+三间仔	Sanjianzai	CN	广东	22.7291	113.7758
+吉安	Ji'an	CN	重庆	29.159	105.747
+红堡	Hongbao	CN	甘肃	34.7519	106.0603
+江口	Jiangkou	CN	重庆	29.2396	107.8788
+高峰	Gaofeng	CN	重庆	30.2197	107.4079
+和庆	Heqing	CN	海南	19.5283	109.6328
+赤柱	Chek Chue	HK		22.2185	114.2124	chizhu
+五桥	Wuqiao	CN	重庆	30.7797	108.4551
+上和	Shanghe	CN	重庆	30.1604	105.934
+和谦	Heqian	CN	重庆	31.415	108.4697
+文亨	Wenheng	CN	福建	25.6674	116.7543
+大观	Daguan	CN	重庆	29.255	106.9769
+新城	Xincheng	CN	甘肃	34.6743	103.5868
+上水	Sheung Shui	HK		22.5167	114.1167	shangshui
+中山	Zhongshan	CN	重庆	28.8554	106.336
+城郊	Chengjiao	CN	甘肃	33.3852	104.9196
+溶溪	Rongxi	CN	重庆	28.5249	108.8804
+石龙	Shilong	CN	重庆	29.2822	106.8981
+北屯	Beitun	CN	新疆	47.3525	87.8205
+紫水	Zishui	CN	重庆	31.4128	108.3147
+康乐园	Hong Lok Yuen	HK		22.4631	114.1552	康樂園
+濯水	Zhuoshui	CN	重庆	29.3031	108.7702
+福禄	Fulu	CN	重庆	30.6542	107.9683
+黄山	Huangshan	CN	云南	26.8263	100.2191
+仁沙	Rensha	CN	重庆	30.053	107.5941
+河边	Hebian	CN	重庆	29.6566	106.1967
+阿热吾斯塘	Arewusitang	CN	新疆	43.7977	81.5243
+大围	Tai Wai	HK		22.3729	114.179	大圍
+五间	Wujian	CN	重庆	29.1821	105.8344
+丰乐	Fengle	CN	重庆	31.1898	108.4146
+何文田	Ho Man Tin	HK		22.3158	114.1818	hewentian
+巫山	Wushan	CN	重庆	30.9372	107.9466
+伊斯拉木阿瓦提	Yisilamu'awati	CN	新疆	37.5849	80.184
+拍克其	Paikeqi	CN	新疆	38.5501	77.2083
+兴隆	Xinglong	CN	甘肃	34.0382	105.3442
+礼让	Lirang	CN	重庆	30.6849	107.6315
+先拜巴扎	Xambabazar	CN	新疆	36.8864	81.5097
+理川镇	Lichuan Zhen	CN	甘肃	34.2484	104.3195
+中寨	Zhongzhai	CN	甘肃	33.1913	104.4201
+鸭江	Yajiang	CN	重庆	29.4548	107.3737
+青锋	Qingfeng	CN	重庆	29.3394	105.8268
+萨木于孜	Samuyuzi	CN	新疆	43.7195	81.864
+新田	San Tin	HK		22.5017	114.0693	xintian
+河堰	Heyan	CN	重庆	31.3564	108.6705
+丁市	Dingshi	CN	重庆	28.7755	108.5465
+兰干	Langgar	CN	新疆	36.7	81.5
+抱龙	Baolong	CN	重庆	30.9423	110.0059
+古楼	Gulou	CN	重庆	30.176	106.1717
+龙孔	Longkong	CN	重庆	30.0448	107.9149
+屯门新墟	Tuen Mun San Hui	HK		22.3988	113.976	屯門新墟
+外纳	Waina	CN	甘肃	33.2064	105.0497
+龙门	Longmen	CN	重庆	30.7982	107.6871
+狮滩	Shitan	CN	重庆	30.069	106.5029
+三圣	Sansheng	CN	重庆	29.8926	106.6265
+和林	Helin	CN	重庆	30.5812	107.6806
+布袋	Budai	TW		23.3779	120.1615
+巴依托海	Baytokay	CN	新疆	43.6817	81.7889
+江洛	Jiangluo	CN	甘肃	33.9014	105.8219
+山顶	The Peak	HK		22.262	114.1565	山頂
+铜鼓	Tonggu	CN	重庆	28.7817	108.6826
+少云	Shaoyun	CN	重庆	29.9846	105.9842
+白家	Baijia	CN	重庆	30.017	107.3258
+龙井	Longjing	CN	重庆	31.0894	109.8873
+角弓	Jiaogong	CN	甘肃	33.5655	104.6464
+宋皇台	Sung Wong Toi	HK		22.3247	114.1915	宋皇臺
+杠家	Gangjia	CN	重庆	30.2205	107.504
+宝兴	Baoxing	CN	重庆	29.6217	105.6927
+勐满	Mengman	CN	云南	22.3216	100.8879
+三溪	Sanxi	CN	重庆	31.132	110.094
+苏屋	So Uk	HK		22.3413	114.1568	蘇屋
+苏合	Suhe	CN	甘肃	34.0625	105.2221
+且末	Qiemo	CN	新疆	38.1339	85.5299
+嘉平	Jiaping	CN	重庆	28.9916	106.3484
+茫崖	Mangnai Zhen	CN	青海	38.3855	90.1555
+九龙塘	Kowloon Tong	HK		22.3331	114.1797	九龍塘 jiulongtang
+麻柳嘴	Maliuzui	CN	重庆	29.6929	106.944
+大顺	Dashun	CN	重庆	29.5701	107.0454
+镇东	Zhendong	CN	重庆	31.1852	108.3954
+托胡拉	Tuohula	CN	新疆	37.2423	79.6928
+西湾河	Sai Wan Ho	HK		22.2845	114.2232	西灣河 xiwanhe
+喀群	Kaqun	CN	新疆	37.9781	76.8672
+蛇口	Shekou	CN	广东	22.4936	113.9156
+董家	Dongjia	CN	重庆	30.2235	107.7057
+维吾尔玉其温	Weiwu'eryuqiwen	CN	新疆	43.756	81.8606
+蓝田	Lam Tin	HK		22.3093	114.2363	藍田
+同乐	Tongle	CN	重庆	29.4612	107.197
+翠云	Cuiyun	CN	重庆	29.6882	106.5885
+蟠龙	Panlong	CN	重庆	30.635	107.8502
+阿蓬江	Apengjiang	CN	重庆	29.152	108.7429
+科克亚	Kokyar	CN	新疆	36.819	81.6333
+荫平	Yinping	CN	重庆	30.542	107.5752
+慈云	Ciyun	CN	重庆	29.0754	106.2056
+胡地于孜	Hudiyuzi	CN	新疆	43.9255	81.4121
+千户	Qianhu	CN	甘肃	34.8047	105.5778
+灵泉	Lingquan	CN	内蒙古	49.4052	117.677
+稍峪	Shaoyu	CN	甘肃	34.0641	105.3651
+古昌	Guchang	CN	重庆	29.4868	105.5886
+弹子	Danzi	CN	重庆	30.857	108.0059
+温泉	Wenquan	CN	甘肃	34.6519	105.0535
+泉口	Quankou	CN	青海	37.3522	101.7393
+靛水	Dianshui	CN	重庆	29.2834	108.089
+奥依托格拉克	Oytograk	CN	新疆	36.8333	81.9333
+峨溶	Erong	CN	重庆	28.5713	109.2884
+洪安	Hong'an	CN	重庆	28.5023	109.2666
+新蒲岗	San Po Kong	HK		22.3355	114.1967	新蒲崗
+高楼	Gaolou	CN	甘肃	34.7608	104.6767
+健龙	Jianlong	CN	重庆	29.3586	106.1852
+龙林	Longlin	CN	甘肃	33.9428	105.0674
+普子	Puzi	CN	重庆	29.6329	108.3282
+白关	Baiguan	CN	甘肃	33.9662	104.9144
+洛浦	Lop	CN	新疆	37.0789	80.1818
+保合	Baohe	CN	重庆	30.0608	107.7017
+碧山	Bishan	CN	重庆	30.7707	107.4571
+小川	Xiaochuan	CN	甘肃	33.6806	105.5616
+石硖尾	Shek Kip Mei	HK		22.3315	114.168	石硤尾
+白河	Baihe	CN	甘肃	33.8697	104.8522
+广普	Guangpu	CN	重庆	29.3357	106.1452
+东川	Dongchuan	CN	青海	37.368	101.8357
+阿日希	Arix	CN	新疆	36.7554	81.6077
+阿热勒	Arele	CN	新疆	36.813	81.6669
+长滩	Changtan	CN	重庆	30.7392	108.5998
+尼玛	Nima	CN	甘肃	34.0007	102.0713
+酉酬	Youchou	CN	重庆	28.9635	109.1415
+鹿谷	Lugu	TW		23.7464	120.7525
+柳林	Liulin	CN	甘肃	34.5897	103.5042
+九池	Jiuchi	CN	重庆	30.7983	108.3709
+大水坑	Tai Shui Hang	HK		22.4063	114.2238	dashuikeng
+永城	Yongcheng	CN	重庆	29.0213	106.8201
+杨家营	Yangjiaying	CN	山西	39.4806	111.693
+加依	Jiayi	CN	新疆	36.8548	81.6355
+宝顶	Baoding	CN	重庆	29.7488	105.7584
+墩巴格	Dunbage	CN	新疆	38.8574	77.5047
+排浦	Paipu	CN	海南	19.6398	109.1586
+禾𪨶	Wo Che	HK		22.3902	114.1922	禾輋
+柳荫	Liuyin	CN	重庆	29.9621	106.61
+夏坝	Xiaba	CN	重庆	29.1168	106.5101
+团田	Tuantian	CN	云南	24.7113	98.6532
+麻柳	Maliu	CN	重庆	31.4342	108.2446
+嘉道理	Kadoorie	HK		22.3225	114.1756	jiadaoli
+厚坝	Houba	CN	重庆	31.2051	108.5063
+霍什拉甫	Huoshilafu	CN	新疆	37.8664	76.6958
+三河	Sanhe	CN	重庆	30.0365	108.1821
+尖山	Jianshan	CN	重庆	31.434	108.8953
+峨蔓	Eman	CN	海南	19.8572	109.2627
+二郎	Erlang	CN	重庆	30.3626	105.9921
+福永	Fuyong	CN	广东	22.6721	113.8152
+龚滩	Gongtan	CN	重庆	28.9077	108.3486
+土场	Tuchang	CN	重庆	29.9253	106.4907
+五洞	Wudong	CN	重庆	30.2099	107.3413
+黑水	Heishui	CN	重庆	29.0555	108.7964
+龙射	Longshe	CN	重庆	29.5309	108.2113
+合兴	Hexing	CN	重庆	30.7448	107.8198
+秀林	Xiulin	TW		24.1202	121.6263
+塘坊	Tangfang	CN	重庆	31.3929	109.3092
+丛林	Conglin	CN	重庆	29.0303	106.9703
+塔什科瑞克	Taxkowruek	CN	新疆	43.8926	81.306
+汀九	Ting Kau	HK		22.3696	114.0791	tingjiu
+虎威	Huwei	CN	重庆	29.9057	107.6385
+巴格阿瓦提	Bage'awati	CN	新疆	38.4891	77.5402
+响水	Xiangshui	CN	重庆	30.655	108.193
+林内	Linnei	TW		23.7615	120.6188	林內
+东江	Dongjiang	CN	甘肃	33.3792	104.9507
+田湾	Tin Wan	HK		22.2511	114.1473	田灣 tianwan
+两坪	Liangping	CN	重庆	31.1214	109.9691
+白土	Baitu	CN	重庆	30.5972	108.8114
+富东	Fudong	CN	云南	23.1232	100.0001
+临河	Linhe	CN	宁夏	38.3214	106.368
+玉井	Yujing	TW		23.1249	120.4614
+木河	Muhe	CN	甘肃	35.0234	106.1349
+西高山	Xigaoshan	CN	甘肃	33.7347	105.3882
+钟灵	Zhongling	CN	重庆	28.2967	108.9584
+姜家	Jiangjia	CN	重庆	29.3931	106.8192
+朗如	Langru	CN	新疆	36.8933	79.6214
+玉溪	Yuxi	CN	重庆	30.3239	105.7774
+阔什艾日克	Kuoshi'airike	CN	新疆	38.6228	77.2795
+乌尔其	Wu'erqi	CN	新疆	37.3202	79.5593
+嘴头	Jutou	CN	甘肃	34.8208	105.0339
+田家	Tianjia	CN	重庆	30.0896	105.8567
+肖家	Xiaojia	CN	重庆	30.2884	106.4703
+柱山	Zhushan	CN	重庆	30.7329	108.2742
+龙溪	Longxi	CN	重庆	31.3022	109.6355
+大庙	Damiao	CN	重庆	29.6443	106.0696
+蒲池	Puchi	CN	甘肃	33.5347	104.8142
+云山	Yunshan	CN	甘肃	34.7606	105.7925
+青羊	Qingyang	CN	重庆	29.5274	107.2007
+中坝	Zhongba	CN	甘肃	34.0351	105.0329
+马营	Maying	CN	甘肃	33.5964	104.8462
+桦林	Hualin	CN	甘肃	34.8256	104.752
+拾万	Shiwan	CN	重庆	29.6148	105.8946
+玉龙	Yulong	CN	重庆	29.5462	105.8104
+电尕	Dianga	CN	甘肃	34.0636	103.2136
+礼嘉	Lijia	CN	重庆	29.6788	106.4931
+临溪	Linxi	CN	重庆	30.4064	108.3502
+阿扎特巴格	Azhatebage	CN	新疆	38.6588	77.4664
+连湖	Lianhu	CN	重庆	29.6981	108.4353
+新生	Xinsheng	CN	重庆	29.9567	105.7509
+铁山	Tieshan	CN	重庆	29.6895	105.501
+土瓜湾	To Kwa Wan	HK		22.3169	114.1905	土瓜灣
+白驼	Baituo	CN	甘肃	34.8511	106.0017
+增福	Zengfu	CN	重庆	29.5107	106.9858
+高谷	Gaogu	CN	重庆	29.3956	108.0658
+峰灵	Fengling	CN	重庆	31.3194	109.5547
+冯坪	Fengping	CN	重庆	30.8348	109.505
+大歇	Daxie	CN	重庆	30.0729	108.1103
+炮台山	Fortress Hill	HK		22.2886	114.1942	炮臺山 砲台山
+镇安	Zhen'an	CN	重庆	31.1523	108.3167
+王家	Wangjia	CN	重庆	29.7672	106.6981
+阿乌利亚	Awuliya	CN	新疆	43.9303	81.6932
+第一城	City One	HK		22.3868	114.2027	diyicheng
+鱼龙	Yulong	CN	甘肃	33.51	105.1812
+后山	Houshan	CN	重庆	30.8259	108.0287
+青龙	Qinglong	CN	重庆	30.7798	109.2564
+后海	Houhai	CN	广东	22.5123	113.9255
+长坝	Changba	CN	重庆	29.3347	107.475
+郭川	Guochuan	CN	甘肃	34.6838	105.81
+谭家	Tanjia	CN	重庆	31.4557	108.4986
+杜热	Dure	CN	新疆	46.5119	88.5339
+万木	Wanmu	CN	重庆	28.6328	108.5002
+雍溪	Yongxi	CN	重庆	29.7385	105.9794
+石会	Shihui	CN	重庆	29.5718	108.6102
+窝依莫克	Oymak	CN	新疆	47.8781	86.9895
+西坪	Xiping	CN	甘肃	34.6057	105.115

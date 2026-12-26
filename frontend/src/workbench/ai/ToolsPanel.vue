@@ -7,6 +7,8 @@ import { completeAI, userMessage } from "../../tools/toolkit/ai";
 import { sendToTool } from "../../stores/handoff";
 import { getTool } from "../../tools/registry";
 import { entry, persist, records } from "../store";
+import { useConfirmation } from "../../components/confirmation";
+const ask = useConfirmation();
 const emit = defineEmits<{ attach: [text: string] }>();
 const { locale } = useI18n(),
   router = useRouter();
@@ -24,9 +26,11 @@ const mode = ref("trim"),
 const options = ["trim", "sha256", "json", "count", "timestamp", "compare", "search", "task", "tool", "mcp"];
 async function suggest() {
   if (
-    !window.confirm(
-      zh() ? "将输入内容发送给已配置的 AI 模型，以生成工具建议？" : "Send the input to your configured AI model to suggest a tool?",
-    )
+    !(await ask(
+      zh()
+        ? "将输入内容发送给已配置的 AI 模型，以生成工具建议？"
+        : "Send the input to your configured AI model to suggest a tool?",
+    ))
   )
     return;
   loading.value = true;
@@ -74,12 +78,14 @@ function accept() {
   }
 }
 async function list() {
-  if (!window.confirm((zh() ? "连接 MCP 服务并读取工具列表？\n" : "Connect to MCP server and list tools?\n") + endpoint.value))
+  const requestedEndpoint = endpoint.value;
+  if (!(await ask((zh() ? "连接 MCP 服务并读取工具列表？\n" : "Connect to MCP server and list tools?\n") + endpoint.value)))
     return;
+  if (endpoint.value !== requestedEndpoint) return;
   loading.value = true;
   error.value = "";
   try {
-    result.value = await Call.ByName("github.com/daemonx666/omnikit/internal/localai.Service.MCPList", endpoint.value);
+    result.value = await Call.ByName("github.com/daemonx666/omnikit/internal/localai.Service.MCPList", requestedEndpoint);
   } catch (e) {
     error.value = String(e);
   } finally {
@@ -87,11 +93,13 @@ async function list() {
   }
 }
 async function run() {
+  const identity = JSON.stringify([mode.value, endpoint.value, name.value, input.value, second.value, target.value]);
   const description =
     mode.value === "mcp"
       ? `${endpoint.value}\n${name.value}\n${input.value}`
       : `${mode.value}\n${input.value}\n${mode.value === "tool" ? target.value : second.value}`;
-  if (!window.confirm((zh() ? "确认执行以下操作？\n\n" : "Run this operation?\n\n") + description)) return;
+  if (!(await ask((zh() ? "确认执行以下操作？\n\n" : "Run this operation?\n\n") + description))) return;
+  if (identity !== JSON.stringify([mode.value, endpoint.value, name.value, input.value, second.value, target.value])) return;
   loading.value = true;
   error.value = "";
   result.value = "";
@@ -129,7 +137,9 @@ async function run() {
         break;
       case "timestamp": {
         const value = input.value.trim();
-        const date = value ? new Date(/^\d+$/.test(value) ? Number(value) * (value.length <= 10 ? 1000 : 1) : value) : new Date();
+        const date = value
+          ? new Date(/^\d+$/.test(value) ? Number(value) * (value.length <= 10 ? 1000 : 1) : value)
+          : new Date();
         if (isNaN(date.getTime())) throw new Error("Invalid date");
         result.value = `${date.toISOString()}\n${Math.floor(date.getTime() / 1000)}\n${date.getTime()}`;
         break;
@@ -161,7 +171,7 @@ async function run() {
         break;
       case "tool":
         if (!/^[a-z0-9][a-z0-9._-]*$/i.test(target.value) || !getTool(target.value)) throw new Error("Invalid tool id");
-        await sendToTool(router,target.value,input.value);
+        await sendToTool(router, target.value, input.value);
         break;
     }
   } catch (e) {
@@ -174,8 +184,7 @@ async function run() {
 <template>
   <section class="card tools">
     <div class="row">
-      <strong>{{ zh() ? "手动工具" : "Manual tools" }}</strong
-      ><select v-model="mode">
+      <strong>{{ zh() ? "手动工具" : "Manual tools" }}</strong><select v-model="mode">
         <option v-for="o in options" :key="o" :value="o">{{ o }}</option>
       </select>
     </div>
@@ -183,7 +192,8 @@ async function run() {
       ><input v-model="endpoint" placeholder="https://example.com/mcp" aria-label="MCP URL" /><input
         v-model="name"
         :placeholder="zh() ? '工具名' : 'Tool name'"
-      /><button :disabled="loading || !endpoint" @click="list">{{ zh() ? "确认并发现工具" : "Confirm and list tools" }}</button
+      /><button :disabled="loading || !endpoint" @click="list">
+        {{ zh() ? "确认并发现工具" : "Confirm and list tools" }}</button
       ><small>{{
         zh() ? "MCP 参数为 JSON 对象；暂不支持凭据。" : "MCP arguments are JSON objects; credentials are not supported."
       }}</small></template
@@ -200,8 +210,10 @@ async function run() {
       :placeholder="zh() ? '第二段内容或待办描述' : 'Second text or task description'"
     />
     <div class="row">
-      <button :disabled="loading" @click="suggest">{{ zh() ? "请模型建议工具" : "Ask model for suggestion" }}</button
-      ><button :disabled="loading || (mode === 'mcp' && (!endpoint || !name))" @click="run">
+      <button :disabled="loading" @click="suggest">{{ zh() ? "请模型建议工具" : "Ask model for suggestion" }}</button><button
+        :disabled="loading || (mode === 'mcp' && (!endpoint || !name))"
+        @click="run"
+      >
         {{ loading ? "…" : zh() ? "预览并执行" : "Preview and run" }}
       </button>
     </div>
@@ -214,8 +226,11 @@ async function run() {
     <template v-if="result">
       <textarea :value="result" rows="4" readonly />
       <div class="row">
-        <button @click="input = result">{{ zh() ? "作为下一步输入" : "Use as next input" }}</button
-        ><button @click="emit('attach', result)">{{ zh() ? "加入对话上下文" : "Add to conversation context" }}</button>
+        <button @click="input = result">{{ zh() ? "作为下一步输入" : "Use as next input" }}</button><button
+          @click="emit('attach', result)"
+        >
+          {{ zh() ? "加入对话上下文" : "Add to conversation context" }}
+        </button>
       </div></template
     >
   </section>

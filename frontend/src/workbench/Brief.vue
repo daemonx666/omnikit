@@ -7,6 +7,8 @@ import { copyText } from "../tools/toolkit/clipboard";
 import { aiConfigured, streamAI, userMessage, effectiveModel } from "../tools/toolkit/ai";
 import Icon from "./Icon.vue";
 defineProps<{ compact?: boolean }>();
+import { useConfirmation } from "../components/confirmation";
+const ask = useConfirmation();
 const router = useRouter(),
   week = ref(false),
   ai = ref(""),
@@ -64,7 +66,11 @@ async function save() {
 }
 async function summarize() {
   const model = effectiveModel("ai.summarize");
-  if (!model || !confirm(lang("将当前简报发送给 ", "Send this brief to ") + model.provider + " · " + model.ref.model + "?")) return;
+  if (
+    !model ||
+    !(await ask(lang("将当前简报发送给 ", "Send this brief to ") + model.provider + " · " + model.ref.model + "?"))
+  )
+    return;
   busy.value = true;
   try {
     const data = await streamAI({
@@ -110,8 +116,9 @@ async function summarize() {
             ai = '';
           "
         >
-          {{ lang("今天", "Today") }}</button
-        ><button :class="{ active: week }" @click="weekly">{{ lang("本周", "This week") }}</button>
+          {{ lang("今天", "Today") }}</button><button :class="{ active: week }" @click="weekly">
+          {{ lang("本周", "This week") }}
+        </button>
       </div>
     </div>
     <div class="card wb-panel wb-stack">

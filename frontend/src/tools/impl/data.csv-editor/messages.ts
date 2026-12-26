@@ -2,6 +2,15 @@ import { defineMessages } from "../../toolkit/i18n";
 
 export default defineMessages({
   "zh-CN": {
+    leaveTitle: "保存修改后再离开？",
+    leaveBody: "“{name}” 有未保存的修改。另存为会保留全部行，包括被筛选隐藏的行。",
+    leaveDiscard: "放弃并离开",
+    leaveSave: "另存为并离开…",
+    stay: "继续编辑",
+    viewChanged: "表格视图已更新，请重新选择。",
+    selecting: "正在选择行…",
+    selectionFailed: "无法选中完整范围，请重新选择。",
+    confirmViewOverwrite: "仅将筛选后的行写回“{name}”？未显示的行会从原文件中移除。",
     open: "打开…",
     save: "保存",
     saveAs: "另存为…",
@@ -43,6 +52,15 @@ export default defineMessages({
     newRowsNote: "新增行保存在所点击行的下方。未修改的行按原样（字节级）写回。",
   },
   en: {
+    leaveTitle: "Save changes before leaving?",
+    leaveBody: "“{name}” has unsaved changes. Save As includes all rows, even those hidden by a filter.",
+    leaveDiscard: "Discard and leave",
+    leaveSave: "Save as and leave…",
+    stay: "Keep editing",
+    viewChanged: "The table changed. Select the rows again.",
+    selecting: "Selecting rows…",
+    selectionFailed: "The entire range could not be selected. Please try again.",
+    confirmViewOverwrite: "Replace “{name}” with only the matching rows? Hidden rows will be removed from the file.",
     open: "Open…",
     save: "Save",
     saveAs: "Save as…",
@@ -80,7 +98,8 @@ export default defineMessages({
     cancel: "Cancel",
     failed: "Failed: {err}",
     tooBig: "The file is too big to sort (over 600 MB).",
-    editHint: "Double-click a cell to edit; Enter confirms, Esc cancels, Tab moves on. Click a row number to select it (⌘ / Ctrl for several).",
+    editHint:
+      "Double-click a cell to edit; Enter confirms, Esc cancels, Tab moves on. Click a row number to select it (⌘ / Ctrl for several).",
     newRowsNote: "New rows are saved below the row you selected. Unchanged rows are written back byte for byte.",
   },
 });

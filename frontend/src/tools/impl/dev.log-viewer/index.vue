@@ -13,7 +13,8 @@ import {
   parseLogs,
   filterLogs,
   logStats,
-  exportLogs,
+  exportLogSelection,
+  logDetails,
   LogError,
   LEVELS,
   MAX_LOG_BYTES,
@@ -57,16 +58,14 @@ watch(query, () => {
   }, 150);
 });
 const stats = computed(() => logStats(entries.value));
+const selectedDetail = computed(() => (selected.value ? logDetails(selected.value) : null));
 const filtered = computed(() =>
-  filterLogs(
-    level.value === "errors" ? entries.value.filter((e) => e.level === "error" || e.level === "fatal") : entries.value,
-    {
-      query: debouncedQuery.value,
-      level: level.value === "errors" ? "" : level.value,
-      caseSensitive: caseSensitive.value,
-      invalidOnly: invalidOnly.value,
-    },
-  ),
+  filterLogs(entries.value, {
+    query: debouncedQuery.value,
+    level: level.value,
+    caseSensitive: caseSensitive.value,
+    invalidOnly: invalidOnly.value,
+  }),
 );
 const pages = computed(() => Math.max(1, Math.ceil(filtered.value.length / 200)));
 const rows = computed(() => filtered.value.slice((page.value - 1) * 200, page.value * 200));
@@ -190,11 +189,25 @@ function clear() {
 }
 async function download() {
   error.value = "";
+  clearTimeout(searchTimer);
+  debouncedQuery.value = query.value;
   try {
-    const path = await saveFile(
-      exportFormat.value === "text" ? "filtered.log" : "filtered.jsonl",
-      exportLogs(filtered.value, exportFormat.value),
+    const format = exportFormat.value;
+    const snapshot = exportLogSelection(
+      entries.value,
+      {
+        query: query.value,
+        level: level.value,
+        caseSensitive: caseSensitive.value,
+        invalidOnly: invalidOnly.value,
+      },
+      format,
     );
+    if (!snapshot.count) {
+      feedback.value = t("noMatches");
+      return;
+    }
+    const path = await saveFile(format === "text" ? "filtered.log" : "filtered.jsonl", snapshot.text);
     if (path) feedback.value = t("saved");
   } catch {
     error.value = t("exportError");
@@ -280,6 +293,7 @@ else if (pending) void load(pending, t("pasteSource"));
     </section>
     <p v-if="error" class="notice danger" role="alert">{{ error }}</p>
     <p v-else-if="feedback" class="notice muted" role="status">{{ feedback }}</p>
+    <p v-if="stats.limited" class="notice muted" role="status">{{ t("structuredRecords", { n: fmt(stats.limited) }) }}</p>
     <template v-if="source"
       ><div class="metrics">
         <div>
@@ -325,7 +339,7 @@ else if (pending) void load(pending, t("pasteSource"));
             ><select v-model="exportFormat" :aria-label="t('export')">
               <option value="text">{{ t("exportText") }}</option>
               <option value="jsonl">{{ t("exportJson") }}</option></select
-            ><button class="btn" :disabled="!filtered.length" @click="download">{{ t("export") }}</button>
+            ><button class="btn" :disabled="!entries.length" @click="download">{{ t("export") }}</button>
           </div>
           <div v-if="rows.length" class="table-scroll">
             <table>
@@ -388,9 +402,10 @@ else if (pending) void load(pending, t("pasteSource"));
             <p v-if="selected.invalidJson" class="danger">{{ t("jsonWarning") }}</p>
             <h4>{{ t("raw") }}</h4>
             <pre class="selectable">{{ selected.raw }}</pre>
-            <template v-if="selected.parsed !== undefined"
+            <p v-if="selectedDetail?.limited" class="hint" role="status">{{ t("structuredLimit") }}</p>
+            <template v-if="selectedDetail?.text !== null && selectedDetail?.text !== undefined"
               ><h4>{{ t("parsed") }}</h4>
-              <pre class="selectable">{{ JSON.stringify(selected.parsed, null, 2) }}</pre>
+              <pre class="selectable">{{ selectedDetail.text }}</pre>
             </template>
           </div>
         </aside>

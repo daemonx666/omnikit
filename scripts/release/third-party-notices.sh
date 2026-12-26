@@ -18,6 +18,9 @@ license_file() { # <dir>: prints the first license-like file in dir
   echo "OmniKit itself is MIT-licensed: https://github.com/daemonx666/omnikit"
   echo
 
+  echo "City data adapted from GeoNames cities15000 (https://www.geonames.org/) under CC BY 4.0."
+  echo "https://creativecommons.org/licenses/by/4.0/ — Selected locations, localized aliases and rounded coordinates."
+  echo
   echo "==================== Go modules ===================="
   go list -tags production -deps -f '{{with .Module}}{{if not .Main}}{{.Path}}	{{.Version}}	{{.Dir}}{{end}}{{end}}' . | sort -u |
     while IFS=$'\t' read -r path version dir; do

@@ -26,10 +26,25 @@ export const ready = ref(false),
   selected = ref<Entry>(),
   original = ref<Entry>();
 export const noticeCount = computed(() => active.value.filter((e) => e.kind === "notice" && !e.done).length);
+// The mounted dialog owns the draft and can reject a request to replace it.
+let dialogCloseGuard: (() => Promise<boolean>) | undefined;
+export function registerWorkspaceDialogGuard(guard: () => Promise<boolean>) {
+  dialogCloseGuard = guard;
+  return () => {
+    if (dialogCloseGuard === guard) dialogCloseGuard = undefined;
+  };
+}
+export async function closeWorkspaceDialogForNavigation() {
+  if (!dialog.value) return true;
+  if (dialogCloseGuard) return dialogCloseGuard();
+  say(lang("当前编辑尚未关闭，请稍后重试。", "Finish the current edit and try again."));
+  return false;
+}
 export const lang = (zh: string, en: string) => (locale.value === "zh-CN" ? zh : en);
 export const call = <T>(name: string, ...args: unknown[]): Promise<T> =>
   Call.ByName("github.com/daemonx666/omnikit/internal/workbench.Service." + name, ...args);
-export const uuid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+export const uuid = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 export const pad = (n: number) => String(n).padStart(2, "0");
 export function dayKey(ms = Date.now()) {
   const d = new Date(ms);
@@ -106,7 +121,10 @@ export function errorText(e: unknown) {
   const keys: Record<string, string> = {
     WORKSPACE_CONFLICT: lang("记录已有更新，请重新打开后保存。", "This item changed. Reopen it before saving."),
     WORKSPACE_INPUT: lang("请检查标题、内容和必填项。", "Check title, content and required fields."),
-    WORKSPACE_STORAGE: lang("工作台数据库无法打开，工具仍可使用。", "Workspace storage unavailable. Tools remain available."),
+    WORKSPACE_STORAGE: lang(
+      "工作台数据库无法打开，工具仍可使用。",
+      "Workspace storage unavailable. Tools remain available.",
+    ),
     WORKSPACE_DATE: lang("请检查日期、提醒频率和工作时段。", "Check the time range and reminder interval."),
     WORKSPACE_SIZE: lang("文件内容超过导入限制。", "The content is too large to import."),
   };
@@ -255,9 +273,18 @@ export function editEntry(kind: string, existing?: Entry, date?: number) {
       days: [],
     });
   if (kind === "task")
-    Object.assign(data, { category: lang("工作", "Work"), repeat: "none", priority: 0, subtasks: [], remind: false, allDay: true });
+    Object.assign(data, {
+      category: lang("工作", "Work"),
+      repeat: "none",
+      priority: 0,
+      subtasks: [],
+      remind: false,
+      allDay: true,
+    });
   if (kind === "note") Object.assign(data, { mode: "fsrs", format: "note", interval: 7 });
-  selected.value = existing ? clone(existing) : entry(kind, "", { data, dueAt: ["event", "task"].includes(kind) ? +start : 0 });
+  selected.value = existing
+    ? clone(existing)
+    : entry(kind, "", { data, dueAt: ["event", "task"].includes(kind) ? +start : 0 });
   original.value = undefined;
   dialog.value = "edit";
 }
@@ -358,7 +385,9 @@ export async function fullSearch(q: string) {
   const hits = await call<Entry[]>("Search", q);
   return [
     ...new Map(
-      [...hits, ...findLocal(q)].filter((e) => ["note", "task", "event", "inbox", "habit"].includes(e.kind)).map((x) => [x.id, x]),
+      [...hits, ...findLocal(q)]
+        .filter((e) => ["note", "task", "event", "inbox", "habit"].includes(e.kind))
+        .map((x) => [x.id, x]),
     ).values(),
   ];
 }

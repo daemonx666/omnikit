@@ -4,7 +4,7 @@ import { useRouter } from "vue-router";
 import { settings } from "../../stores/settings";
 import { sendToTool, outputChannel, textTargets as targets } from "../../stores/handoff";
 import { allTools } from "../../tools/registry";
-import { acceleratorFromEvent } from "../../tools/toolkit/accelerator";
+import { acceleratorFromEvent, shortcutFeedbackText, useShortcutBindings } from "../../tools/toolkit/desktop";
 import { copyText } from "../../tools/toolkit/clipboard";
 import { useI18n } from "../../i18n/i18n";
 import Icon from "../Icon.vue";
@@ -16,6 +16,13 @@ const { locale } = useI18n();
 const zh = () => locale.value !== "en";
 const t = (a: string, b: string) => (zh() ? a : b);
 const router = useRouter();
+const shortcuts = useShortcutBindings();
+const shortcutId = computed(() => "tool:" + props.toolId);
+const shortcutState = computed(() => shortcuts.statusFor(shortcutId.value));
+const shortcutBusy = computed(() => ["pending", "restoring"].includes(shortcutState.value?.kind ?? ""));
+const shortcutNote = computed(() => shortcutFeedbackText(
+  shortcutState.value, zh(), !!settings.shortcuts?.[shortcutId.value],
+));
 const open = ref(false),
   message = ref(""),
   destination = ref("dev.json-format");
@@ -102,24 +109,32 @@ function shortcut(e: KeyboardEvent) {
     (e.target as HTMLElement).blur();
     return;
   }
-  const key = "tool:" + props.toolId;
+  const key = shortcutId.value;
   if ((e.key === "Backspace" || e.key === "Delete") && !e.metaKey && !e.ctrlKey && !e.altKey) {
-    settings.shortcuts = { ...settings.shortcuts, [key]: "" };
+    shortcuts.setShortcut(key, "");
+    message.value = "";
+    (e.target as HTMLElement).blur();
     return;
   }
   const acc = acceleratorFromEvent(e);
-  if (!acc) {
+  if (acc === "") return;
+  if (acc === null) {
     message.value = t("请使用修饰键组合", "Use a modifier key");
     return;
   }
-  const conflict = Object.entries(settings.shortcuts ?? {}).find(([id, v]) => id !== key && v === acc);
+  const conflict = shortcuts.setShortcut(key, acc);
   if (conflict) {
-    message.value = t("快捷键已被使用：", "Shortcut already used: ") + conflict[0];
+    message.value = t("快捷键已被使用：", "Shortcut already used: ") + conflict;
     return;
   }
-  settings.shortcuts = { ...settings.shortcuts, [key]: acc };
-  message.value = t("已设置快捷键", "Shortcut saved");
+  message.value = "";
   (e.target as HTMLElement).blur();
+}
+function retryShortcut() {
+  const retry = shortcutState.value?.retry;
+  if (retry === undefined) return;
+  const conflict = shortcuts.setShortcut(shortcutId.value, retry);
+  message.value = conflict ? t("快捷键已被使用：", "Shortcut already used: ") + conflict : "";
 }
 </script>
 <template>
@@ -171,11 +186,16 @@ function shortcut(e: KeyboardEvent) {
         >{{ t("全局快捷键", "Global shortcut")
         }}<input
           readonly
+          :disabled="shortcutBusy"
           :value="settings.shortcuts?.['tool:' + toolId] ?? ''"
           :placeholder="t('点击后按组合键', 'Click and press keys')"
           @keydown="shortcut" /></label
       ><small>{{ t("删除键清除快捷键。", "Press Delete to clear the shortcut.") }}</small
-      ><small v-if="message" role="status">{{ message }}</small>
+      ><small v-if="shortcutNote" role="status">{{ shortcutNote }}</small>
+      <button v-if="shortcutState?.retry !== undefined && !shortcutBusy" @click="retryShortcut">
+        {{ t("重试", "Retry") }}
+      </button>
+      <small v-if="message" role="status">{{ message }}</small>
     </div>
   </div>
 </template>

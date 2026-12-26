@@ -14,7 +14,8 @@ import messages from "./messages";
 import RowsEditor from "./RowsEditor.vue";
 import { CurlParseError, parseCurl, toCurl } from "./curl";
 import { buildRequest, fromCurl, METHODS, RAW_TYPES, type BodyKind, type PartRow, type RequestModel } from "./request";
-import { emptyDoc, parseDoc, pushHistory, serializeDoc, type HistoryItem } from "./history";
+import { emptyDoc, pushHistory, serializeDoc, type HistoryItem } from "./history";
+import { DocumentLoadError, loadDocument, mergeLoadedDocument } from "./documentStore";
 import { classify, decodeB64, decodeText, formatMs, hexDump, mimeOf, prettyJson, type BodyView } from "./response";
 
 const ID = "dev.http-client";
@@ -29,43 +30,75 @@ const allowed = computed(() => networkAllowed(ID));
 const doc = reactive(emptyDoc());
 const m = computed<RequestModel>(() => doc.current);
 const ready = ref(false);
+const storeLoading = ref(false);
 const storeError = ref("");
+const baseline = emptyDoc();
+let applyingStore = false;
+let dirty = false;
+let disposed = false;
+let loadRevision = 0;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
-onMounted(async () => {
+async function restoreDocument() {
+  if (storeLoading.value || ready.value) return;
+  const revision = ++loadRevision;
+  storeLoading.value = true;
+  storeError.value = "";
   try {
-    Object.assign(doc, parseDoc(await secureLoad(STORE)));
+    const stored = await loadDocument(() => secureLoad(STORE));
+    if (disposed || revision !== loadRevision) return;
+    applyingStore = true;
+    try {
+      Object.assign(doc, mergeLoadedDocument(stored, baseline, doc));
+    } finally {
+      applyingStore = false;
+    }
+    ready.value = true;
+    if (dirty) saveTimer = setTimeout(persist, 600);
   } catch (e) {
-    storeError.value = String(e instanceof Error ? e.message : e);
+    if (!disposed && revision === loadRevision) {
+      storeError.value = t(e instanceof DocumentLoadError && e.code === "timeout" ? "storeTimeout" : "storeReadError");
+    }
+  } finally {
+    if (!disposed && revision === loadRevision) storeLoading.value = false;
   }
+}
+onMounted(() => {
   const pending = takePendingInput(ID);
   if (pending && /^\s*(\$\s+)?curl(\.exe)?\s/i.test(pending)) {
     importText.value = pending;
     doImport();
   }
-  ready.value = true;
+  void restoreDocument();
 });
 watch(
   doc,
   () => {
+    if (applyingStore) return;
+    dirty = true;
     if (!ready.value) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(persist, 600);
   },
-  { deep: true },
+  { deep: true, flush: "sync" },
 );
 async function persist() {
+  if (!ready.value || !dirty) return;
+  const snapshot = serializeDoc(doc);
   try {
-    await secureSave(STORE, serializeDoc(doc));
+    await secureSave(STORE, snapshot);
+    if (serializeDoc(doc) === snapshot) dirty = false;
     storeError.value = "";
   } catch (e) {
     storeError.value = String(e instanceof Error ? e.message : e);
   }
 }
 onBeforeUnmount(() => {
+  disposed = true;
+  loadRevision++;
   clearTimeout(saveTimer);
   clearTimeout(flashTimer);
-  if (ready.value) void persist();
+  if (ready.value && dirty) void persist();
   revokeImage();
 });
 
@@ -76,7 +109,15 @@ const reqTab = usePersisted<ReqTab>(ID, "reqTab", "params");
 const resTab = ref<ResTab>("body");
 const REQ_TABS: ReqTab[] = ["params", "headers", "auth", "body", "options", "vars", "history"];
 const reqTabLabel = (k: ReqTab) =>
-  ({ params: t("tabParams"), headers: t("tabHeaders"), auth: t("tabAuth"), body: t("tabBody"), options: t("tabOptions"), vars: t("tabVars"), history: t("tabHistory") })[k];
+  ({
+    params: t("tabParams"),
+    headers: t("tabHeaders"),
+    auth: t("tabAuth"),
+    body: t("tabBody"),
+    options: t("tabOptions"),
+    vars: t("tabVars"),
+    history: t("tabHistory"),
+  })[k];
 const enabledCount = (k: ReqTab) => {
   const c = m.value;
   if (k === "params") return c.params.filter((r) => r.enabled && r.name).length;
@@ -121,7 +162,9 @@ const wrap = usePersisted(ID, "wrap", true);
 const canSend = computed(() => inApp && allowed.value && !busy.value && m.value.url.trim() !== "");
 
 function newId() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : String(Date.now()) + Math.random().toString(16).slice(2);
 }
 function revokeImage() {
   if (shown.value?.imageUrl) URL.revokeObjectURL(shown.value.imageUrl);
@@ -131,18 +174,34 @@ function errorText(e: unknown, timeoutSec: number, started: number): string {
   const s = (e instanceof Error ? e.message : String(e)).trim();
   if (cancelled || /^cancelled$/i.test(s)) return t("errCancelled");
   if (s.includes("network-disabled")) return t("errNetworkOff");
-  if (/^timeout$/i.test(s) || (timeoutSec > 0 && Date.now() - started >= timeoutSec * 1000 - 300 && /deadline|timeout|timed out/i.test(s))) return t("errTimeout");
+  if (
+    /^timeout$/i.test(s) ||
+    (timeoutSec > 0 && Date.now() - started >= timeoutSec * 1000 - 300 && /deadline|timeout|timed out/i.test(s))
+  )
+    return t("errTimeout");
   return t("errGeneric", { message: s });
 }
 
 async function send() {
   if (!canSend.value) return;
   const c = m.value;
+  // A new attempt owns an empty result, including validation / transport failures.
+  revokeImage();
+  shown.value = null;
+  resp.value = null;
   error.value = "";
   notice.value = "";
   if (c.body.kind === "file" && !c.body.filePath) return void (error.value = t("errFile"));
-  if (c.body.kind === "multipart" && c.body.parts.some((p) => p.enabled && p.file && !p.filePath)) return void (error.value = t("errFile"));
-  const { req, missing } = buildRequest(c, doc.vars, newId());
+  if (c.body.kind === "multipart" && c.body.parts.some((p) => p.enabled && p.file && !p.filePath))
+    return void (error.value = t("errFile"));
+  let prepared: ReturnType<typeof buildRequest>;
+  try {
+    prepared = buildRequest(c, doc.vars, newId());
+  } catch (e) {
+    error.value = t("errGeneric", { message: String((e as Error)?.message ?? e) });
+    return;
+  }
+  const { req, missing } = prepared;
   if (missing.length) notice.value = t("varsMissing", { list: missing.join(", ") });
   currentId = req.id;
   cancelled = false;
@@ -218,7 +277,15 @@ const timingRows = computed(() => {
 const headerList = computed(() => resp.value?.headers ?? []);
 const cookieList = computed(() => resp.value?.cookies ?? []);
 
-function cookieAttrs(c: { domain: string; path: string; expires: string; maxAge: number; secure: boolean; httpOnly: boolean; sameSite: string }): string {
+function cookieAttrs(c: {
+  domain: string;
+  path: string;
+  expires: string;
+  maxAge: number;
+  secure: boolean;
+  httpOnly: boolean;
+  sameSite: string;
+}): string {
   const a: string[] = [];
   if (c.domain) a.push(`Domain=${c.domain}`);
   if (c.path) a.push(`Path=${c.path}`);
@@ -280,9 +347,18 @@ const jsonError = computed(() => {
 function formatJsonBody() {
   const p = prettyJson(m.value.body.text);
   if (p !== null) m.value.body.text = p;
+  else flash(t("prettyFallback"), "muted");
 }
 const BODY_KINDS: BodyKind[] = ["none", "json", "raw", "form", "multipart", "file"];
-const bodyLabel = (k: BodyKind) => ({ none: t("bodyNone"), json: t("bodyJson"), raw: t("bodyRaw"), form: t("bodyForm"), multipart: t("bodyMultipart"), file: t("bodyFile") })[k];
+const bodyLabel = (k: BodyKind) =>
+  ({
+    none: t("bodyNone"),
+    json: t("bodyJson"),
+    raw: t("bodyRaw"),
+    form: t("bodyForm"),
+    multipart: t("bodyMultipart"),
+    file: t("bodyFile"),
+  })[k];
 
 function addPart(file: boolean) {
   m.value.body.parts.push({ enabled: true, name: "", value: "", filePath: "", fileName: "", contentType: "", file });
@@ -303,7 +379,14 @@ async function chooseBodyFile() {
 const proxyMode = computed({
   get: () => (m.value.proxy === "" ? "env" : m.value.proxy === "none" ? "none" : "custom"),
   set: (v: string) => {
-    m.value.proxy = v === "env" ? "" : v === "none" ? "none" : m.value.proxy && m.value.proxy !== "none" ? m.value.proxy : "http://127.0.0.1:8080";
+    m.value.proxy =
+      v === "env"
+        ? ""
+        : v === "none"
+          ? "none"
+          : m.value.proxy && m.value.proxy !== "none"
+            ? m.value.proxy
+            : "http://127.0.0.1:8080";
   },
 });
 
@@ -319,17 +402,32 @@ function doImport() {
     showImport.value = false;
     importText.value = "";
     reqTab.value = c.body.kind !== "none" ? "body" : "params";
-    flash(c.warnings.length ? `${t("importDone")} · ${t("importIgnored", { list: c.warnings.join(" ") })}` : t("importDone"), c.warnings.length ? "muted" : "ok");
+    flash(
+      c.warnings.length ? `${t("importDone")} · ${t("importIgnored", { list: c.warnings.join(" ") })}` : t("importDone"),
+      c.warnings.length ? "muted" : "ok",
+    );
   } catch (e) {
     const s = e instanceof CurlParseError ? e.message : String(e);
-    importError.value = s === "not a curl command" ? t("importErrNotCurl") : s === "no URL" ? t("importErrNoUrl") : s.startsWith("unterminated") ? t("importErrQuote") : s;
+    importError.value =
+      s === "not a curl command"
+        ? t("importErrNotCurl")
+        : s === "no URL"
+          ? t("importErrNoUrl")
+          : s.startsWith("unterminated")
+            ? t("importErrQuote")
+            : s;
   }
 }
 async function copyCurl() {
-  const { req } = buildRequest(m.value, doc.vars, "");
-  if (!req.url) return void (error.value = t("errUrl"));
-  await copyText(toCurl(req));
-  flash(t("copied"));
+  error.value = "";
+  try {
+    const { req } = buildRequest(m.value, doc.vars, "");
+    if (!req.url) return void (error.value = t("errUrl"));
+    await copyText(toCurl(req));
+    flash(t("copied"));
+  } catch (e) {
+    error.value = String((e as Error)?.message ?? e);
+  }
 }
 
 // ---- history ----
@@ -340,7 +438,13 @@ function clearHistory() {
   doc.history = [];
 }
 function when(ts: number): string {
-  return new Date(ts).toLocaleString(locale.value, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return new Date(ts).toLocaleString(locale.value, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
 }
 </script>
 
@@ -356,7 +460,15 @@ function when(ts: number): string {
       <select v-model="m.method" class="method" :aria-label="t('tabParams')">
         <option v-for="x in METHODS" :key="x" :value="x">{{ x }}</option>
       </select>
-      <input v-model="m.url" type="text" class="url mono" spellcheck="false" autocomplete="off" :placeholder="t('urlPlaceholder')" @keydown.enter="send" />
+      <input
+        v-model="m.url"
+        type="text"
+        class="url mono"
+        spellcheck="false"
+        autocomplete="off"
+        :placeholder="t('urlPlaceholder')"
+        @keydown.enter="send"
+      />
       <button v-if="!busy" class="btn primary" :disabled="!canSend" @click="send">{{ t("send") }}</button>
       <button v-else class="btn" @click="cancel">{{ t("cancel") }}</button>
       <button class="btn" @click="showImport = !showImport">{{ t("importCurl") }}</button>
@@ -373,10 +485,14 @@ function when(ts: number): string {
       </div>
     </div>
 
-    <div v-if="message || storeError || (!m.verifyTls)" class="opts-row status">
+    <div v-if="message || storeError || storeLoading || !m.verifyTls" class="opts-row status" aria-live="polite">
       <span v-if="!m.verifyTls" class="danger">⚠ {{ t("tlsOffWarn") }}</span>
       <span v-if="message" :class="messageKind" :title="message">{{ message }}</span>
+      <span v-if="storeLoading" class="muted">{{ t("storeLoading") }}</span>
       <span v-if="storeError" class="danger">{{ storeError }}</span>
+      <button v-if="!ready && !storeLoading && storeError" class="btn" @click="restoreDocument">
+        {{ t("storeRetry") }}
+      </button>
     </div>
 
     <div class="split">
@@ -391,19 +507,34 @@ function when(ts: number): string {
         </div>
         <div class="pane-body">
           <template v-if="reqTab === 'params'">
-            <RowsEditor :rows="m.params" :name-placeholder="t('name')" :value-placeholder="t('value')" :add-label="t('add')" :remove-label="t('remove')" />
+            <RowsEditor
+              :rows="m.params"
+              :name-placeholder="t('name')"
+              :value-placeholder="t('value')"
+              :add-label="t('add')"
+              :remove-label="t('remove')"
+            />
             <p class="hint">{{ t("paramsHint") }}</p>
           </template>
 
           <template v-else-if="reqTab === 'headers'">
-            <RowsEditor :rows="m.headers" :name-placeholder="t('name')" :value-placeholder="t('value')" :add-label="t('add')" :remove-label="t('remove')" mono />
+            <RowsEditor
+              :rows="m.headers"
+              :name-placeholder="t('name')"
+              :value-placeholder="t('value')"
+              :add-label="t('add')"
+              :remove-label="t('remove')"
+              mono
+            />
             <p class="hint">{{ t("headersHint") }}</p>
           </template>
 
           <template v-else-if="reqTab === 'auth'">
             <div class="seg">
               <button :class="{ on: m.auth.type === 'none' }" @click="m.auth.type = 'none'">{{ t("authNone") }}</button>
-              <button :class="{ on: m.auth.type === 'bearer' }" @click="m.auth.type = 'bearer'">{{ t("authBearer") }}</button>
+              <button :class="{ on: m.auth.type === 'bearer' }" @click="m.auth.type = 'bearer'">
+                {{ t("authBearer") }}
+              </button>
               <button :class="{ on: m.auth.type === 'basic' }" @click="m.auth.type = 'basic'">{{ t("authBasic") }}</button>
             </div>
             <div v-if="m.auth.type === 'bearer'" class="field top">
@@ -425,7 +556,9 @@ function when(ts: number): string {
 
           <template v-else-if="reqTab === 'body'">
             <div class="seg">
-              <button v-for="k in BODY_KINDS" :key="k" :class="{ on: m.body.kind === k }" @click="m.body.kind = k">{{ bodyLabel(k) }}</button>
+              <button v-for="k in BODY_KINDS" :key="k" :class="{ on: m.body.kind === k }" @click="m.body.kind = k">
+                {{ bodyLabel(k) }}
+              </button>
             </div>
             <div v-if="m.body.kind === 'json' || m.body.kind === 'raw'" class="textwrap">
               <div v-if="m.body.kind === 'raw'" class="opts-row">
@@ -436,7 +569,9 @@ function when(ts: number): string {
                 </datalist>
               </div>
               <div v-else class="opts-row">
-                <button class="btn" :disabled="!m.body.text.trim() || !!jsonError" @click="formatJsonBody">{{ t("jsonFormat") }}</button>
+                <button class="btn" :disabled="!m.body.text.trim() || !!jsonError" @click="formatJsonBody">
+                  {{ t("jsonFormat") }}
+                </button>
                 <span v-if="jsonError" class="danger small">{{ t("jsonInvalid", { message: jsonError }) }}</span>
               </div>
               <textarea
@@ -462,8 +597,12 @@ function when(ts: number): string {
                 <input v-model="p.name" type="text" :placeholder="t('name')" spellcheck="false" />
                 <span class="muted kind">{{ p.file ? t("partFile") : t("partText") }}</span>
                 <input v-if="!p.file" v-model="p.value" type="text" :placeholder="t('value')" spellcheck="false" />
-                <button v-else class="btn pick" :title="p.filePath" @click="choosePartFile(p)">{{ p.filePath ? baseName(p.filePath) : t("chooseFile") }}</button>
-                <button class="icon-btn" :title="t('remove')" :aria-label="t('remove')" @click="m.body.parts.splice(i, 1)">✕</button>
+                <button v-else class="btn pick" :title="p.filePath" @click="choosePartFile(p)">
+                  {{ p.filePath ? baseName(p.filePath) : t("chooseFile") }}
+                </button>
+                <button class="icon-btn" :title="t('remove')" :aria-label="t('remove')" @click="m.body.parts.splice(i, 1)">
+                  ✕
+                </button>
               </div>
               <div class="opts-row">
                 <button class="btn" @click="addPart(false)">+ {{ t("add") }}</button>
@@ -496,12 +635,26 @@ function when(ts: number): string {
                 <option value="none">{{ t("proxyNone") }}</option>
                 <option value="custom">{{ t("proxyCustom") }}</option>
               </select>
-              <input v-if="proxyMode === 'custom'" v-model="m.proxy" type="text" class="mono" :placeholder="t('proxyUrl')" spellcheck="false" />
+              <input
+                v-if="proxyMode === 'custom'"
+                v-model="m.proxy"
+                type="text"
+                class="mono"
+                :placeholder="t('proxyUrl')"
+                spellcheck="false"
+              />
             </div>
           </template>
 
           <template v-else-if="reqTab === 'vars'">
-            <RowsEditor :rows="doc.vars" :name-placeholder="t('name')" :value-placeholder="t('value')" :add-label="t('add')" :remove-label="t('remove')" mono />
+            <RowsEditor
+              :rows="doc.vars"
+              :name-placeholder="t('name')"
+              :value-placeholder="t('value')"
+              :add-label="t('add')"
+              :remove-label="t('remove')"
+              mono
+            />
             <p class="hint">{{ t("varsHint") }}</p>
           </template>
 
@@ -514,7 +667,9 @@ function when(ts: number): string {
                   <button class="hist-item" :title="h.request.url" @click="loadHistory(h)">
                     <span class="verb mono">{{ h.request.method }}</span>
                     <span class="hurl mono">{{ h.request.url || "—" }}</span>
-                    <span class="hmeta" :class="h.status >= 200 && h.status < 400 ? 'ok' : 'danger'">{{ h.status || t("historyFailed") }}</span>
+                    <span class="hmeta" :class="h.status >= 200 && h.status < 400 ? 'ok' : 'danger'">{{
+                      h.status || t("historyFailed")
+                    }}</span>
                     <span class="hmeta muted">{{ when(h.at) }}</span>
                   </button>
                 </li>
@@ -529,8 +684,12 @@ function when(ts: number): string {
         <div class="pane-head tabs">
           <div class="seg">
             <button :class="{ on: resTab === 'body' }" @click="resTab = 'body'">{{ t("resBody") }}</button>
-            <button :class="{ on: resTab === 'headers' }" @click="resTab = 'headers'">{{ t("resHeaders") }}<sup v-if="headerList.length" class="cnt">{{ headerList.length }}</sup></button>
-            <button :class="{ on: resTab === 'cookies' }" @click="resTab = 'cookies'">{{ t("resCookies") }}<sup v-if="cookieList.length" class="cnt">{{ cookieList.length }}</sup></button>
+            <button :class="{ on: resTab === 'headers' }" @click="resTab = 'headers'">
+              {{ t("resHeaders") }}<sup v-if="headerList.length" class="cnt">{{ headerList.length }}</sup>
+            </button>
+            <button :class="{ on: resTab === 'cookies' }" @click="resTab = 'cookies'">
+              {{ t("resCookies") }}<sup v-if="cookieList.length" class="cnt">{{ cookieList.length }}</sup>
+            </button>
             <button :class="{ on: resTab === 'timing' }" @click="resTab = 'timing'">{{ t("resTiming") }}</button>
           </div>
           <span class="spacer" />
@@ -551,22 +710,41 @@ function when(ts: number): string {
                   <button :class="{ on: bodyMode === 'pretty' }" @click="bodyMode = 'pretty'">{{ t("viewPretty") }}</button>
                   <button :class="{ on: bodyMode === 'raw' }" @click="bodyMode = 'raw'">{{ t("viewRaw") }}</button>
                 </div>
-                <label v-if="shown.kind === 'json' || shown.kind === 'text'" class="check"><input v-model="wrap" type="checkbox" /> {{ t("wrap") }}</label>
+                <label v-if="shown.kind === 'json' || shown.kind === 'text'" class="check"
+                  ><input v-model="wrap" type="checkbox" /> {{ t("wrap") }}</label
+                >
                 <span class="spacer" />
-                <button v-if="shown.kind === 'json' || shown.kind === 'text'" class="btn" @click="copyText(copyBodyText)">{{ t("copyBody") }}</button>
+                <button v-if="shown.kind === 'json' || shown.kind === 'text'" class="btn" @click="copyText(copyBodyText)">
+                  {{ t("copyBody") }}
+                </button>
                 <button class="btn" @click="saveBody">{{ t("saveBody") }}</button>
               </div>
-              <p v-if="resp.truncated" class="danger hint">{{ t("truncated", { size: formatBytes(resp.size, locale), shown: formatBytes(shown.bytes.length, locale) }) }}</p>
+              <p v-if="shown.kind === 'json' && shown.pretty === null" class="muted hint" role="status">
+                {{ t("prettyFallback") }}
+              </p>
+              <p v-if="resp.truncated" class="danger hint">
+                {{
+                  t("truncated", { size: formatBytes(resp.size, locale), shown: formatBytes(shown.bytes.length, locale) })
+                }}
+              </p>
               <p v-if="textCut" class="muted hint">{{ t("textCut", { n: TEXT_CAP.toLocaleString(locale) }) }}</p>
-              <p v-if="resp.redirects && resp.redirects.length" class="muted hint">{{ t("redirects", { n: resp.redirects.length, url: resp.finalUrl }) }}</p>
+              <p v-if="resp.redirects && resp.redirects.length" class="muted hint">
+                {{ t("redirects", { n: resp.redirects.length, url: resp.finalUrl }) }}
+              </p>
               <div v-if="shown.kind === 'empty'" class="muted">{{ t("emptyBody") }}</div>
-              <pre v-else-if="shown.kind === 'json' || shown.kind === 'text'" class="mono selectable out" :class="{ wrap }">{{ shownText }}</pre>
+              <pre
+                v-else-if="shown.kind === 'json' || shown.kind === 'text'"
+                class="mono selectable out"
+                :class="{ wrap }"
+                >{{ shownText }}</pre>
               <div v-else-if="shown.kind === 'image'" class="img">
                 <img v-if="shown.imageUrl" :src="shown.imageUrl" :alt="t('imageAlt')" />
                 <pre v-else class="mono selectable out">{{ hexDump(shown.bytes, 512) }}</pre>
               </div>
               <template v-else>
-                <p class="muted hint">{{ t("binaryNote", { type: mimeOf(resp.contentType) || "?", n: Math.min(512, shown.bytes.length) }) }}</p>
+                <p class="muted hint">
+                  {{ t("binaryNote", { type: mimeOf(resp.contentType) || "?", n: Math.min(512, shown.bytes.length) }) }}
+                </p>
                 <pre class="mono selectable out">{{ hex }}</pre>
               </template>
             </template>

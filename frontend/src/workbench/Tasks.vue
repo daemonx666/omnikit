@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { isInApp } from "../stores/settings";
 import {
   lang,
   dayKey,
@@ -65,7 +66,7 @@ async function add() {
   saving.value = true;
   try {
     const p = parsed.value;
-    if (p.remind) await permissions(true).catch(() => false);
+    const notificationsOff = p.remind && isInApp() && !(await permissions(true).catch(() => false));
     await persist(
       entry("task", p.title, {
         dueAt: p.dueAt,
@@ -76,7 +77,9 @@ async function add() {
     tab.value = dayKey(p.dueAt) === today.value ? "today" : "all";
     quick.value = "";
     query.value = "";
-    say(lang("待办已添加", "Task added"));
+    say(notificationsOff
+      ? lang("待办已添加。系统通知未启用，提醒保留在应用内。", "Task added. System notifications are off; the reminder remains in the app.")
+      : lang("待办已添加", "Task added"));
   } catch (e) {
     say(errorText(e));
   } finally {

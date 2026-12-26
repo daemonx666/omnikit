@@ -2,9 +2,15 @@ import { defineMessages } from "../../toolkit/i18n";
 
 export default defineMessages({
   "zh-CN": {
+    storeLoading: "正在解锁本机历史记录…可继续编辑，载入完成后保存。",
+    storeTimeout: "解锁超过 8 秒，已暂停自动保存。当前编辑会保留，可重试载入。",
+    storeReadError: "本机历史记录未能安全载入，已暂停自动保存。当前编辑会保留。",
+    storeRetry: "重试载入",
+    prettyFallback: "JSON 无效或超出美化安全限额（64 层 / 50,000 标记 / 2,000,000 字符），已保留原文。",
     needApp: "HTTP 请求由桌面应用里的 Go 发出（没有跨域限制）。当前是浏览器预览，请在 OmniKit 桌面应用中使用。",
     netOffTitle: "此工具的联网权限已关闭",
-    netOffBody: "发送请求需要联网。请前往 设置 → 隐私 → 允许联网的工具，勾选“HTTP 请求调试”。关闭时仍可编辑请求、导入和复制 cURL。",
+    netOffBody:
+      "发送请求需要联网。请前往 设置 → 隐私 → 允许联网的工具，勾选“HTTP 请求调试”。关闭时仍可编辑请求、导入和复制 cURL。",
     urlPlaceholder: "https://api.example.com/path 或 {{base}}/path",
     send: "发送",
     cancel: "取消",
@@ -118,9 +124,17 @@ export default defineMessages({
     imageAlt: "响应图片预览",
   },
   en: {
-    needApp: "Requests are sent by Go in the desktop app (no CORS limits). This is the browser preview, so please use the OmniKit desktop app.",
+    storeLoading: "Unlocking local history… You can keep editing; changes will save after loading.",
+    storeTimeout: "Unlocking exceeded 8 seconds. Autosave is paused and current edits are retained. Retry loading.",
+    storeReadError: "Local history could not be safely loaded. Autosave is paused and current edits are retained.",
+    storeRetry: "Retry loading",
+    prettyFallback:
+      "JSON is invalid or exceeds formatting limits (64 levels / 50,000 tokens / 2,000,000 characters). Raw text is preserved.",
+    needApp:
+      "Requests are sent by Go in the desktop app (no CORS limits). This is the browser preview, so please use the OmniKit desktop app.",
     netOffTitle: "Network access is off for this tool",
-    netOffBody: "Sending requests needs the network. Go to Settings → Privacy → tools allowed online and enable “HTTP Client”. You can still edit requests and import or copy cURL while it is off.",
+    netOffBody:
+      "Sending requests needs the network. Go to Settings → Privacy → tools allowed online and enable “HTTP Client”. You can still edit requests and import or copy cURL while it is off.",
     urlPlaceholder: "https://api.example.com/path or {{base}}/path",
     send: "Send",
     cancel: "Cancel",
@@ -180,13 +194,15 @@ export default defineMessages({
     timeout: "Timeout (seconds, 0 = none)",
     follow: "Follow redirects",
     verifyTls: "Verify TLS certificates",
-    tlsOffWarn: "Certificate checks are off: the connection can be intercepted or altered. Use only for your own test servers.",
+    tlsOffWarn:
+      "Certificate checks are off: the connection can be intercepted or altered. Use only for your own test servers.",
     proxy: "Proxy",
     proxyEnv: "From the environment (HTTP_PROXY / HTTPS_PROXY / NO_PROXY)",
     proxyNone: "No proxy",
     proxyCustom: "Custom",
     proxyUrl: "Proxy URL (http://host:port)",
-    varsHint: "Write {{name}} in the URL, params, headers, body and auth to substitute. Variables are stored encrypted, like the history.",
+    varsHint:
+      "Write {{name}} in the URL, params, headers, body and auth to substitute. Variables are stored encrypted, like the history.",
     varsMissing: "Undefined variables: {list}",
     historyEmpty: "No history yet. The last 50 requests are kept on this computer, encrypted.",
     historyClear: "Clear history",

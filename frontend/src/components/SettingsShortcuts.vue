@@ -1,19 +1,19 @@
 <script setup lang="ts">
 // Settings → Shortcuts & background: keep-running and launch-at-login switches, global shortcut recorders.
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n, type MessageKey } from "../i18n/i18n";
 import { isInApp, settings } from "../stores/settings";
 import {
   SHORTCUT_ACTIONS,
   acceleratorFromEvent,
   formatAccelerator,
-  onShortcutStatus,
-  shortcutStatus,
+  shortcutFeedbackText,
+  useShortcutBindings,
   type ShortcutAction,
-  type ShortcutStatus,
 } from "../tools/toolkit/desktop";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const shortcuts = useShortcutBindings();
 // Launch at login starts menu-bar only, so it goes off with keep running (settings.Normalize does the same).
 watch(
   () => settings.keepRunning,
@@ -33,22 +33,27 @@ const SUGGESTED: Record<ShortcutAction, string> = {
   workflows: "Alt+Shift+W",
   today: "Alt+Shift+H",
 };
-const status = ref<Record<string, ShortcutStatus>>({});
 const recording = ref<ShortcutAction | null>(null);
 const hint = ref<{ action: ShortcutAction; key: MessageKey; other?: string } | null>(null);
-const label = (a: string) => t(`settings.sc.${a}` as MessageKey);
+const label = (a: string) => (SHORTCUT_ACTIONS as readonly string[]).includes(a)
+  ? t(`settings.sc.${a}` as MessageKey)
+  : a.startsWith("tool:") ? (locale.value === "en" ? "Tool: " : "工具：") + a.slice(5)
+  : a.startsWith("flow:") ? (locale.value === "en" ? "Workflow: " : "工作流：") + a.slice(5)
+  : a;
 const value = (a: ShortcutAction) => settings.shortcuts?.[a] ?? "";
 
-const set = (list: ShortcutStatus[]) => (status.value = Object.fromEntries(list.map((s) => [s.action, s])));
-let off = () => {};
-onMounted(async () => {
-  off = onShortcutStatus(set);
-  set(await shortcutStatus());
-});
-onUnmounted(() => off());
-
 function assign(a: ShortcutAction, acc: string) {
-  settings.shortcuts = { ...(settings.shortcuts ?? {}), [a]: acc };
+  hint.value = null;
+  const conflict = shortcuts.setShortcut(a, acc);
+  if (conflict) {
+    hint.value = { action: a, key: "settings.scConflict", other: label(conflict) };
+    return false;
+  }
+  return true;
+}
+function retry(a: ShortcutAction) {
+  const value = shortcuts.statusFor(a)?.retry;
+  if (value !== undefined) assign(a, value);
 }
 
 function onKey(a: ShortcutAction, e: KeyboardEvent) {
@@ -71,33 +76,20 @@ function onKey(a: ShortcutAction, e: KeyboardEvent) {
     hint.value = { action: a, key: "settings.scNeedModifier" };
     return;
   }
-  const other = SHORTCUT_ACTIONS.find((x) => x !== a && value(x) === acc);
-  if (other) {
-    hint.value = { action: a, key: "settings.scConflict", other: label(other) };
-    return;
-  }
-  assign(a, acc);
-  (e.target as HTMLElement).blur();
+  if (assign(a, acc)) (e.target as HTMLElement).blur();
 }
 
 const rows = computed(() =>
   SHORTCUT_ACTIONS.map((a) => {
-    const st = status.value[a];
+    const state = shortcuts.statusFor(a);
     const acc = value(a);
-    let note = "";
-    let tone = "muted";
-    if (hint.value?.action === a) {
-      note = t(hint.value.key, { other: hint.value.other ?? "" });
-      tone = "danger";
-    } else if (st && !st.available) note = t("settings.scUnavailable");
-    else if (acc && st?.error) {
-      note = t("settings.scFailed", { error: st.error });
-      tone = "danger";
-    } else if (acc && st?.registered) {
-      note = t("settings.scActive");
-      tone = "ok";
-    }
-    return { a, acc, note, tone, available: !st || st.available };
+    const busy = state?.kind === "pending" || state?.kind === "restoring";
+    const note = hint.value?.action === a
+      ? t(hint.value.key, { other: hint.value.other ?? "" })
+      : shortcutFeedbackText(state, locale.value !== "en", !!acc);
+    const tone = hint.value?.action === a || state?.kind === "failed" || state?.kind === "unknown"
+      ? "danger" : state?.kind === "active" ? "ok" : "muted";
+    return { a, acc, note, tone, busy, retry: state?.retry, available: state?.reason !== "unavailable" };
   }),
 );
 </script>
@@ -126,6 +118,7 @@ const rows = computed(() =>
       <input
         class="sc-key mono"
         readonly
+        :disabled="r.busy"
         :class="{ rec: recording === r.a }"
         :value="recording === r.a ? t('settings.scRecord') : r.acc ? formatAccelerator(r.acc) : ''"
         :placeholder="t('settings.scNone')"
@@ -134,11 +127,14 @@ const rows = computed(() =>
         @blur="recording = recording === r.a ? null : recording"
         @keydown="onKey(r.a, $event)"
       />
-      <button v-if="r.acc" class="icon-btn" @click="assign(r.a, '')">{{ t("settings.scClear") }}</button>
-      <button v-else class="icon-btn" :disabled="!r.available" @click="assign(r.a, SUGGESTED[r.a])">
+      <button v-if="r.acc" class="icon-btn" :disabled="r.busy" @click="assign(r.a, '')">{{ t("settings.scClear") }}</button>
+      <button v-else class="icon-btn" :disabled="!r.available || r.busy" @click="assign(r.a, SUGGESTED[r.a])">
         {{ t("settings.scSuggest", { key: formatAccelerator(SUGGESTED[r.a]) }) }}
       </button>
-      <small v-if="r.note" class="sc-note" :class="r.tone">{{ r.note }}</small>
+      <small v-if="r.note" class="sc-note" :class="r.tone" role="status">{{ r.note }}</small>
+      <button v-if="r.retry !== undefined && !r.busy" class="icon-btn sc-retry" @click="retry(r.a)">
+        {{ locale === "en" ? "Retry" : "重试" }}
+      </button>
     </div>
   </div>
 </template>
@@ -183,6 +179,9 @@ const rows = computed(() =>
   justify-self: start;
 }
 .sc-note {
+  grid-column: 2 / -1;
+}
+.sc-retry {
   grid-column: 2 / -1;
 }
 .ok {

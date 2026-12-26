@@ -15,6 +15,21 @@ export function intentFor(input: string): Intent {
   if (!sample) return text;
   const hit = detect(input);
   if (hit) return { kind: hit.kind, tools: matches[hit.kind] ?? [hit.toolId] };
+  // Explicit paste has a larger, byte-bounded budget than passive clipboard
+  // detection. Validate the complete JSON; never infer it from a truncated prefix.
+  if (
+    sample.length <= maxPaste &&
+    (sample.startsWith("{") || sample.startsWith("[")) &&
+    (sample.endsWith("}") || sample.endsWith("]")) &&
+    new TextEncoder().encode(sample).length <= maxPaste
+  ) {
+    try {
+      JSON.parse(sample);
+      return { kind: "json", tools: matches.json };
+    } catch {
+      /* Continue with ordinary text suggestions. */
+    }
+  }
   const assignments = sample
     .slice(0, 16384)
     .split(/\r?\n/, 32)

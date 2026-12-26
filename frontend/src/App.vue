@@ -8,6 +8,7 @@ import {
   toast,
   storageError,
   editEntry,
+  closeWorkspaceDialogForNavigation,
   item,
   dialog,
   say,
@@ -18,6 +19,8 @@ import {
 import { prefs, pathFor, sections } from "./workbench/preferences";
 import SystemBar from "./workbench/insights/SystemBar.vue";
 import WorkspaceDialog from "./workbench/WorkspaceDialog.vue";
+import ConfirmationHost from "./components/ConfirmationHost.vue";
+import { question } from "./components/confirmation";
 import "./workbench/workbench.css";
 import "./workbench/surface.css";
 import ToolDeck from "./workbench/tools/ToolDeck.vue";
@@ -127,20 +130,35 @@ const onFocus = () => {
 let offNavigate = () => {};
 let ticker: ReturnType<typeof setInterval> | undefined;
 const runningFocus = computed(() => byKind("focus").find((x) => !x.done && x.dueAt > clock.value));
+let handlingWorkspaceLink = false;
 async function workspaceLink() {
   const q = route.query;
-  if (!q.new && !q.edit) return;
-  await startWorkspace();
-  if (typeof q.new === "string" && ["event", "note", "task", "inbox", "habit"].includes(q.new)) editEntry(q.new);
-  if (typeof q.edit === "string") {
-    const v = item(q.edit);
-    if (v && !v.archived) editEntry(v.kind, v);
-    else say(lang("记录已归档或不存在", "Item unavailable"));
+  if ((!q.new && !q.edit) || handlingWorkspaceLink) return;
+  const requestedPath = route.fullPath;
+  handlingWorkspaceLink = true;
+  try {
+    await startWorkspace();
+    if (route.fullPath !== requestedPath) return;
+    const clean = { ...q };
+    delete clean.new;
+    delete clean.edit;
+    const accepted = await closeWorkspaceDialogForNavigation();
+    if (route.fullPath !== requestedPath) return;
+    if (!accepted) {
+      await router.replace({ path: route.path, query: clean });
+      return;
+    }
+    if (typeof q.new === "string" && ["event", "note", "task", "inbox", "habit"].includes(q.new)) editEntry(q.new);
+    if (typeof q.edit === "string") {
+      const v = item(q.edit);
+      if (v && !v.archived) editEntry(v.kind, v);
+      else say(lang("记录已归档或不存在", "Item unavailable"));
+    }
+    await router.replace({ path: route.path, query: clean });
+  } finally {
+    handlingWorkspaceLink = false;
+    if (route.fullPath !== requestedPath && (route.query.new || route.query.edit)) void workspaceLink();
   }
-  const clean = { ...q };
-  delete clean.new;
-  delete clean.edit;
-  void router.replace({ path: route.path, query: clean });
 }
 watch(
   () => route.fullPath,
@@ -161,7 +179,9 @@ onMounted(() => {
     await workspaceLink();
   });
   // Only the main window follows navigation requests and owns the tray language.
-  offNavigate = onNavigate((to, input) => {
+  offNavigate = onNavigate(async (to, input) => {
+    if (question.value) return;
+    if (!input && to === "/workspace/inbox?new=inbox" && !(await closeWorkspaceDialogForNavigation())) return;
     paletteOpen.value = false;
     if (input) void sendToTool(router, input.toolId, input.text);
     else void router.push(to);
@@ -224,6 +244,7 @@ onBeforeUnmount(() => {
       </footer>
     </main>
     <WorkspaceDialog />
+    <ConfirmationHost />
     <div v-if="toast && !dialog" class="wb-toast" role="status">{{ toast }}</div>
     <CommandPalette v-model="paletteOpen" />
   </div>

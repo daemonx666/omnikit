@@ -10,7 +10,11 @@ export interface SearchEntry {
   pinyinInitials: string; // "jsongsh"
 }
 
-const norm = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[\s_.-]+/g, "");
+const norm = (s: string) =>
+  s
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\s_.-]+/g, "");
 
 function pinyinOf(zh: string): { full: string; initials: string } {
   const opts = { toneType: "none", type: "array", nonZh: "consecutive" } as const;
@@ -25,7 +29,7 @@ export function buildIndex(tools: ToolManifest[]): SearchEntry[] {
     const { full, initials } = pinyinOf(tool.name["zh-CN"]);
     const words = [
       ...tool.name.en.toLowerCase().split(/[^a-z0-9]+/),
-      ...((tool.keywords ?? []).map(norm)),
+      ...(tool.keywords ?? []).map(norm),
       norm(tool.id),
     ].filter(Boolean);
     return {
@@ -62,7 +66,10 @@ export function score(e: SearchEntry, rawQuery: string): number {
   }
   // Match reordered and bilingual terms, e.g. "diff JSON" or "csv 对账".
   if (!best) {
-    const terms = rawQuery.trim().split(/[\s_.-]+/).filter(Boolean);
+    const terms = rawQuery
+      .trim()
+      .split(/[\s_.-]+/)
+      .filter(Boolean);
     if (terms.length > 1 && terms.length <= 8 && terms.every((term) => score(e, term) > 0)) bump(45);
   }
   return best;
@@ -91,4 +98,90 @@ export function search(index: SearchEntry[], query: string, opts: SearchOptions 
 /** The name in the current UI language, and the other one as a subtitle. */
 export function toolName(t: ToolManifest, locale: Locale) {
   return { primary: t.name[locale], secondary: t.name[locale === "en" ? "zh-CN" : "en"] };
+}
+
+export interface LatestSearchOptions<T> {
+  delay: number;
+  search: (query: string) => Promise<T>;
+  result: (value: T, query: string) => void;
+  pending?: (value: boolean) => void;
+  error?: (error: unknown, query: string) => void;
+}
+
+/** Debounced, single-flight search. In-flight work may finish, but only the latest
+ * query can publish; superseded queued queries never reach the backend. Providers
+ * own independent instances so a slow source cannot block local results.
+ */
+export function createLatestSearch<T>(options: LatestSearchOptions<T>) {
+  let revision = 0,
+    running = false,
+    disposed = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let queued: { query: string; revision: number; ready: boolean } | undefined;
+  async function drain() {
+    if (disposed || running || !queued?.ready) return;
+    const request = queued;
+    queued = undefined;
+    running = true;
+    try {
+      const value = await options.search(request.query);
+      if (!disposed && request.revision === revision) options.result(value, request.query);
+    } catch (error) {
+      if (!disposed && request.revision === revision) options.error?.(error, request.query);
+    } finally {
+      running = false;
+      if (!disposed && request.revision === revision) options.pending?.(false);
+      void drain();
+    }
+  }
+  return {
+    update(query: string) {
+      if (disposed) return;
+      clearTimeout(timer);
+      const current = ++revision;
+      queued = undefined;
+      const term = query.trim();
+      options.pending?.(!!term);
+      if (!term) return;
+      queued = { query: term, revision: current, ready: false };
+      timer = setTimeout(
+        () => {
+          if (disposed || queued?.revision !== current) return;
+          queued.ready = true;
+          void drain();
+        },
+        Math.max(0, options.delay),
+      );
+    },
+    dispose() {
+      disposed = true;
+      revision++;
+      queued = undefined;
+      clearTimeout(timer);
+    },
+  };
+}
+
+/** Preserve already visible result order as another provider fills in details. */
+export function stableSearchResults<T extends { id: string }>(
+  previous: readonly string[],
+  incoming: readonly T[],
+  limit = 10,
+): T[] {
+  if (limit < 1) return [];
+  const remaining = new Map(incoming.map((value) => [value.id, value]));
+  const result: T[] = [];
+  for (const id of previous) {
+    const value = remaining.get(id);
+    if (value) {
+      result.push(value);
+      remaining.delete(id);
+    }
+    if (result.length >= limit) return result;
+  }
+  for (const value of remaining.values()) {
+    result.push(value);
+    if (result.length >= limit) break;
+  }
+  return result;
 }

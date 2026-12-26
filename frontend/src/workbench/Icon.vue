@@ -215,7 +215,23 @@ import item37 from "lucide-static/icons/circle-dashed.svg?raw";
 import tool5 from "lucide-static/icons/captions.svg?raw";
 import tool13 from "lucide-static/icons/file-key.svg?raw";
 import tool18 from "lucide-static/icons/key-round.svg?raw";
+import wx0 from "lucide-static/icons/map-pin.svg?raw";
+import wx1 from "lucide-static/icons/cloud.svg?raw";
+import wx2 from "lucide-static/icons/cloud-rain.svg?raw";
+import wx3 from "lucide-static/icons/cloud-snow.svg?raw";
+import wx4 from "lucide-static/icons/cloud-lightning.svg?raw";
+import wx5 from "lucide-static/icons/cloud-fog.svg?raw";
+import wx6 from "lucide-static/icons/cloud-moon.svg?raw";
+import wx7 from "lucide-static/icons/wind.svg?raw";
 const paths: Record<string, string> = {
+  "map-pin": wx0,
+  "cloud": wx1,
+  "cloud-rain": wx2,
+  "cloud-snow": wx3,
+  "cloud-lightning": wx4,
+  "cloud-fog": wx5,
+  "cloud-moon": wx6,
+  "wind": wx7,
   "key-round": tool18,
   "file-key": tool13,
   captions: tool5,

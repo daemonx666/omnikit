@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -71,6 +72,9 @@ type CsvStatus struct {
 
 // csvSortLimit is the largest file Sort will load key columns for.
 const csvSortLimit = 600 << 20
+
+// Bound bridge responses and allocations for range selection.
+const csvRowIDLimit = 10_000
 
 type csvState struct {
 	mu       sync.Mutex
@@ -370,13 +374,25 @@ func (st *csvData) encode(s string) []byte {
 	return []byte(s)
 }
 
-func (st *csvData) rawRecord(i int) []byte {
+func (st *csvData) readRecord(i int) ([]byte, error) {
+	if i < 0 || i >= len(st.offs)-1 {
+		return nil, errors.New("record out of range")
+	}
 	a, b := st.offs[i], st.offs[i+1]
 	buf := make([]byte, b-a)
-	n, _ := st.f.ReadAt(buf, a)
-	buf = buf[:n]
-	buf = bytes.TrimRight(buf, "\r\n")
-	return buf
+	n, err := st.f.ReadAt(buf, a)
+	if err != nil && (err != io.EOF || n != len(buf)) {
+		return nil, fmt.Errorf("csv_source_read: could not read complete source record · 无法完整读取原始记录，未保存: %w", err)
+	}
+	if n != len(buf) {
+		return nil, errors.New("csv_source_read: incomplete source record · 原始记录不完整，未保存")
+	}
+	return bytes.TrimRight(buf, "\r\n"), nil
+}
+
+func (st *csvData) rawRecord(i int) []byte {
+	raw, _ := st.readRecord(i)
+	return raw
 }
 
 // splitFields splits one record into fields (quotes removed, "" unescaped). Unquoted fields are
@@ -451,7 +467,10 @@ func (st *csvData) decodeField(b []byte) string {
 }
 
 func (st *csvData) parseRecord(i int) []string {
-	raw := st.rawRecord(i)
+	return st.parseRecordBytes(st.rawRecord(i))
+}
+
+func (st *csvData) parseRecordBytes(raw []byte) []string {
 	if len(raw) == 0 {
 		return []string{""}
 	}
@@ -476,14 +495,19 @@ func (st *csvData) row(id int) []string {
 		if st.hasHeader {
 			rec++
 		}
-		cells = st.parseRecord(rec)
-		if p := st.patch[id]; p != nil {
-			for c, v := range p {
-				for len(cells) <= c {
-					cells = append(cells, "")
-				}
-				cells[c] = v
+		return st.rowFromRecord(id, st.rawRecord(rec))
+	}
+	return padRow(cells, st.ncols)
+}
+
+func (st *csvData) rowFromRecord(id int, raw []byte) []string {
+	cells := st.parseRecordBytes(raw)
+	if p := st.patch[id]; p != nil {
+		for c, v := range p {
+			for len(cells) <= c {
+				cells = append(cells, "")
 			}
+			cells[c] = v
 		}
 	}
 	return padRow(cells, st.ncols)
@@ -503,6 +527,35 @@ func (s *Service) CsvRows(offset, count int) []CsvRow {
 		out = append(out, CsvRow{ID: id, Cells: st.row(id)})
 	}
 	return out
+}
+
+// CsvRowIDs returns a copy of the stable row IDs in the current filtered/sorted
+// view. Negative ranges and counts above 10,000 fail; a range past the end is
+// empty or truncated. Callers fetching multiple chunks must discard the result
+// if their view changes between calls.
+func (s *Service) CsvRowIDs(offset, count int) ([]int, error) {
+	st := &s.csv
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	if st.f == nil {
+		return nil, errors.New("no file open")
+	}
+	if offset < 0 || count < 0 {
+		return nil, errors.New("csv_row_ids_range: offset and count must be nonnegative · 行范围不能为负数")
+	}
+	if count > csvRowIDLimit {
+		return nil, errors.New("csv_row_ids_limit: at most 10000 row IDs per call · 每次最多读取 10000 个行标识")
+	}
+	if count == 0 || offset >= len(st.view) {
+		return []int{}, nil
+	}
+	// Subtract before adding so even MaxInt offset/count cannot overflow.
+	n := min(count, len(st.view)-offset)
+	ids := make([]int, n)
+	for i := range ids {
+		ids[i] = int(st.view[offset+i])
+	}
+	return ids, nil
 }
 
 // CsvView applies a filter and sort. Returns the number of visible rows.
@@ -526,8 +579,9 @@ func (s *Service) CsvView(q CsvQuery) (int, error) {
 	if f := strings.ToLower(q.Filter); f != "" {
 		kept := make([]int32, 0, 1024)
 		fb := []byte(f)
-		// For UTF-8 files a lower-cased byte search of the raw record rules most rows out without parsing.
-		prefilter := st.enc == "utf-8" && q.FilterCol < 0
+		// CSV doubles quotes inside fields, so a decoded query containing a quote
+		// is not necessarily present verbatim in the raw record.
+		prefilter := st.enc == "utf-8" && q.FilterCol < 0 && !strings.ContainsRune(f, '"')
 		for i, id := range st.doc {
 			if i%4096 == 0 && ctx.Err() != nil {
 				return len(st.view), errors.New("cancelled")
@@ -820,7 +874,11 @@ func (s *Service) CsvSave(path string, useView bool) (CsvInfo, error) {
 	eol := []byte(st.eol)
 	if st.hasHeader {
 		if len(st.headerEd) == 0 && len(st.offs) > 1 {
-			w.Write(st.rawRecord(0))
+			raw, err := st.readRecord(0)
+			if err != nil {
+				return CsvInfo{}, err
+			}
+			w.Write(raw)
 		} else {
 			w.Write(st.encodeRow(padRow(st.currentHeader(), st.ncols)))
 		}
@@ -832,12 +890,20 @@ func (s *Service) CsvSave(path string, useView bool) (CsvInfo, error) {
 	}
 	for _, id := range ids {
 		i := int(id)
-		if i < st.nData && st.patch[i] == nil {
+		if i < st.nData {
 			rec := i
 			if st.hasHeader {
 				rec++
 			}
-			w.Write(st.rawRecord(rec))
+			raw, err := st.readRecord(rec)
+			if err != nil {
+				return CsvInfo{}, err
+			}
+			if st.patch[i] == nil {
+				w.Write(raw)
+			} else {
+				w.Write(st.encodeRow(st.rowFromRecord(i, raw)))
+			}
 		} else {
 			w.Write(st.encodeRow(st.row(i)))
 		}
@@ -848,15 +914,35 @@ func (s *Service) CsvSave(path string, useView bool) (CsvInfo, error) {
 	if err := w.Flush(); err != nil {
 		return CsvInfo{}, err
 	}
-	st.f.Close()
+	// Keep the source handle and all edit/view state until the replacement and
+	// re-open succeed. Only Windows replacing that same file requires closing
+	// the old handle before the rename.
+	closedSource := false
+	if runtime.GOOS == "windows" {
+		original, originalErr := st.f.Stat()
+		target, targetErr := os.Stat(path)
+		if originalErr == nil && targetErr == nil && os.SameFile(original, target) {
+			if err := st.f.Close(); err != nil {
+				return CsvInfo{}, err
+			}
+			closedSource = true
+		}
+	}
 	if err := out.Commit(); err != nil {
-		// reopen the original so the session stays usable
-		f, e2 := os.Open(st.path)
-		if e2 == nil {
+		if closedSource {
+			f, reopenErr := os.Open(st.path)
+			if reopenErr != nil {
+				st.f = nil
+				return CsvInfo{}, errors.Join(err, fmt.Errorf("csv_source_reopen: could not reopen original source · 无法重新打开原文件: %w", reopenErr))
+			}
 			st.f = f
 		}
 		return CsvInfo{}, err
 	}
+	if closedSource {
+		st.f = nil
+	}
+
 	o := st.opts
 	o.Delimiter, o.Encoding = string(rune(st.delim)), st.enc
 	if st.hasHeader {
@@ -864,6 +950,5 @@ func (s *Service) CsvSave(path string, useView bool) (CsvInfo, error) {
 	} else {
 		o.Header = "no"
 	}
-	st.f = nil
 	return st.open(path, o)
 }

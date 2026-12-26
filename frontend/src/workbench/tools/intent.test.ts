@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { intentFor, pairedTool } from "./intent";
+import { intentFor, pairedTool, maxPaste } from "./intent";
 describe("local paste suggestions", () => {
   it.each([
     ['{"id":1234567890123456789}', "dev.json-format"],
@@ -17,6 +17,16 @@ describe("local paste suggestions", () => {
     ["export REGION=west", "dev.env"],
   ])("offers a matching tool for %s", (s, id) => {
     expect(intentFor(s).tools[0]).toBe(id);
+  });
+  it("recognizes complete pasted JSON above the passive clipboard limit", () => {
+    const input = JSON.stringify({ payload: "x".repeat(300_000) });
+    expect(intentFor(input)).toMatchObject({
+      kind: "json",
+      tools: ["dev.json-format", "data.json-query", "dev.json-convert", "text.diff"],
+    });
+    expect(intentFor('{"payload":"' + "x".repeat(300_000) + '" "broken":true}').kind).not.toBe("json");
+    expect(intentFor(JSON.stringify({ payload: "x".repeat(maxPaste) })).kind).not.toBe("json");
+    expect(intentFor(JSON.stringify({ payload: "界".repeat(Math.ceil(maxPaste / 3)) })).kind).not.toBe("json");
   });
   it("does not treat multiline notes or huge values as cron", () => {
     expect(intentFor("0 5 *\n* *").kind).not.toBe("cron");

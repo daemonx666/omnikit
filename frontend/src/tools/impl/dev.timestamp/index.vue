@@ -6,6 +6,7 @@ import { usePersisted } from "../../toolkit/persisted";
 import { takePendingInput } from "../../../stores/handoff";
 import messages from "./messages";
 import {
+  currentTimestamp,
   formatInZone,
   listTimeZones,
   localZone,
@@ -34,7 +35,7 @@ const zoneSel = usePersisted(ID, "zone", "local");
 const zone = computed(() => (zoneSel.value === "local" || !zones.includes(zoneSel.value) ? LOCAL : zoneSel.value));
 const unitSel = usePersisted<TsUnit | "auto">(ID, "unit", "auto");
 
-const tsText = ref(takePendingInput(ID)?.trim() ?? String(Math.floor(Date.now() / 1000)));
+const tsText = ref(takePendingInput(ID)?.trim() ?? currentTimestamp(unitSel.value));
 const dtText = ref(toInputValue(Date.now(), zone.value));
 
 const nowSec = computed(() => String(Math.floor(now.value / 1000)));
@@ -76,7 +77,7 @@ const dtRows = computed<Row[]>(() =>
 );
 
 function useNowStamp() {
-  tsText.value = unitSel.value === "ms" ? String(Date.now()) : String(Math.floor(Date.now() / 1000));
+  tsText.value = currentTimestamp(unitSel.value);
 }
 function useNowDate() {
   dtText.value = toInputValue(Date.now(), zone.value);
@@ -111,7 +112,14 @@ const unitLabel = (u: TsUnit | "auto") => (u === "auto" ? t("auto") : u === "us"
       <div class="field">
         <label for="ts-input">{{ t("tsLabel") }}</label>
         <div class="row">
-          <input id="ts-input" v-model="tsText" type="text" class="mono" :placeholder="t('tsPlaceholder')" spellcheck="false" />
+          <input
+            id="ts-input"
+            v-model="tsText"
+            type="text"
+            class="mono"
+            :placeholder="t('tsPlaceholder')"
+            spellcheck="false"
+          />
           <button class="btn" @click="useNowStamp">{{ t("useNow") }}</button>
         </div>
         <div class="seg">
@@ -146,7 +154,7 @@ const unitLabel = (u: TsUnit | "auto") => (u === "auto" ? t("auto") : u === "us"
       </template>
 
       <div class="section-title">{{ t("toStamp") }}</div>
-      <p v-if="!dtMs" class="danger">{{ t("badDate") }}</p>
+      <p v-if="dtMs === null" class="danger">{{ t("badDate") }}</p>
       <table v-else class="data">
         <tbody>
           <tr v-for="r in dtRows" :key="r.label">

@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { charsetOf, classify, decodeB64, decodeText, formatMs, hexDump, mimeOf, prettyJson } from "./response";
+import {
+  charsetOf,
+  classify,
+  decodeB64,
+  decodeText,
+  formatMs,
+  hexDump,
+  mimeOf,
+  prettyJson,
+  jsonShapeWithinBudget,
+  MAX_JSON_DEPTH,
+  MAX_PRETTY_CHARS,
+} from "./response";
 
 const enc = (s: string) => new TextEncoder().encode(s);
 
@@ -54,6 +66,18 @@ describe("prettyJson", () => {
     expect(out).toContain('"a,{b}\\"c"');
     expect(out).toContain('"arr": [\n    1,\n    [],\n    {},');
     expect(JSON.parse(out)).toEqual(JSON.parse(src));
+  });
+  it("rejects deep and amplified output before allocation while raw input remains unchanged", () => {
+    const deep = "[".repeat(MAX_JSON_DEPTH + 1) + "0" + "]".repeat(MAX_JSON_DEPTH + 1);
+    expect(prettyJson(deep)).toBeNull();
+    expect(jsonShapeWithinBudget(deep)).toBe(false);
+    const source = '{"a":[1,2,3],"id":9007199254740993}';
+    expect(prettyJson(source, 2, { maxChars: 12 })).toBeNull();
+    expect(source).toBe('{"a":[1,2,3],"id":9007199254740993}');
+    expect(prettyJson('"' + "x".repeat(MAX_PRETTY_CHARS) + '"')).toBeNull();
+    expect(prettyJson(source, -1)).toBeNull();
+    expect(prettyJson(source, Infinity)).toBeNull();
+    expect(jsonShapeWithinBudget('{"string":"[[[[[[[["}', 1)).toBe(true);
   });
   it("handles scalars, empty containers, unicode and invalid input", () => {
     expect(prettyJson("[]")).toBe("[]");

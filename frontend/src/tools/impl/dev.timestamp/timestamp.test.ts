@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  currentTimestamp,
   detectUnit,
   formatInZone,
   listTimeZones,
@@ -31,6 +32,29 @@ describe("timestamp", () => {
     expect(parseTimestamp("abc")).toBeNull();
     expect(parseTimestamp("")).toBeNull();
     expect(parseTimestamp("99999999999999999999999", "s")).toBeNull();
+  });
+  it("represents the same current instant in every explicitly selected unit", () => {
+    const now = 1798299999123;
+    expect(currentTimestamp("auto", now)).toBe("1798299999");
+    expect(currentTimestamp("s", now)).toBe("1798299999");
+    expect(currentTimestamp("ms", now)).toBe("1798299999123");
+    expect(currentTimestamp("us", now)).toBe("1798299999123000");
+    expect(currentTimestamp("ns", now)).toBe("1798299999123000000");
+    for (const unit of ["ms", "us", "ns"] as const) {
+      expect(parseTimestamp(currentTimestamp(unit, now), unit)?.ms).toBe(now);
+    }
+    expect(parseTimestamp(currentTimestamp("ns", -1), "ns")?.ms).toBe(-1);
+    expect(() => currentTimestamp("ms", Infinity)).toThrow(RangeError);
+  });
+  it("accepts the Unix epoch in both conversion directions", () => {
+    for (const unit of ["s", "ms", "us", "ns"] as const) {
+      expect(parseTimestamp("0", unit)?.ms).toBe(0);
+      expect(currentTimestamp(unit, 0)).toBe("0");
+    }
+    const date = parseLocalDateTime("1970-01-01T00:00:00");
+    expect(date).not.toBeNull();
+    if (date) expect(zonedToMs(date.y, date.mo, date.d, date.h, date.mi, date.s, "UTC", date.ms)).toBe(0);
+    expect(formatInZone(0, "UTC")).toBe("1970-01-01 00:00:00.000");
   });
   it("formats in zones", () => {
     const ms = 1700000000000;

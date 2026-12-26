@@ -18,7 +18,7 @@ Desktop builds target **macOS**, **Windows**, and Linux. A companion web app sup
 
 </div>
 
-> **OmniKit 0.2.0** · [Release notes](CHANGELOG.md#020---2026-12-26) · [Downloads](#install)
+> **OmniKit 0.2.1** · [Release notes](CHANGELOG.md#021---2026-12-27) · [Downloads](#install)
 
 ## Personal workspace
 
@@ -84,14 +84,14 @@ Beyond the built-in AI tools, you can:
 
 ## Install
 
-**Latest: [OmniKit 0.2.0](https://github.com/daemonx666/omnikit/releases/tag/v0.2.0)** (pre-release, 2026-12-26) · [all releases](https://github.com/daemonx666/omnikit/releases)
+**Latest: [OmniKit 0.2.1](https://github.com/daemonx666/omnikit/releases/tag/v0.2.1)** (pre-release, 2026-12-27) · [all releases](https://github.com/daemonx666/omnikit/releases)
 
 | System | Download |
 |---|---|
-| macOS 12+ (Apple silicon, native ARM64) | [OmniKit-0.2.0-macos-arm64.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-macos-arm64.dmg) |
-| macOS 12+ (Universal, Intel and Apple silicon) | [OmniKit-0.2.0-macos-universal.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-macos-universal.dmg) |
-| Windows 10/11 x64, installer | [OmniKit-0.2.0-windows-x64-setup.exe](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-windows-x64-setup.exe) |
-| Windows 10/11 x64, no install | [OmniKit-0.2.0-windows-x64.zip](https://github.com/daemonx666/omnikit/releases/download/v0.2.0/OmniKit-0.2.0-windows-x64.zip) |
+| macOS 12+ (Apple silicon, native ARM64) | [OmniKit-0.2.1-macos-arm64.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.1/OmniKit-0.2.1-macos-arm64.dmg) |
+| macOS 12+ (Universal, Intel and Apple silicon) | [OmniKit-0.2.1-macos-universal.dmg](https://github.com/daemonx666/omnikit/releases/download/v0.2.1/OmniKit-0.2.1-macos-universal.dmg) |
+| Windows 10/11 x64, installer | [OmniKit-0.2.1-windows-x64-setup.exe](https://github.com/daemonx666/omnikit/releases/download/v0.2.1/OmniKit-0.2.1-windows-x64-setup.exe) |
+| Windows 10/11 x64, no install | [OmniKit-0.2.1-windows-x64.zip](https://github.com/daemonx666/omnikit/releases/download/v0.2.1/OmniKit-0.2.1-windows-x64.zip) |
 
 - **macOS** — Open the disk image and drag OmniKit to Applications. If macOS flags an unidentified developer, verify the package against the published checksums before using the system’s Privacy & Security controls.
 - **Windows:** the installer needs no administrator rights and installs to `%LOCALAPPDATA%\Programs\OmniKit`; the .zip runs without installing. The files are not code-signed yet; if SmartScreen says "Windows protected your PC", click **More info → Run anyway**.

@@ -43,6 +43,8 @@ export default defineMessages({
     close: "关闭详情",
     raw: "原始内容",
     parsed: "结构化内容",
+    structuredLimit: "超过结构化安全限额（64 层 / 10,000 标记 / 128 Ki 字符详情），已保留原文，可继续复制或导出。",
+    structuredRecords: "{n} 行达到结构化安全限额，已按原文保留。",
     copy: "复制原始行",
     loading: "正在读取…",
     loaded: "已载入 {n} 行 · {mode}",
@@ -115,6 +117,9 @@ export default defineMessages({
     close: "Close details",
     raw: "Raw record",
     parsed: "Structured record",
+    structuredLimit:
+      "Structured view exceeds safety limits (64 levels / 10,000 tokens / 128 Ki detail characters). Raw text is available to copy or export.",
+    structuredRecords: "{n} records exceed structured view limits and are retained as raw text.",
     copy: "Copy raw record",
     loading: "Reading…",
     loaded: "Loaded {n} records · {mode}",

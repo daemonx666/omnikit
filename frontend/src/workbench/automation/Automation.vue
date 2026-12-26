@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { Call, Events } from "@wailsio/runtime";
 import { useRoute, useRouter } from "vue-router";
 import { settings, isInApp } from "../../stores/settings";
-import { acceleratorFromEvent } from "../../tools/toolkit/accelerator";
+import { acceleratorFromEvent, shortcutFeedbackText, useShortcutBindings } from "../../tools/toolkit/desktop";
 import { useI18n } from "../../i18n/i18n";
 
 type Step = { type: string; value: string; title: string; tool: string; input: string; options: any; allowNetwork: boolean };
@@ -69,6 +69,13 @@ const blank = (): Workflow => ({
   watchStamp: "",
 });
 const current = computed(() => workflows.value.find((w) => w.id === selected.value));
+const shortcuts = useShortcutBindings();
+const shortcutId = computed(() => current.value ? "flow:" + current.value.id : "");
+const shortcutState = computed(() => shortcutId.value ? shortcuts.statusFor(shortcutId.value) : undefined);
+const shortcutBusy = computed(() => ["pending", "restoring"].includes(shortcutState.value?.kind ?? ""));
+const shortcutNote = computed(() => shortcutFeedbackText(
+  shortcutState.value, zh(), !!settings.shortcuts?.[shortcutId.value],
+));
 async function refresh() {
   if (!isInApp()) return;
   try {
@@ -206,22 +213,30 @@ function shortcut(w: Workflow, e: KeyboardEvent) {
   }
   const key = "flow:" + w.id;
   if ((e.key === "Backspace" || e.key === "Delete") && !e.metaKey && !e.ctrlKey && !e.altKey) {
-    settings.shortcuts = { ...settings.shortcuts, [key]: "" };
+    shortcuts.setShortcut(key, "");
+    error.value = "";
+    (e.target as HTMLElement).blur();
     return;
   }
   const acc = acceleratorFromEvent(e);
-  if (!acc) {
+  if (acc === "") return;
+  if (acc === null) {
     error.value = t("请使用带修饰键的组合", "Use a shortcut with a modifier");
     return;
   }
-  const conflict = Object.entries(settings.shortcuts ?? {}).find(([k, v]) => k !== key && v === acc);
+  const conflict = shortcuts.setShortcut(key, acc);
   if (conflict) {
-    error.value = t("快捷键已被使用：", "Shortcut already in use: ") + conflict[0];
+    error.value = t("快捷键已被使用：", "Shortcut already in use: ") + conflict;
     return;
   }
-  settings.shortcuts = { ...settings.shortcuts, [key]: acc };
   error.value = "";
   (e.target as HTMLElement).blur();
+}
+function retryShortcut() {
+  const retry = shortcutState.value?.retry;
+  if (!shortcutId.value || retry === undefined) return;
+  const conflict = shortcuts.setShortcut(shortcutId.value, retry);
+  error.value = conflict ? t("快捷键已被使用：", "Shortcut already in use: ") + conflict : "";
 }
 watch(
   () => [initialized.value, route.query.id, route.query.run],
@@ -451,10 +466,13 @@ onUnmounted(() => off?.());
           <h3>{{ t("全局快捷键", "Global shortcut") }}</h3>
           <input
             readonly
+            :disabled="shortcutBusy"
             :value="settings.shortcuts?.['flow:' + current.id] ?? ''"
             :placeholder="t('点击后按组合键；删除键清除', 'Click and press keys; Delete clears')"
             @keydown="shortcut(current, $event)"
           />
+          <p v-if="shortcutNote" role="status">{{ shortcutNote }}</p>
+          <button v-if="shortcutState?.retry !== undefined && !shortcutBusy" @click="retryShortcut">{{ t("重试", "Retry") }}</button>
         </section>
         <section>
           <h3>{{ t("执行流程", "Actions") }}</h3>

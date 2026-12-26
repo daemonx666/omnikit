@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { Call } from "@wailsio/runtime";
+import { useRouter } from "vue-router";
+import { rowRange } from "./selection";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useToolI18n } from "../../toolkit/i18n";
 import { usePersisted } from "../../toolkit/persisted";
@@ -23,6 +26,14 @@ const dirty = ref(false);
 const edits = ref(0);
 const error = ref("");
 const busy = ref(false);
+const selecting = ref(false);
+let selectionSeq = 0;
+let disposed = false;
+let initializing = false;
+let pendingEdit: Promise<boolean> | undefined;
+const leaving = ref<HTMLDialogElement>();
+let settleLeave: ((choice: boolean) => void) | undefined;
+const router = useRouter();
 const justSaved = ref(false);
 
 const filter = ref("");
@@ -51,14 +62,9 @@ let editEl: HTMLTextAreaElement | null = null;
 const setEdit = (el: unknown) => {
   if (el) editEl = el as HTMLTextAreaElement;
 };
-// A blur caused by our own Enter / Tab / Esc handling must not commit again.
-let suppressBlur = false;
-function quiet() {
-  suppressBlur = true;
-  setTimeout(() => (suppressBlur = false), 120);
-}
+const changed = computed(() => dirty.value || editing.value !== null || editHeader.value !== null);
 function onBlur() {
-  if (!suppressBlur) void commitEdit();
+  if (editing.value || editHeader.value !== null) void commitEdit();
 }
 const confirmBar = ref<{ kind: "overwrite" | "discard"; run: () => void } | null>(null);
 const dragging = ref(false);
@@ -68,7 +74,8 @@ const cols = computed(() => info.value?.cols ?? 0);
 const innerW = computed(() => GUTTER + cols.value * colW.value);
 const rowsToDraw = computed(() => {
   const out: { r: number; row: CsvRow | undefined }[] = [];
-  for (let r = win.value.first; r < win.value.end; r++) out.push({ r, row: cache.value.get(Math.floor(r / CHUNK))?.[r % CHUNK] });
+  for (let r = win.value.first; r < win.value.end; r++)
+    out.push({ r, row: cache.value.get(Math.floor(r / CHUNK))?.[r % CHUNK] });
   return out;
 });
 const filtered = computed(() => filter.value.trim() !== "");
@@ -83,6 +90,7 @@ function fail(e: unknown) {
 
 // ---- data loading -------------------------------------------------------
 function invalidate() {
+  cancelSelection();
   gen++;
   cache.value = new Map();
   pending.clear();
@@ -102,7 +110,9 @@ async function ensure() {
         cache.value = m;
       })
       .catch(fail)
-      .finally(() => pending.delete(c));
+      .finally(() => {
+        if (g === gen) pending.delete(c);
+      });
   }
 }
 watch(() => [win.value.first, win.value.end], ensure);
@@ -124,38 +134,81 @@ function scrollToRow(r: number) {
 
 let ro: ResizeObserver | null = null;
 let off = () => {};
-onMounted(() => {
-  measure();
-  if (scroller.value) {
+watch(
+  scroller,
+  (el) => {
+    ro?.disconnect();
+    if (!el) return;
+    measure();
     ro = new ResizeObserver(measure);
-    ro.observe(scroller.value);
-  }
+    ro.observe(el);
+  },
+  { flush: "post" },
+);
+onMounted(() => {
   off = onFilesDropped((p) => {
     const f = p.paths.find((x) => /\.(csv|tsv|txt)$/i.test(x));
     if (f) guard(() => void openFile(f));
   });
 });
 onBeforeUnmount(() => {
+  disposed = true;
+  gen++;
+  cancelSelection();
+  clearTimeout(filterTimer);
+  stopGuard();
+  resolveLeave(false);
   ro?.disconnect();
   off();
   if (inApp) void OfficeService.CsvClose();
 });
 
 // ---- open / save ----------------------------------------------------------
-function guard(run: () => void) {
+function resolveLeave(choice: boolean) {
+  const resolve = settleLeave;
+  settleLeave = undefined;
+  if (leaving.value?.open) leaving.value.close();
+  resolve?.(choice);
+}
+const stopGuard = router.beforeEach(async (to, from) => {
+  if (from.name !== "tool" || from.params.id !== ID || to.fullPath === from.fullPath || disposed) return;
+  if (settleLeave || busy.value) return false;
+  if (!(await commitEdit())) return false;
+  if (!dirty.value) return;
+  if (!leaving.value || settleLeave) return false;
+  confirmBar.value = null;
+  return new Promise<boolean>((resolve) => {
+    settleLeave = resolve;
+    leaving.value!.showModal();
+  });
+});
+async function saveBeforeLeave() {
+  if (busy.value || !info.value) return;
+  if (await saveAs(true)) resolveLeave(true);
+}
+async function guard(run: () => void) {
+  if (busy.value || settleLeave || !(await commitEdit())) return;
   if (dirty.value) confirmBar.value = { kind: "discard", run };
   else run();
 }
 async function choose() {
-  const [p] = await pickFiles({ exts: ["csv", "tsv", "txt"], filterName: "CSV / TSV", multiple: false });
-  if (p) await openFile(p);
+  try {
+    const [p] = await pickFiles({ exts: ["csv", "tsv", "txt"], filterName: "CSV / TSV", multiple: false });
+    if (p) await openFile(p);
+  } catch (e) {
+    fail(e);
+  }
 }
 async function openFile(path: string, o?: { delimiter?: string; encoding?: string; header?: string }) {
   if (!inApp) return;
   error.value = "";
   busy.value = true;
   try {
-    const i = await OfficeService.CsvOpen(path, { delimiter: o?.delimiter ?? "", encoding: o?.encoding ?? "", header: o?.header ?? "auto" });
+    const i = await OfficeService.CsvOpen(path, {
+      delimiter: o?.delimiter ?? "",
+      encoding: o?.encoding ?? "",
+      header: o?.header ?? "auto",
+    });
     afterLoad(i);
   } catch (e) {
     fail(e);
@@ -164,6 +217,10 @@ async function openFile(path: string, o?: { delimiter?: string; encoding?: strin
   }
 }
 function afterLoad(i: CsvInfo) {
+  initializing = true;
+  clearTimeout(filterTimer);
+  confirmBar.value = null;
+  lastSelIndex.value = -1;
   info.value = i;
   total.value = i.rows;
   dirty.value = false;
@@ -181,49 +238,67 @@ function afterLoad(i: CsvInfo) {
     scroller.value.scrollLeft = 0;
   }
   scrollTop.value = 0;
+  initializing = false;
   invalidate();
 }
 function reopen(o: { delimiter?: string; encoding?: string; header?: string }) {
   if (!info.value) return;
   const cur = info.value;
-  guard(() =>
-    void openFile(cur.path, {
-      delimiter: o.delimiter ?? cur.delimiter,
-      encoding: o.encoding ?? cur.encoding,
-      header: o.header ?? (cur.hasHeader ? "yes" : "no"),
-    }),
+  guard(
+    () =>
+      void openFile(cur.path, {
+        delimiter: o.delimiter ?? cur.delimiter,
+        encoding: o.encoding ?? cur.encoding,
+        header: o.header ?? (cur.hasHeader ? "yes" : "no"),
+      }),
   );
 }
-async function doSave(path: string) {
+async function doSave(path: string, fullDocument = false) {
+  if (busy.value || !(await commitEdit())) return false;
+  const view = !fullDocument && onlyVisible.value && (filtered.value || sortCol.value >= 0);
+  if (view && !(await applyView())) return false;
   busy.value = true;
   error.value = "";
   try {
-    const i = await OfficeService.CsvSave(path, onlyVisible.value && (filtered.value || sortCol.value >= 0));
+    const i = await OfficeService.CsvSave(path, view);
     afterLoad(i);
     justSaved.value = true;
     setTimeout(() => (justSaved.value = false), 2500);
+    return true;
   } catch (e) {
     fail(e);
+    return false;
   } finally {
     busy.value = false;
   }
 }
-function save() {
-  if (!info.value) return;
-  const name = info.value.name;
-  confirmBar.value = { kind: "overwrite", run: () => void doSave(info.value!.path) };
-  void name;
+async function save() {
+  if (!info.value || busy.value || !(await commitEdit()) || !dirty.value) return;
+  const path = info.value.path;
+  confirmBar.value = { kind: "overwrite", run: () => void doSave(path) };
 }
-async function saveAs() {
-  if (!info.value) return;
-  const p = await pickSavePath(info.value.name);
-  if (p) await doSave(p);
+async function saveAs(fullDocument = false) {
+  if (!info.value || busy.value || !(await commitEdit())) return false;
+  const prev = info.value;
+  let path = "";
+  try {
+    path = await pickSavePath(prev.name);
+  } catch (e) {
+    fail(e);
+    return false;
+  }
+  if (!path || disposed || info.value !== prev) return false;
+  return doSave(path, fullDocument);
 }
 async function discard() {
+  if (busy.value) return;
+  busy.value = true;
   try {
     afterLoad(await OfficeService.CsvDiscard());
   } catch (e) {
     fail(e);
+  } finally {
+    busy.value = false;
   }
 }
 function confirmRun() {
@@ -234,30 +309,52 @@ function confirmRun() {
 
 // ---- view: filter / sort -------------------------------------------------
 let filterTimer = 0;
-watch([filter, filterCol], () => {
-  clearTimeout(filterTimer);
-  filterTimer = window.setTimeout(applyView, 250);
-});
+let viewGeneration = 0;
+watch(
+  [filter, filterCol],
+  () => {
+    if (initializing) return;
+    cancelSelection();
+    selected.value = new Set();
+    lastSelIndex.value = -1;
+    clearTimeout(filterTimer);
+    filterTimer = window.setTimeout(() => void applyView(), 250);
+  },
+  { flush: "sync" },
+);
 async function applyView() {
-  if (!info.value) return;
+  clearTimeout(filterTimer);
+  if (disposed || !info.value || busy.value || !(await commitEdit())) return false;
+  const seq = ++viewGeneration;
+  cancelSelection();
   busy.value = true;
   error.value = "";
   try {
-    total.value = await OfficeService.CsvView({ filter: filter.value.trim(), filterCol: filterCol.value, sortCol: sortCol.value, sortDesc: sortDesc.value });
+    const next = await OfficeService.CsvView({
+      filter: filter.value.trim(),
+      filterCol: filterCol.value,
+      sortCol: sortCol.value,
+      sortDesc: sortDesc.value,
+    });
+    if (disposed || seq !== viewGeneration) return false;
+    total.value = next;
     selected.value = new Set();
+    lastSelIndex.value = -1;
     if (scroller.value) scroller.value.scrollTop = 0;
     scrollTop.value = 0;
     invalidate();
+    return true;
   } catch (e) {
     const m = String((e as Error)?.message ?? e);
     error.value = m.includes("too big") ? t("tooBig") : t("failed", { err: m });
-    // keep UI and backend in step after a refused sort
     sortCol.value = -1;
+    return false;
   } finally {
-    busy.value = false;
+    if (!disposed && seq === viewGeneration) busy.value = false;
   }
 }
 function toggleSort(c: number) {
+  if (busy.value || settleLeave) return;
   if (sortCol.value !== c) {
     sortCol.value = c;
     sortDesc.value = false;
@@ -268,7 +365,7 @@ function toggleSort(c: number) {
 
 // ---- editing ---------------------------------------------------------------
 function startEdit(r: number, c: number, row: CsvRow | undefined) {
-  if (!row) return;
+  if (!row || busy.value || pendingEdit || settleLeave) return;
   editHeader.value = null;
   editing.value = { r, c, id: row.id };
   editValue.value = row.cells?.[c] ?? "";
@@ -278,7 +375,7 @@ function startEdit(r: number, c: number, row: CsvRow | undefined) {
   });
 }
 function startEditHeader(c: number) {
-  if (!info.value?.hasHeader) return;
+  if (!info.value?.hasHeader || busy.value || pendingEdit || settleLeave) return;
   editing.value = null;
   editHeader.value = c;
   editValue.value = header.value[c] ?? "";
@@ -287,42 +384,59 @@ function startEditHeader(c: number) {
     editEl?.select();
   });
 }
-async function commitEdit(move: "none" | "down" | "right" = "none") {
-  const e = editing.value;
-  const h = editHeader.value;
-  quiet();
+async function commitEdit(move: "none" | "down" | "right" = "none"): Promise<boolean> {
+  if (pendingEdit) return pendingEdit;
+  const cell = editing.value,
+    col = editHeader.value,
+    value = editValue.value;
+  if (!cell && col === null) return true;
   editing.value = null;
   editHeader.value = null;
-  try {
-    if (e) {
-      const row = cache.value.get(Math.floor(e.r / CHUNK))?.[e.r % CHUNK];
-      if (row && (row.cells?.[e.c] ?? "") !== editValue.value) {
-        await OfficeService.CsvSetCell(e.id, e.c, editValue.value);
-        if (row.cells) row.cells[e.c] = editValue.value;
-        cache.value = new Map(cache.value);
-        markDirty();
-      }
-      if (move === "down" && e.r + 1 < total.value) {
-        scrollToRow(e.r + 1);
-        await nextTick();
-        await ensureLoaded(e.r + 1);
-        startEdit(e.r + 1, e.c, cache.value.get(Math.floor((e.r + 1) / CHUNK))?.[(e.r + 1) % CHUNK]);
-      } else if (move === "right" && e.c + 1 < cols.value) {
-        startEdit(e.r, e.c + 1, row);
-      }
-    } else if (h !== null && info.value) {
-      const cur = header.value[h] ?? "";
-      if (cur !== editValue.value) {
-        await OfficeService.CsvSetCell(-1, h, editValue.value);
+  const row = cell ? cache.value.get(Math.floor(cell.r / CHUNK))?.[cell.r % CHUNK] : undefined;
+  pendingEdit = (async () => {
+    try {
+      if (cell) {
+        if (!row || row.id !== cell.id) throw Error(t("viewChanged"));
+        if ((row.cells?.[cell.c] ?? "") !== value) {
+          await OfficeService.CsvSetCell(cell.id, cell.c, value);
+          if (row.cells) row.cells[cell.c] = value;
+          cache.value = new Map(cache.value);
+          markDirty();
+        }
+      } else if (col !== null && info.value && (header.value[col] ?? "") !== value) {
+        await OfficeService.CsvSetCell(-1, col, value);
         const nh = [...header.value];
-        nh[h] = editValue.value;
+        nh[col] = value;
         info.value = { ...info.value, header: nh };
         markDirty();
       }
+      return true;
+    } catch (err) {
+      editing.value = cell;
+      editHeader.value = col;
+      editValue.value = value;
+      fail(err);
+      return false;
     }
-  } catch (err) {
-    fail(err);
+  })();
+  const success = await pendingEdit;
+  pendingEdit = undefined;
+  if (!success || disposed || !cell || busy.value || settleLeave) return success;
+  if (move === "down" && cell.r + 1 < total.value) {
+    const target = cell.r + 1;
+    scrollToRow(target);
+    await nextTick();
+    try {
+      await ensureLoaded(target);
+      if (!disposed && !editing.value && editHeader.value === null)
+        startEdit(target, cell.c, cache.value.get(Math.floor(target / CHUNK))?.[target % CHUNK]);
+    } catch (err) {
+      fail(err);
+    }
+  } else if (move === "right" && cell.c + 1 < cols.value) {
+    startEdit(cell.r, cell.c + 1, row);
   }
+  return success;
 }
 async function ensureLoaded(r: number) {
   const c = Math.floor(r / CHUNK);
@@ -333,11 +447,11 @@ async function ensureLoaded(r: number) {
   cache.value = m;
 }
 function cancelEdit() {
-  quiet();
   editing.value = null;
   editHeader.value = null;
 }
 function onEditKey(ev: KeyboardEvent) {
+  if (ev.isComposing) return;
   if (ev.key === "Enter" && !ev.shiftKey) {
     ev.preventDefault();
     void commitEdit("down");
@@ -354,45 +468,76 @@ function markDirty() {
   edits.value++;
 }
 
-function selectRow(r: number, row: CsvRow | undefined, ev: MouseEvent) {
-  if (!row) return;
-  const s = new Set(ev.metaKey || ev.ctrlKey ? selected.value : []);
+function cancelSelection() {
+  selectionSeq++;
+  selecting.value = false;
+}
+async function selectRow(r: number, row: CsvRow | undefined, ev: MouseEvent) {
+  if (!row || busy.value || settleLeave) return;
+  cancelSelection();
+  const token = selectionSeq,
+    version = gen;
+  const valid = () => !disposed && selectionSeq === token && version === gen;
+  const next = new Set(ev.metaKey || ev.ctrlKey ? selected.value : []);
   if (ev.shiftKey && lastSelIndex.value >= 0) {
-    const [a, b] = [Math.min(lastSelIndex.value, r), Math.max(lastSelIndex.value, r)];
-    for (let i = a; i <= b; i++) {
-      const rr = cache.value.get(Math.floor(i / CHUNK))?.[i % CHUNK];
-      if (rr) s.add(rr.id);
+    selecting.value = true;
+    try {
+      const ids = await rowRange(
+        lastSelIndex.value,
+        r,
+        (offset, count) =>
+          Call.ByName("github.com/daemonx666/omnikit/internal/tools/officetools.Service.CsvRowIDs", offset, count),
+        valid,
+      );
+      if (!ids || !valid()) return;
+      for (const id of ids) next.add(id);
+    } catch (e) {
+      if (valid()) error.value = String(e).includes("csv_row_ids_changed") ? t("viewChanged") : t("selectionFailed");
+      return;
+    } finally {
+      if (valid()) selecting.value = false;
     }
-  } else if (s.has(row.id) && (ev.metaKey || ev.ctrlKey)) s.delete(row.id);
-  else s.add(row.id);
-  selected.value = s;
+  } else if (next.has(row.id) && (ev.metaKey || ev.ctrlKey)) next.delete(row.id);
+  else next.add(row.id);
+  selected.value = next;
   lastSelIndex.value = r;
 }
 async function addRow() {
-  if (!info.value) return;
+  if (!info.value || busy.value || selecting.value || !(await commitEdit())) return;
+  busy.value = true;
   try {
-    const [row, pos] = await OfficeService.CsvAddRow(lastSelIndex.value >= 0 && lastSelIndex.value < total.value ? lastSelIndex.value : -1);
+    const [row, pos] = await OfficeService.CsvAddRow(
+      lastSelIndex.value >= 0 && lastSelIndex.value < total.value ? lastSelIndex.value : -1,
+    );
     total.value++;
+    info.value.rows++;
     markDirty();
     invalidate();
     await nextTick();
     scrollToRow(pos);
     await ensureLoaded(pos);
+    busy.value = false;
     startEdit(pos, 0, cache.value.get(Math.floor(pos / CHUNK))?.[pos % CHUNK] ?? row);
   } catch (e) {
     fail(e);
+  } finally {
+    busy.value = false;
   }
 }
 async function deleteRows() {
-  if (!selected.value.size) return;
+  if (!selected.value.size || busy.value || selecting.value || !(await commitEdit())) return;
+  busy.value = true;
   try {
     total.value = await OfficeService.CsvDeleteRows([...selected.value]);
+    if (info.value) info.value.rows -= selected.value.size;
     selected.value = new Set();
     lastSelIndex.value = -1;
     markDirty();
     invalidate();
   } catch (e) {
     fail(e);
+  } finally {
+    busy.value = false;
   }
 }
 
@@ -401,29 +546,61 @@ const sortLabel = computed(() => (sortCol.value >= 0 ? (sortDesc.value ? "▼" :
 
 <template>
   <div class="tool-page">
+    <dialog
+      ref="leaving"
+      aria-labelledby="csv-dirty-heading"
+      class="csv-leave"
+      @cancel.prevent="!busy && resolveLeave(false)"
+    >
+      <h3 id="csv-dirty-heading">{{ t("leaveTitle") }}</h3>
+      <p>{{ t("leaveBody", { name: info?.name ?? "" }) }}</p>
+      <p v-if="error" class="danger" role="alert">{{ error }}</p>
+      <div>
+        <button type="button" class="btn abandon" :disabled="busy" @click="resolveLeave(true)">
+          {{ t("leaveDiscard") }}
+        </button>
+        <button type="button" class="btn" autofocus :disabled="busy" @click="resolveLeave(false)">{{ t("stay") }}</button>
+        <button type="button" class="btn primary" :disabled="busy" @click="saveBeforeLeave">{{ t("leaveSave") }}</button>
+      </div>
+    </dialog>
     <div class="opts-row">
       <button class="btn primary" :disabled="!inApp || busy" @click="guard(choose)">{{ t("open") }}</button>
       <template v-if="info">
-        <button class="btn" :disabled="!dirty || busy" @click="save">{{ t("save") }}</button>
-        <button class="btn" :disabled="busy" @click="saveAs">{{ t("saveAs") }}</button>
-        <button class="btn" :disabled="!dirty || busy" @click="discard">{{ t("discard") }}</button>
+        <button class="btn" :disabled="!changed || busy" @click="save">{{ t("save") }}</button>
+        <button class="btn" :disabled="busy" @click="saveAs()">{{ t("saveAs") }}</button>
+        <button class="btn" :disabled="!changed || busy" @click="guard(discard)">{{ t("discard") }}</button>
         <span class="spacer" />
-        <label class="inline">{{ t("delimiter") }}
-          <select :value="info.delimiter" @change="reopen({ delimiter: ($event.target as HTMLSelectElement).value })">
+        <label class="inline"
+          >{{ t("delimiter") }}
+          <select
+            :disabled="busy"
+            :value="info.delimiter"
+            @change="reopen({ delimiter: ($event.target as HTMLSelectElement).value })"
+          >
             <option value=",">{{ t("comma") }}</option>
             <option value=";">{{ t("semicolon") }}</option>
             <option value="&#9;">{{ t("tab") }}</option>
             <option value="|">{{ t("pipe") }}</option>
           </select>
         </label>
-        <label class="inline">{{ t("encoding") }}
-          <select :value="info.encoding" @change="reopen({ encoding: ($event.target as HTMLSelectElement).value })">
+        <label class="inline"
+          >{{ t("encoding") }}
+          <select
+            :disabled="busy"
+            :value="info.encoding"
+            @change="reopen({ encoding: ($event.target as HTMLSelectElement).value })"
+          >
             <option value="utf-8">UTF-8</option>
             <option value="gb18030">GB18030 (GBK)</option>
           </select>
         </label>
-        <label class="inline">{{ t("header") }}
-          <select :value="info.hasHeader ? 'yes' : 'no'" @change="reopen({ header: ($event.target as HTMLSelectElement).value })">
+        <label class="inline"
+          >{{ t("header") }}
+          <select
+            :disabled="busy"
+            :value="info.hasHeader ? 'yes' : 'no'"
+            @change="reopen({ header: ($event.target as HTMLSelectElement).value })"
+          >
             <option value="yes">{{ t("headerYes") }}</option>
             <option value="no">{{ t("headerNo") }}</option>
           </select>
@@ -431,15 +608,19 @@ const sortLabel = computed(() => (sortCol.value >= 0 ? (sortDesc.value ? "▼" :
       </template>
     </div>
 
-    <div v-if="info" class="opts-row">
+    <div v-if="info" class="opts-row" :inert="busy">
       <input v-model="filter" type="text" class="filter" :placeholder="t('filter')" />
       <select v-model="filterCol" class="colsel">
         <option :value="-1">{{ t("anyCol") }}</option>
         <option v-for="(h, i) in header" :key="i" :value="i">{{ h || i + 1 }}</option>
       </select>
-      <button class="btn" @click="addRow">{{ t("addRow") }}</button>
-      <button class="btn" :disabled="!selected.size" @click="deleteRows">{{ t("delRows", { n: selected.size }) }}</button>
-      <label v-if="dirty || filtered || sortCol >= 0" class="check small"><input v-model="onlyVisible" type="checkbox" :disabled="!filtered && sortCol < 0" /> {{ t("onlyVisible") }}</label>
+      <button class="btn" :disabled="selecting || busy" @click="addRow">{{ t("addRow") }}</button>
+      <button class="btn" :disabled="!selected.size || selecting || busy" @click="deleteRows">
+        {{ t("delRows", { n: selected.size }) }}
+      </button>
+      <label v-if="dirty || filtered || sortCol >= 0" class="check small"
+        ><input v-model="onlyVisible" type="checkbox" :disabled="!filtered && sortCol < 0" /> {{ t("onlyVisible") }}</label
+      >
       <span class="spacer" />
       <div class="seg" :title="t('colWidth')">
         <button :class="{ on: colW === 100 }" @click="colW = 100">S</button>
@@ -449,8 +630,14 @@ const sortLabel = computed(() => (sortCol.value >= 0 ? (sortDesc.value ? "▼" :
     </div>
 
     <div v-if="confirmBar" class="confirm">
-      <span>{{ confirmBar.kind === "overwrite" ? t("confirmOverwrite", { name: info?.name ?? "" }) : t("confirmDiscard") }}</span>
-      <button class="btn primary" @click="confirmRun">{{ confirmBar.kind === "overwrite" ? t("overwrite") : t("proceed") }}</button>
+      <span>{{
+        confirmBar.kind === "overwrite"
+          ? t(onlyVisible && filtered ? "confirmViewOverwrite" : "confirmOverwrite", { name: info?.name ?? "" })
+          : t("confirmDiscard")
+      }}</span>
+      <button class="btn primary" @click="confirmRun">
+        {{ confirmBar.kind === "overwrite" ? t("overwrite") : t("proceed") }}
+      </button>
       <button class="btn" @click="confirmBar = null">{{ t("cancel") }}</button>
     </div>
 
@@ -472,7 +659,15 @@ const sortLabel = computed(() => (sortCol.value >= 0 ? (sortDesc.value ? "▼" :
         <div class="vp" :style="{ height: viewH + 'px', width: innerW + 'px' }">
           <div class="thead" :style="{ height: HEAD_H + 'px', width: innerW + 'px' }">
             <div class="gutter hcell" :style="{ width: GUTTER + 'px' }">#</div>
-            <div v-for="(h, c) in header" :key="c" class="hcell" :style="{ width: colW + 'px' }" :title="h" @click="toggleSort(c)" @dblclick.stop="startEditHeader(c)">
+            <div
+              v-for="(h, c) in header"
+              :key="c"
+              class="hcell"
+              :style="{ width: colW + 'px' }"
+              :title="h"
+              @click="toggleSort(c)"
+              @dblclick.stop="startEditHeader(c)"
+            >
               <textarea
                 v-if="editHeader === c"
                 :ref="setEdit"
@@ -491,8 +686,16 @@ const sortLabel = computed(() => (sortCol.value >= 0 ? (sortDesc.value ? "▼" :
           </div>
           <div class="body" :style="{ height: bodyH + 'px', width: innerW + 'px' }">
             <div class="rows" :style="{ transform: `translateY(${win.offsetPx}px)` }">
-              <div v-for="x in rowsToDraw" :key="x.r" class="row" :class="{ sel: x.row && selected.has(x.row.id), odd: x.r % 2 }" :style="{ height: ROW_H + 'px', width: innerW + 'px' }">
-                <div class="gutter" :style="{ width: GUTTER + 'px' }" @click="selectRow(x.r, x.row, $event)">{{ (x.r + 1).toLocaleString(locale) }}</div>
+              <div
+                v-for="x in rowsToDraw"
+                :key="x.r"
+                class="row"
+                :class="{ sel: x.row && selected.has(x.row.id), odd: x.r % 2 }"
+                :style="{ height: ROW_H + 'px', width: innerW + 'px' }"
+              >
+                <div class="gutter" :style="{ width: GUTTER + 'px' }" @click="selectRow(x.r, x.row, $event)">
+                  {{ (x.r + 1).toLocaleString(locale) }}
+                </div>
                 <template v-if="x.row">
                   <div
                     v-for="c in cols"
@@ -524,8 +727,14 @@ const sortLabel = computed(() => (sortCol.value >= 0 ? (sortDesc.value ? "▼" :
 
     <div class="status">
       <template v-if="info">
-        <span class="muted">{{ info.name }} · {{ formatBytes(info.size, locale) }} · {{ t("rows", { n: info.rows.toLocaleString(locale) }) }} · {{ t("cols", { n: info.cols }) }}</span>
-        <span v-if="total !== info.rows || filtered" class="muted">· {{ t("shown", { n: total.toLocaleString(locale) }) }}</span>
+        <span class="muted"
+          >{{ info.name }} · {{ formatBytes(info.size, locale) }} ·
+          {{ t("rows", { n: info.rows.toLocaleString(locale) }) }} · {{ t("cols", { n: info.cols }) }}</span
+        >
+        <span v-if="total !== info.rows || filtered" class="muted"
+          >· {{ t("shown", { n: total.toLocaleString(locale) }) }}</span
+        >
+        <span v-if="selecting" class="muted">{{ t("selecting") }}</span>
         <span v-if="busy" class="muted">· {{ t("sorting") }}</span>
         <span v-if="dirty" class="danger">· {{ t("unsaved", { n: edits }) }}</span>
         <span v-else-if="justSaved" class="ok">· ✓ {{ t("saved") }}</span>
@@ -538,6 +747,43 @@ const sortLabel = computed(() => (sortCol.value >= 0 ? (sortDesc.value ? "▼" :
 </template>
 
 <style scoped>
+.csv-leave {
+  width: min(455px, 92vw);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow-float);
+  padding: 22px;
+}
+.csv-leave::backdrop {
+  background: rgb(15 16 20 / 0.28);
+}
+.csv-leave h3 {
+  font-size: 16px;
+  line-height: 1.4;
+  margin: 0;
+}
+.csv-leave p {
+  color: var(--muted);
+  margin: 10px 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.csv-leave p.danger,
+.csv-leave button.abandon {
+  color: var(--danger);
+}
+.csv-leave > div {
+  display: flex;
+  gap: 9px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.csv-leave button.abandon {
+  margin-inline-end: auto;
+}
 .inline {
   display: inline-flex;
   align-items: center;

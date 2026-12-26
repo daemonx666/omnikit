@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"path/filepath"
 	"strings"
 
 	"github.com/daemonx666/omnikit/internal/jobs"
@@ -167,6 +168,9 @@ func loadForConvert(ctx context.Context, path, sheet string) ([]Table, error) {
 		}
 		defer f.Close()
 		list := f.GetSheetList()
+		if len(list) == 0 {
+			return nil, errors.New("convert_no_sheets: workbook has no worksheets · 工作簿没有可读取的工作表")
+		}
 		switch sheet {
 		case "", "first":
 			list = list[:1]
@@ -180,7 +184,7 @@ func loadForConvert(ctx context.Context, path, sheet string) ([]Table, error) {
 				}
 			}
 			if !found {
-				list = list[:1]
+				return nil, fmt.Errorf("convert_sheet_missing: worksheet %q does not exist in %s · 指定工作表不存在，请重新选择", sheet, filepath.Base(path))
 			}
 		}
 		var out []Table
@@ -217,20 +221,37 @@ func headerAndData(rows [][]string, header bool) ([]string, [][]string) {
 	}
 	if header {
 		h := padRow(rows[0], n)
-		seen := map[string]int{}
+		// Reserve explicit names before allocating suffixes, so a generated name
+		// cannot steal an existing column such as "a_2" or "col1".
+		reserved := make(map[string]bool, n)
+		for _, name := range h {
+			if name = strings.TrimSpace(name); name != "" {
+				reserved[name] = true
+			}
+		}
+		used := make(map[string]bool, n)
+		next := make(map[string]int)
 		out := make([]string, n)
-		for i, c := range h {
-			c = strings.TrimSpace(c)
-			if c == "" {
-				c = fmt.Sprintf("col%d", i+1)
+		for i, raw := range h {
+			base := strings.TrimSpace(raw)
+			empty := base == ""
+			if empty {
+				base = fmt.Sprintf("col%d", i+1)
 			}
-			if k := seen[c]; k > 0 {
-				seen[c]++
-				c = fmt.Sprintf("%s_%d", c, k+1)
-			} else {
-				seen[c] = 1
+			candidate := base
+			if used[candidate] || (empty && reserved[candidate]) {
+				suffix := max(2, next[base])
+				for {
+					candidate = fmt.Sprintf("%s_%d", base, suffix)
+					suffix++
+					if !used[candidate] && !reserved[candidate] {
+						break
+					}
+				}
+				next[base] = suffix
 			}
-			out[i] = c
+			used[candidate] = true
+			out[i] = candidate
 		}
 		return out, rows[1:]
 	}

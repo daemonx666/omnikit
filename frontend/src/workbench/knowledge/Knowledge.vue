@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Browser } from "@wailsio/runtime";
 import Icon from "../Icon.vue";
+import { useConfirmation } from "../../components/confirmation";
+import { saveFile } from "../../tools/toolkit/file";
 import { httpsURL, wikiTitles } from "./links";
-import { records, entry, persist, editEntry, openReview, convert, call, lang, type Entry } from "../store";
+import { records, entry, persist, editEntry, openReview, convert, call, lang, say, type Entry } from "../store";
 import { pickFiles, openPath } from "../../tools/toolkit/files";
 import { completeAI, userMessage } from "../../tools/toolkit/ai";
 import { loadMarkdown, type MarkdownLib } from "../../tools/impl/text.markdown/render";
@@ -50,14 +52,18 @@ const filtered = computed(() => {
     .sort((a, b) => (section.value === "review" ? a.dueAt - b.dueAt : b.updatedAt - a.updatedAt));
 });
 const reviewLogs = computed(() => records.value.filter((e) => e.kind === "log" && e.data.action === "review"));
-const reviewDue = computed(() => notes.value.filter((e) => e.dueAt && e.dueAt <= Date.now()).sort((a, b) => a.dueAt - b.dueAt));
+const reviewDue = computed(() =>
+  notes.value.filter((e) => e.dueAt && e.dueAt <= Date.now()).sort((a, b) => a.dueAt - b.dueAt),
+);
 const outgoing = computed(() => {
   const text = current.value?.body || "";
   const names = wikiTitles(text);
   return notes.value.filter((n) => names.includes(n.title));
 });
 const backlinks = computed(() =>
-  current.value ? notes.value.filter((n) => n.id !== current.value!.id && wikiTitles(n.body).includes(current.value!.title)) : [],
+  current.value
+    ? notes.value.filter((n) => n.id !== current.value!.id && wikiTitles(n.body).includes(current.value!.title))
+    : [],
 );
 const html = computed(() => {
   if (!markdown.value || !current.value) return "";
@@ -67,21 +73,41 @@ const html = computed(() => {
   );
   return markdown.value.render(text, { remoteImages: false }).replace(/<img\b[^>]*>/gi, "");
 });
+const ask = useConfirmation();
+const savingBody = ref(false);
+const unsaved = computed(() => editing.value && draft.value !== current.value?.body);
+async function allowDiscard() {
+  if (savingBody.value) return false;
+  return (
+    !unsaved.value ||
+    (await ask(
+      lang("这篇笔记的正文尚未保存。确定放弃修改？", "This note has unsaved text. Discard the changes?"),
+      lang("放弃修改", "Discard changes"),
+      true,
+    ))
+  );
+}
+async function cancelEditing() {
+  if (await allowDiscard()) editing.value = false;
+}
+const unguard = router.beforeEach((to, from) => {
+  if (from.path !== "/workspace/notes" || !editing.value) return;
+  if (to.path === from.path && to.query.item === from.query.item && !to.query.edit && !to.query.new) return;
+  return allowDiscard();
+});
+onBeforeUnmount(unguard);
 function select(id: string) {
-  if (
-    editing.value &&
-    draft.value !== current.value?.body &&
-    !window.confirm(lang("放弃未保存的修改？", "Discard unsaved changes?"))
-  )
-    return;
-  editing.value = false;
-  currentId.value = id;
+  if (currentId.value === id) return;
   void router.replace({ path: "/workspace/notes", query: { ...route.query, item: id } });
 }
 watch(
   () => route.query.item,
   (id) => {
-    if (typeof id === "string" && id !== currentId.value) select(id);
+    if (route.path !== "/workspace/notes") return;
+    const next = typeof id === "string" ? id : "";
+    if (next === currentId.value) return;
+    editing.value = false;
+    currentId.value = next;
   },
   { immediate: true },
 );
@@ -110,12 +136,17 @@ function beginEdit() {
   editing.value = true;
 }
 async function saveBody() {
-  if (!current.value) return;
+  if (!current.value || savingBody.value) return;
+  const note = current.value,
+    text = draft.value;
+  savingBody.value = true;
   try {
-    await persist({ ...current.value, body: draft.value });
-    editing.value = false;
+    await persist({ ...note, body: text });
+    if (currentId.value === note.id && draft.value === text) editing.value = false;
   } catch (e) {
     error.value = String(e);
+  } finally {
+    savingBody.value = false;
   }
 }
 async function importDocument() {
@@ -136,15 +167,20 @@ async function importDocument() {
     busy.value = false;
   }
 }
-function exportNote() {
+async function exportNote() {
   const e = current.value;
-  if (!e) return;
-  const url = URL.createObjectURL(new Blob([`# ${e.title}\n\n${e.body}`], { type: "text/markdown;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${e.title.replace(/[\\/:*?"<>|]/g, "_") || "note"}.md`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (!e || busy.value) return;
+  busy.value = true;
+  error.value = "";
+  try {
+    const name = (e.title.replace(/[\\/:*?"<>|]/g, "_").slice(0, 96) || "note") + ".md";
+    const path = await saveFile(name, `# ${e.title}\n\n${editing.value ? draft.value : e.body}`);
+    if (path) say(lang("笔记已导出", "Note exported"));
+  } catch (e) {
+    error.value = String(e);
+  } finally {
+    busy.value = false;
+  }
 }
 async function openSource(source: string) {
   try {
@@ -152,12 +188,20 @@ async function openSource(source: string) {
     if (!u) throw Error();
     await Browser.OpenURL(u);
   } catch {
-    if (
-      /^(\/|[A-Za-z]:[\\/])/.test(source) &&
-      window.confirm(lang("使用默认应用打开本机文件？\n", "Open this local file with its default app?\n") + source)
-    )
-      openPath(source);
-    else error.value = lang("仅可打开 HTTPS 链接或确认后的本机文件。", "Only HTTPS links or confirmed local files can be opened.");
+    if (/^(\/|[A-Za-z]:[\\/])/.test(source)) {
+      if (
+        await ask(
+          lang("使用默认应用打开本机文件？\n", "Open this local file with its default app?\n") + source,
+          lang("打开文件", "Open file"),
+        )
+      )
+        openPath(source);
+      return;
+    }
+    error.value = lang(
+      "仅可打开 HTTPS 链接或确认后的本机文件。",
+      "Only HTTPS links or confirmed local files can be opened.",
+    );
   }
 }
 function previewClick(event: MouseEvent) {
@@ -184,9 +228,9 @@ async function summary() {
   const e = current.value;
   if (
     !e ||
-    !window.confirm(
+    !(await ask(
       lang("将此笔记内容发送给已配置的 AI 模型生成摘要？", "Send this note to the configured AI model for a summary?"),
-    )
+    ))
   )
     return;
   busy.value = true;
@@ -199,7 +243,10 @@ async function summary() {
     });
     if (!result.text.trim()) throw Error("Empty AI response");
     const saved = await persist(
-      entry("note", `${lang("摘要", "Summary")} · ${e.title}`, { body: result.text, data: { format: "summary", sourceId: e.id } }),
+      entry("note", `${lang("摘要", "Summary")} · ${e.title}`, {
+        body: result.text,
+        data: { format: "summary", sourceId: e.id },
+      }),
     );
     select(saved.id);
   } catch (err) {
@@ -212,7 +259,11 @@ async function archive() {
   const e = current.value;
   if (!e) return;
   try {
-    await persist({ ...e, archived: !e.archived, nextAt: e.archived && e.data.remind && e.dueAt > Date.now() ? e.dueAt : 0 });
+    await persist({
+      ...e,
+      archived: !e.archived,
+      nextAt: e.archived && e.data.remind && e.dueAt > Date.now() ? e.dueAt : 0,
+    });
   } catch (err) {
     error.value = String(err);
   }
@@ -226,7 +277,9 @@ async function archive() {
           <h2>{{ lang("知识库", "Knowledge") }}</h2>
           <small>{{ notes.length }} {{ lang("篇内容", "items") }}</small>
         </div>
-        <button class="btn primary" @click="editEntry('note')"><Icon name="plus" :size="15" /> {{ lang("新建", "New") }}</button>
+        <button class="btn primary" @click="editEntry('note')">
+          <Icon name="plus" :size="15" /> {{ lang("新建", "New") }}
+        </button>
       </div>
       <div class="search">
         <Icon name="search" :size="16" /><input
@@ -256,7 +309,13 @@ async function archive() {
         <option v-for="x in tags" :key="x">{{ x }}</option>
       </select>
       <div class="list">
-        <button v-for="n in filtered" :key="n.id" class="note-row" :class="{ selected: n.id === currentId }" @click="select(n.id)">
+        <button
+          v-for="n in filtered"
+          :key="n.id"
+          class="note-row"
+          :class="{ selected: n.id === currentId }"
+          @click="select(n.id)"
+        >
           <span class="row-title">{{ n.title }} <span v-if="n.data.favorite">★</span></span
           ><small>{{ n.data.format || "note" }} · {{ new Date(n.updatedAt).toLocaleDateString() }}</small
           ><span class="snippet">{{ n.body.slice(0, 100) }}</span>
@@ -266,7 +325,10 @@ async function archive() {
       <div class="side-footer">
         <button class="btn" :disabled="busy" @click="importDocument">
           <Icon name="import" :size="15" /> {{ lang("导入文档", "Import") }}</button
-        ><small>{{ lang("已回顾", "Reviews") }} {{ reviewLogs.length }} · {{ lang("待回顾", "Due") }} {{ reviewDue.length }}</small>
+        ><small
+          >{{ lang("已回顾", "Reviews") }} {{ reviewLogs.length }} · {{ lang("待回顾", "Due") }}
+          {{ reviewDue.length }}</small
+        >
       </div>
     </aside>
     <main class="reader card">
@@ -279,7 +341,8 @@ async function archive() {
         <header class="reader-head">
           <div class="title">
             <small
-              >{{ current.data.format || "note" }} <span v-if="current.archived"> · {{ lang("已归档", "Archived") }}</span></small
+              >{{ current.data.format || "note" }}
+              <span v-if="current.archived"> · {{ lang("已归档", "Archived") }}</span></small
             >
             <h1>{{ current.title }}</h1>
             <div class="tag-line">
@@ -289,8 +352,10 @@ async function archive() {
           </div>
           <div class="actions">
             <button class="btn" :title="lang('收藏', 'Favorite')" @click="patchData({ favorite: !current.data.favorite })">
-              {{ current.data.favorite ? "★" : "☆" }}</button
-            ><button class="btn" @click="patchData({ readLater: !current.data.readLater })">
+              {{ current.data.favorite ? "★" : "☆" }}</button><button
+              class="btn"
+              @click="patchData({ readLater: !current.data.readLater })"
+            >
               {{ current.data.readLater ? lang("移出稍后", "Remove later") : lang("稍后阅读", "Read later") }}</button
             ><button class="btn" @click="focus = !focus">
               <Icon :name="focus ? 'shrink' : 'focus'" :size="15" />
@@ -299,17 +364,24 @@ async function archive() {
           </div>
         </header>
         <div class="toolbar">
-          <button class="btn" @click="editing ? saveBody() : beginEdit()">
-            {{ editing ? lang("保存正文", "Save text") : lang("编辑正文", "Edit text") }}</button
-          ><button v-if="editing" class="btn" @click="editing = false">{{ lang("取消", "Cancel") }}</button
+          <button class="btn" :disabled="savingBody" @click="editing ? saveBody() : beginEdit()">
+            {{ editing ? lang("保存正文", "Save text") : lang("编辑正文", "Edit text") }}</button><button
+            v-if="editing"
+            class="btn"
+            :disabled="savingBody"
+            @click="cancelEditing"
+          >
+            {{ lang("取消", "Cancel") }}</button
           ><button class="btn" @click="editEntry('note', current)">{{ lang("属性", "Properties") }}</button
           ><button class="btn" @click="openReview(current)">{{ lang("回顾", "Review") }}</button
           ><button class="btn" @click="convert(current, 'task')">{{ lang("转待办", "Create task") }}</button
           ><button class="btn" @click="router.push({ path: '/workspace/ai', query: { from: current.id } })">
             {{ lang("在 AI 中打开", "Open in AI") }}</button
           ><button class="btn" :disabled="busy" @click="summary">{{ lang("AI 摘要", "AI summary") }}</button
-          ><button class="btn" @click="exportNote">{{ lang("导出", "Export") }}</button
-          ><button class="btn" @click="archive">{{ current.archived ? lang("恢复", "Restore") : lang("归档", "Archive") }}</button>
+          ><button class="btn" :disabled="busy" @click="exportNote">{{ lang("导出", "Export") }}</button
+          ><button class="btn" @click="archive">
+            {{ current.archived ? lang("恢复", "Restore") : lang("归档", "Archive") }}
+          </button>
         </div>
         <p v-if="error" class="error" role="alert">{{ error }} <button class="btn" @click="error = ''">×</button></p>
         <div v-if="current.data.source" class="source">
