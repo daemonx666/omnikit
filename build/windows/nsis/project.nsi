@@ -131,7 +131,8 @@ Section "uninstall"
     Delete "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk"
     Delete "$DESKTOP\${INFO_PRODUCTNAME}.lnk"
 
-    # "Launch at login" (internal/autostart) is a per-user Run value.
+    # Match the native registry view used by the 64-bit desktop app.
+    SetRegView 64
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "OmniKit"
 
     !insertmacro wails.unassociateFiles
