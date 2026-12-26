@@ -187,23 +187,4 @@ function label(k: Entry["kind"]) {
   padding: 7px 12px;
   white-space: nowrap;
 }
-.assistant :deep(.head) {
-  flex-wrap: wrap;
-}
-.assistant :deep(.htitle) {
-  flex: 1;
-  min-width: 64px;
-}
-.assistant :deep(.tool-page) {
-  min-height: 0;
-  flex: 1;
-}
-@media (max-width: 1120px) {
-  .assistant :deep(.ctx .muted) {
-    display: none;
-  }
-  .assistant :deep(.chat .chat) {
-    grid-template-columns: 165px minmax(0, 1fr);
-  }
-}
 </style>

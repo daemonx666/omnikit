@@ -3,6 +3,12 @@ import { defineMessages } from "../../toolkit/i18n";
 export default defineMessages({
   "zh-CN": {
     newChat: "新对话",
+    chooseProvider: "选择已登录的本机客户端，或配置模型开始对话。",
+    localAccounts: "本机服务",
+    configure: "配置模型",
+    provider: "对话服务",
+    configuredModel: "已配置模型",
+    selectProvider: "选择服务",
     search: "搜索对话",
     noChats: "还没有对话",
     noMatch: "没有匹配的对话",
@@ -52,6 +58,12 @@ export default defineMessages({
   },
   en: {
     newChat: "New chat",
+    chooseProvider: "Choose a local client or set up a model to start chatting.",
+    localAccounts: "Local accounts",
+    configure: "Set up model",
+    provider: "Conversation provider",
+    configuredModel: "Configured model",
+    selectProvider: "Select service",
     search: "Search chats",
     noChats: "No conversations yet",
     noMatch: "No matching conversations",

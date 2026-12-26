@@ -8,7 +8,6 @@ import { isInApp } from "../../../stores/settings";
 import { onFilesDropped, pickFiles } from "../../toolkit/files";
 import { AiError, aiConfigured, aiErrorText, effectiveModel, needsSetup, streamAI } from "../../toolkit/ai";
 import AiModelPicker from "../../toolkit/AiModelPicker.vue";
-import AiSetup from "../../toolkit/AiSetup.vue";
 import CopyButton from "../../toolkit/CopyButton.vue";
 import { takePendingInput } from "../../../stores/handoff";
 import { createChatLifetime } from "./lifetime";
@@ -548,14 +547,10 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
 
 <template>
   <div class="tool-page">
-    <AiSetup v-if="!aiConfigured && !localClient && route.name !== 'workspace'" compact />
-    <div v-else-if="!aiConfigured && !localClient" class="local-hint">
-      <span>{{
-        locale === "en"
-          ? "Select a local CLI or configure a model to start."
-          : "选择已登录的本机客户端，或配置一个模型开始对话。"
-      }}</span>
-      <RouterLink to="/workspace/services">{{ locale === "en" ? "Local accounts" : "查看本机服务" }}</RouterLink>
+    <div v-if="!aiConfigured && !localClient" class="local-hint">
+      <span>{{ t("chooseProvider") }}</span>
+      <RouterLink to="/workspace/services">{{ t("localAccounts") }}</RouterLink>
+      <RouterLink class="btn" to="/settings/ai">{{ t("configure") }}</RouterLink>
     </div>
     <div class="chat">
       <aside class="side pane">
@@ -613,28 +608,29 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
         @drop="onDomDrop"
       >
         <div class="head">
-          <b class="htitle">{{ title }}</b>
-          <span class="spacer" />
-          <button class="btn" :class="{ on: showSystem || systemText }" @click="showSystem = !showSystem">
+          <b class="htitle" :title="title">{{ title }}</b>
+          <button class="btn" :class="{ on: showSystem || systemText }" :aria-expanded="showSystem" @click="showSystem = !showSystem">
             {{ t("system") }}
           </button>
           <label class="ctx" :title="t('contextTip')">
             <span class="muted">{{ t("context") }}</span>
-            <select v-model.number="budget">
+            <select v-model.number="budget" :aria-label="t('context')">
               <option v-for="b in BUDGETS" :key="b" :value="b">{{ fmt(b) }}</option>
             </select>
           </label>
-          <select
-            v-model="localClient"
-            :disabled="generating"
-            @change="rememberClient"
-            :aria-label="locale === 'en' ? 'Conversation provider' : '对话服务'"
-          >
-            <option value="">{{ locale === "en" ? "Configured model" : "已配置模型" }}</option>
-            <option value="codex">Codex CLI</option>
-            <option value="claude">Claude Code</option>
-          </select>
-          <AiModelPicker v-if="!localClient" :tool-id="ID" />
+          <div class="providers" :class="{ configured: aiConfigured && !localClient }">
+            <select
+              v-model="localClient"
+              :disabled="generating"
+              @change="rememberClient"
+              :aria-label="t('provider')"
+            >
+              <option value="">{{ aiConfigured ? t("configuredModel") : t("selectProvider") }}</option>
+              <option value="codex">Codex CLI</option>
+              <option value="claude">Claude Code</option>
+            </select>
+            <AiModelPicker v-if="aiConfigured && !localClient" :tool-id="ID" />
+          </div>
         </div>
         <div v-if="showSystem" class="sys">
           <textarea
@@ -740,21 +736,32 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
 </template>
 
 <style scoped>
+.tool-page {
+  min-width: 0;
+  overflow: auto;
+}
 .local-hint {
+  flex-wrap: wrap;
   display: flex;
   gap: 12px;
   align-items: center;
-  justify-content: space-between;
-  padding: 10px 13px;
+  padding: 8px 12px;
   border-radius: 9px;
   background: var(--accent-soft);
   font-size: 13px;
 }
+.local-hint span {
+  flex: 1 1 230px;
+}
+.local-hint a {
+  color: var(--text);
+  white-space: nowrap;
+}
 .chat {
   flex: 1;
-  min-height: 0;
+  min-height: 248px;
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-columns: clamp(166px, 18vw, 210px) minmax(0, 1fr);
   gap: 12px;
 }
 .side {
@@ -826,6 +833,7 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
   width: 100%;
 }
 .main {
+  container: chat-main / inline-size;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -840,10 +848,36 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
 .head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 6px 8px;
   min-height: 30px;
 }
+.providers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+.providers :deep(.ai-model select) {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+@container chat-main (max-width: 840px) {
+  .providers.configured {
+    flex: 1 0 100%;
+  }
+  .providers :deep(.ai-model) {
+    flex: 1;
+  }
+  .providers :deep(.ai-model select) {
+    flex: 1;
+    max-width: none;
+  }
+}
 .htitle {
+  flex: 1 1 72px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -854,11 +888,14 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
   color: var(--accent);
 }
 .ctx {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
 .sys {
+  max-height: 36%;
+  overflow: auto;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -980,6 +1017,7 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
   gap: 8px;
 }
 .input-row textarea {
+  min-width: 0;
   flex: 1;
   min-height: 34px;
   max-height: 160px;
@@ -998,6 +1036,9 @@ const fmt = (n: number) => n.toLocaleString(locale.value);
 .clip {
   font-size: 16px;
   padding: 4px 6px;
+}
+.foot small:last-child {
+  white-space: nowrap;
 }
 .foot {
   display: flex;
